@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Doorstep</title>
+<meta name="theme-color" content="#E5C9B9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Doorstep">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* Swiss grid, Clay palette: seafoam ground 40%, taupe panels 30%, forest ink 20%, burgundy accent 10%. */
+:root{
+  --sea:#E5C9B9; --taupe:#78394D; --forest:#A49AB5; --burg:#383735; --ink:#383735;
+  --on-forest:#111111; --on-burg:#ffffff; --on-taupe:#ffffff; --on-ink:#ffffff;
+  --bg:var(--sea); --fg:var(--ink); --muted:#5a5552; --rule:rgba(56,55,53,.28); --panel:var(--taupe);
+  --red:var(--burg); --blue:var(--forest); --gray:var(--taupe); --ok:var(--forest); --warn:#8a5a12; --bad:var(--burg);
+  --font:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.35 var(--font);-webkit-tap-highlight-color:transparent;
+  padding-top:env(safe-area-inset-top,0px)}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 110px;max-width:640px;margin:0 auto}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:28px}
+.label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.rule{border-top:2px solid var(--fg);margin:14px 0 10px}
+.hair{border-top:1px solid var(--rule);margin:12px 0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--burg);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.brand{font-size:30px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.brand span{color:var(--taupe)}
+.gps{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--gray);flex:none}
+.dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+
+/* clock */
+.clock{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:14px;padding:12px 0;border-top:2px solid var(--fg);border-bottom:1px solid var(--rule)}
+.clock .t{font-size:26px;font-weight:800}
+.clockbtn{border:0;border-radius:0;padding:14px 18px;font-weight:800;font-size:16px;text-transform:uppercase;letter-spacing:.05em;background:var(--forest);color:var(--on-forest);min-width:132px}
+.clockbtn.out{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 2px var(--fg)}
+
+/* nearby warning */
+.nearby{margin-top:12px;padding:12px;background:var(--ink);color:var(--on-ink);border-left:8px solid var(--taupe);font-weight:700;font-size:15px}
+.nearby small{display:block;font-weight:500;opacity:.95}
+
+/* knock buttons */
+.knocks{display:grid;gap:8px;margin-top:12px}
+.knock{border:0;border-radius:0;min-height:84px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
+.knock b{font-size:26px;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.knock span{font-size:13px;font-weight:600;opacity:.92}
+.k-none{background:var(--taupe);color:var(--on-taupe)} .k-conv{background:var(--forest);color:var(--on-forest)} .k-appt{background:var(--burg);color:var(--on-burg);min-height:104px}
+.knock:active{transform:scale(.985)}
+
+/* today strip */
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.strip>div{padding:10px 8px;background:var(--taupe);min-width:0}
+
+.strip .v{font-size:30px;font-weight:900;letter-spacing:-.03em}
+.goalbar{height:6px;background:color-mix(in srgb, var(--on-taupe) 25%, transparent);margin-top:8px}
+.goalbar i{display:block;height:100%;background:var(--on-taupe);width:0}
+
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--taupe);border-top:2px solid var(--ink);
+  padding:0 max(0px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(0px,env(safe-area-inset-left,0px));z-index:1000}
+.tabs button{border:0;background:transparent;padding:12px 4px 14px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.tabs button{color:var(--muted)} .tabs button[aria-selected="true"]{color:var(--on-taupe);box-shadow:inset 0 5px 0 var(--on-taupe)}
+
+/* toast */
+.toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--on-ink);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;z-index:1100;max-width:608px;margin:0 auto}
+.toast button{background:transparent;border:0;color:var(--on-ink);text-decoration:underline;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+
+/* maps */
+.map{height:52vh;min-height:300px;max-height:520px;margin-top:12px;background:var(--panel);border:1px solid var(--rule)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;font-weight:600}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.seg{display:flex;border:2px solid var(--fg);margin-top:12px}
+.seg button{flex:1;border:0;background:transparent;padding:10px 6px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.seg button[aria-pressed="true"]{background:var(--forest);color:var(--on-forest)}
+
+/* controls */
+.ctl{margin-top:16px}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ctl .val{font-size:22px;font-weight:900}
+input[type=range]{width:100%;margin-top:8px;accent-color:var(--red);height:32px}
+.field{display:grid;grid-template-columns:1fr 110px;gap:12px;align-items:center;margin-top:12px}
+.field input{font:inherit;font-weight:800;font-size:18px;padding:10px;border:2px solid var(--fg);border-radius:0;background:var(--bg);color:var(--fg);width:100%}
+
+/* recommendations */
+.recs{display:grid;gap:0;margin-top:12px;border-top:2px solid var(--fg)}
+.rec{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.rec .n{font-size:34px;font-weight:900;color:var(--red);line-height:1}
+.rec h3{font-size:19px}
+.rec p{margin:4px 0 8px;color:var(--muted);font-size:14px}
+.links{display:flex;gap:16px;flex-wrap:wrap}
+.links a{color:var(--fg);font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.05em}
+.empty{padding:16px;background:var(--panel);margin-top:12px;font-size:15px}
+.btn{border:2px solid var(--fg);background:transparent;padding:12px 14px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:13px;border-radius:0}
+.btn.solid{background:var(--forest);color:var(--on-forest);border-color:var(--forest)}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+
+/* stats */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.kpis>div{padding:12px;background:var(--taupe);color:var(--on-taupe);min-width:0}
+.strip>div,.kpis>div{color:var(--on-taupe)} .strip .label,.kpis .label{color:inherit;opacity:.8}
+.tabs button{color:var(--on-taupe);opacity:.7} .tabs button[aria-selected="true"]{opacity:1}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.swatch{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700}
+.swatch input{width:100%;height:52px;border:2px solid var(--ink);padding:0;background:none;border-radius:0}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.preset{display:flex;border:2px solid var(--ink);padding:0;height:36px;width:92px;background:none}
+.preset i{flex:1}
+
+
+.kpis .v{font-size:34px;font-weight:900;letter-spacing:-.03em}
+.hours{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;align-items:end;height:140px;margin-top:12px;border-bottom:2px solid var(--fg)}
+.hours .b{background:var(--panel);position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.hours .b i{display:block;background:var(--blue)}
+.hours .b em{display:block;background:var(--red)}
+.hlabels{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;font-size:10px;color:var(--muted);margin-top:4px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:6px 4px 6px 0;border-bottom:2px solid var(--fg)}
+td{padding:8px 4px 8px 0;border-bottom:1px solid var(--rule)}
+td.r,th.r{text-align:right}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">Door<span>step</span></div>
+    <div class="gps" id="gps" aria-live="polite"><span class="dot" id="gpsDot"></span><span id="gpsTxt">GPS off</span></div>
+  </header>
+
+  <!-- KNOCK -->
+  <section class="view" id="v-knock">
+    <div class="clock">
+      <div>
+        <div class="label" id="clockLabel">Off the clock</div>
+        <div class="t num" id="clockTime">0:00</div>
+      </div>
+      <button class="clockbtn" id="clockBtn">Clock in</button>
+    </div>
+
+    <div class="nearby" id="nearby" hidden></div>
+
+    <div class="knocks">
+      <button class="knock k-none" data-type="n"><b>No answer</b><span>Nobody came to the door</span></button>
+      <button class="knock k-conv" data-type="c"><b>Conversation</b><span>Talked, no appointment</span></button>
+      <button class="knock k-appt" data-type="a"><b>Appointment set</b><span>Booked for the closer</span></button>
+    </div>
+
+    <div class="strip">
+      <div><div class="label">Doors</div><div class="v num" id="tDoors">0</div><div class="goalbar"><i id="gDoors"></i></div></div>
+      <div><div class="label">Talks</div><div class="v num" id="tTalks">0</div></div>
+      <div><div class="label">Appts</div><div class="v num" id="tAppts">0</div><div class="goalbar"><i id="gAppts"></i></div></div>
+      <div><div class="label">Doors/hr</div><div class="v num" id="tRate">–</div></div>
+    </div>
+    <p class="note" id="goalNote"></p>
+  </section>
+
+  <!-- MAP -->
+  <section class="view" id="v-map" hidden>
+    <div class="rule"></div>
+    <h2>Where you win</h2>
+    <div class="seg" role="group" aria-label="Map mode">
+      <button id="mDots" aria-pressed="true">Every door</button>
+      <button id="mHeat" aria-pressed="false">Best blocks</button>
+      <button id="mHomes" aria-pressed="false">Homes</button>
+    </div>
+    <div class="map" id="map"></div>
+    <div class="legend" id="legend"></div>
+    <p class="note" id="mapNote"></p>
+  </section>
+
+  <!-- NEXT -->
+  <section class="view" id="v-next" hidden>
+    <div class="rule"></div>
+    <h2>Where to knock next</h2>
+    <div class="ctl">
+      <div class="row"><span class="label">How far you'll go</span><span class="val num" id="distVal">1.0 mi</span></div>
+      <input type="range" id="dist" min="0.25" max="5" step="0.25" value="1" aria-label="Distance">
+    </div>
+    <div class="ctl">
+      <div class="row"><span class="label">Wait before re-knocking a house</span><span class="val num" id="coolVal">14 days</span></div>
+      <input type="range" id="cool" min="1" max="90" step="1" value="14" aria-label="Revisit wait in days">
+    </div>
+    <div class="btnrow"><button class="btn solid" id="recBtn">Find my next area</button></div>
+    <div id="recOut"></div>
+    <div class="map" id="recMap" hidden></div>
+    <div class="hair"></div>
+    <div class="label">Research new neighborhoods with Claude</div>
+    <p class="note">Areas are ranked by homeownership, home age (older is better, under 10 years scores low) and your own results, which count more as you log doors. For streets you have never worked, copy your summary and paste it into Claude. Claude can look up home age, owner-occupied rates and other public data to pick fresh streets.</p>
+    <div class="btnrow"><button class="btn" id="copyBtn">Copy summary for Claude</button></div>
+    <textarea id="copyBox" hidden readonly style="width:100%;height:120px;margin-top:10px;font:12px/1.4 monospace"></textarea>
+  </section>
+
+  <!-- STATS -->
+  <section class="view" id="v-stats" hidden>
+    <div class="rule"></div>
+    <h2>Your numbers</h2>
+    <div class="seg" role="group" aria-label="Time range">
+      <button data-range="1" aria-pressed="true">Today</button>
+      <button data-range="7" aria-pressed="false">7 days</button>
+      <button data-range="30" aria-pressed="false">30 days</button>
+      <button data-range="0" aria-pressed="false">All</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="rule"></div>
+    <div class="label">By hour: blue = talks, red = appointments</div>
+    <div class="hours" id="hours"></div>
+    <div class="hlabels" id="hlabels"></div>
+
+    <div class="rule"></div>
+    <div class="label">Shifts</div>
+    <div style="overflow-x:auto"><table id="shifts"></table></div>
+
+    <div class="rule"></div>
+    <div class="label">Daily goals</div>
+    <div class="field"><label for="goalDoors">Doors per day</label><input id="goalDoors" type="number" inputmode="numeric" min="1"></div>
+    <div class="field"><label for="goalAppts">Appointments per day</label><input id="goalAppts" type="number" inputmode="numeric" min="1"></div>
+    <div class="field"><label for="matchM">Same-house radius (feet)</label><input id="matchM" type="number" inputmode="numeric" min="10" max="150"></div>
+    <p class="note">Two knocks this close together count as the same house. Phone GPS is usually accurate to 15–30 ft outside. Raise this number if you get warnings for the house next door, and lower it if repeat houses get missed.</p>
+
+    <div class="rule"></div>
+    <div class="label">App colors</div>
+    <p class="note">Pick any four colors. Text color adjusts on its own so it stays readable.</p>
+    <div class="swatches">
+      <label class="swatch">Background<input type="color" id="c1"></label>
+      <label class="swatch">Panels<input type="color" id="c2"></label>
+      <label class="swatch">Main<input type="color" id="c3"></label>
+      <label class="swatch">Accent<input type="color" id="c4"></label>
+    </div>
+    <div class="presets" id="presets"></div>
+
+    <div class="rule"></div>
+    <div class="label">Backup</div>
+    <p class="note">Your data lives only on this phone. Save a backup now and then.</p>
+    <div class="btnrow">
+      <button class="btn" id="exportBtn">Save backup</button>
+      <label class="btn" for="importFile" style="display:inline-block">Restore backup</label>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button class="btn danger" id="wipeBtn">Erase all</button>
+    </div>
+    <div id="wipeConfirm" class="empty" hidden>Erase every knock and shift on this phone? This can't be undone.
+      <div class="btnrow"><button class="btn danger" id="wipeYes">Yes, erase</button><button class="btn" id="wipeNo">Cancel</button></div></div>
+  </section>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-view="knock" aria-selected="true">Knock</button>
+  <button role="tab" data-view="map" aria-selected="false">Map</button>
+  <button role="tab" data-view="next" aria-selected="false">Next</button>
+  <button role="tab" data-view="stats" aria-selected="false">Stats</button>
+</nav>
+
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="undoBtn">Undo</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(() => {
+"use strict";
+const KEY = "doorstep.v1";
+const FT = 0.3048, MI = 1609.344;
+const TYPES = { n: "No answer", c: "Conversation", a: "Appointment set" };
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ---------- storage ----------
+// knocks: [t(ms), type, lat*1e6, lng*1e6, accuracy m]
+const DEFAULT_COLORS = ["#E5C9B9","#78394D","#A49AB5","#383735"];
+const blank = () => ({ knocks: [], shifts: [], settings: { distMi: 1, coolDays: 14, goalDoors: 100, goalAppts: 3, matchFt: 40, colors: DEFAULT_COLORS.slice() } });
+let S;
+function load(){
+  try { S = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch(e){ S = blank(); }
+  S.settings = Object.assign(blank().settings, S.settings || {});
+  if (!Array.isArray(S.settings.colors) || S.settings.colors.length !== 4) S.settings.colors = DEFAULT_COLORS.slice();
+  S.knocks = S.knocks || []; S.shifts = S.shifts || [];
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast("Couldn't save. Phone storage may be full."); } }
+load();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+// ---------- colors ----------
+const PRESETS = [["Parisian Affair", DEFAULT_COLORS], ["Seafoam", ["#93C9B5","#B5A18C","#36594C","#78394D"]], ["Swiss", ["#FFFFFF","#E8E8E6","#111111","#E2231A"]],
+  ["Harbor", ["#DCE6F0","#B9C7D6","#1F3B5C","#C8962E"]], ["Night", ["#15171C","#2A2F38","#5B8CFF","#FF5A6E"]]];
+const hex2rgb = h => { h = h.replace("#",""); return [0,2,4].map(i => parseInt(h.slice(i,i+2),16)); };
+const rgb2hex = c => "#" + c.map(v => Math.round(clampN(v,0,255)).toString(16).padStart(2,"0")).join("");
+function clampN(x,a,b){ return Math.max(a, Math.min(b, x)); }
+function lum(h){ return hex2rgb(h).map(v => { v/=255; return v<=0.03928 ? v/12.92 : ((v+0.055)/1.055)**2.4; }).reduce((s,v,i) => s + v*[.2126,.7152,.0722][i], 0); }
+function contrast(a,b){ const x = lum(a), y = lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
+function mix(a,b,t){ const A = hex2rgb(a), B = hex2rgb(b); return rgb2hex(A.map((v,i) => v + (B[i]-v)*t)); }
+function applyColors(cs){
+  const [c1,c2,c3,c4] = cs, dark = lum(c1) < 0.2, toward = dark ? "#ffffff" : "#000000";
+  let ink = [c4, c3, c2].find(c => contrast(c,c1) >= 7);
+  if (!ink){ ink = c3; for (let t=0; t<=1.001 && contrast(ink,c1) < 7; t+=0.1) ink = mix(c3, toward, t); }
+  const on = bg => [ink, "#ffffff", "#111111"].find(c => contrast(c,bg) >= 4.5) || (contrast("#ffffff",bg) > contrast("#111111",bg) ? "#ffffff" : "#111111");
+  const rs = document.documentElement.style, [r,g,b] = hex2rgb(ink);
+  const set = { "--sea":c1, "--taupe":c2, "--forest":c3, "--burg":c4, "--ink":ink, "--on-forest":on(c3), "--on-burg":on(c4), "--on-taupe":on(c2),
+    "--on-ink": contrast("#ffffff",ink) > contrast("#111111",ink) ? "#ffffff" : "#111111", "--muted":mix(ink,c1,0.2), "--rule":`rgba(${r},${g},${b},.28)` };
+  for (const k in set) rs.setProperty(k, set[k]);
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", c1);
+}
+
+// ---------- geo helpers ----------
+function distM(lat1, lng1, lat2, lng2){
+  const R = 6371000, r = Math.PI/180;
+  const dLat = (lat2-lat1)*r, dLng = (lng2-lng1)*r;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+function bearing(lat1,lng1,lat2,lng2){
+  const r=Math.PI/180, y=Math.sin((lng2-lng1)*r)*Math.cos(lat2*r),
+    x=Math.cos(lat1*r)*Math.sin(lat2*r)-Math.sin(lat1*r)*Math.cos(lat2*r)*Math.cos((lng2-lng1)*r);
+  const b=(Math.atan2(y,x)/r+360)%360;
+  return ["north","northeast","east","southeast","south","southwest","west","northwest"][Math.round(b/45)%8];
+}
+const K = k => ({ t:k[0], type:k[1], lat:k[2]/1e6, lng:k[3]/1e6, acc:k[4] });
+const fmtDist = m => m < 0.1*MI ? Math.round(m/FT)+" ft" : (m/MI).toFixed(m<MI?2:1)+" mi";
+const ago = ms => { const d = Math.floor(ms/86400000); if (d>=1) return d+(d===1?" day":" days")+" ago"; const h=Math.floor(ms/3600000); return h>=1? h+(h===1?" hour":" hours")+" ago" : "minutes ago"; };
+
+// ---------- GPS ----------
+let fix = null, watchId = null, fixBuf = [];
+function startGPS(){
+  if (!("geolocation" in navigator)) { setGPS("bad","No GPS"); return; }
+  if (watchId !== null) return;
+  setGPS("", "Finding GPS…");
+  watchId = navigator.geolocation.watchPosition(p => {
+    fix = { lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy, t:Date.now() };
+    fixBuf.push(fix); const cut = Date.now()-12000; while (fixBuf.length && fixBuf[0].t < cut) fixBuf.shift();
+    const ft = Math.round(fix.acc/FT);
+    setGPS(fix.acc<=10?"ok":fix.acc<=25?"warn":"bad", "±"+ft+" ft");
+    checkNearby();
+  }, err => {
+    setGPS("bad", err.code===1 ? "Location blocked" : "GPS weak");
+    if (err.code===1) { navigator.geolocation.clearWatch(watchId); watchId=null; }
+  }, { enableHighAccuracy:true, maximumAge:0, timeout:20000 });
+}
+function setGPS(cls, txt){ $("gpsDot").className = "dot "+cls; $("gpsTxt").textContent = txt; }
+
+// Best position: blend the sharpest readings from the last ~10 seconds (weighted by accuracy).
+function bestFix(){
+  const now = Date.now(), recent = fixBuf.filter(f => now-f.t <= 10000 && f.acc <= 60);
+  if (!recent.length) return fix && now-fix.t <= 30000 ? fix : null;
+  const minAcc = Math.min(...recent.map(f=>f.acc)), use = recent.filter(f => f.acc <= Math.max(minAcc*1.5, 8));
+  let w = 0, la = 0, ln = 0;
+  for (const f of use){ const k = 1/(f.acc*f.acc); w += k; la += f.lat*k; ln += f.lng*k; }
+  return { lat: la/w, lng: ln/w, acc: Math.max(minAcc*0.8, 1/Math.sqrt(w)), t: now };
+}
+// Recent knock at this spot?
+function recentNear(lat, lng){
+  const cutoff = Date.now() - S.settings.coolDays*86400000, rad = S.settings.matchFt*FT;
+  let best = null;
+  for (let i=S.knocks.length-1;i>=0;i--){
+    const k = S.knocks[i]; if (k[0] < cutoff) break;
+    const d = distM(lat,lng,k[2]/1e6,k[3]/1e6);
+    if (d <= rad && (!best || d < best.d)) best = { d, k:K(k) };
+  }
+  return best;
+}
+function checkNearby(){
+  const el = $("nearby");
+  if (!fix) { el.hidden = true; return; }
+  const hit = recentNear(fix.lat, fix.lng);
+  if (!hit) { el.hidden = true; return; }
+  el.hidden = false;
+  el.textContent = "";
+  el.append("Already knocked here " + ago(Date.now()-hit.k.t));
+  const s = document.createElement("small");
+  s.textContent = TYPES[hit.k.type] + " · " + Math.round(hit.d/FT) + " ft away. Your revisit wait is " + S.settings.coolDays + " days.";
+  el.append(s);
+}
+
+// ---------- clock ----------
+const openShift = () => S.shifts.find(s => !s.end);
+function clockIn(){ S.shifts.push({ start: Date.now() }); save(); startGPS(); renderClock(); requestWake(); }
+function clockOut(){ const s = openShift(); if (s){ s.end = Date.now(); save(); } releaseWake(); renderClock(); toast("Clocked out. "+shiftSummary(s)); }
+$("clockBtn").onclick = () => openShift() ? clockOut() : clockIn();
+function shiftKnocks(s){ const end = s.end || Date.now(); return S.knocks.filter(k => k[0]>=s.start && k[0]<=end); }
+function shiftSummary(s){ if(!s) return ""; const ks = shiftKnocks(s); return ks.length+" doors, "+ks.filter(k=>k[1]==="a").length+" appts"; }
+function hm(ms){ const m = Math.floor(ms/60000); return Math.floor(m/60)+":"+String(m%60).padStart(2,"0"); }
+function renderClock(){
+  const s = openShift();
+  $("clockBtn").textContent = s ? "Clock out" : "Clock in";
+  $("clockBtn").classList.toggle("out", !!s);
+  $("clockLabel").textContent = s ? "On the clock since " + new Date(s.start).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) : "Off the clock";
+  $("clockTime").textContent = s ? hm(Date.now()-s.start) : hm(todayClockedMs());
+}
+setInterval(() => { renderClock(); renderToday(); }, 30000);
+
+let wake = null;
+async function requestWake(){ try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch(e){} }
+function releaseWake(){ try { wake && wake.release(); } catch(e){} wake = null; }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState==="visible" && openShift()) { requestWake(); startGPS(); } });
+
+// ---------- knocking ----------
+let lastIdx = null, toastTimer = null;
+document.querySelectorAll(".knock").forEach(b => b.onclick = () => logKnock(b.dataset.type));
+function logKnock(type){
+  if (!openShift()) { clockIn(); }
+  const f = bestFix();
+  if (!f) {
+    toast("No GPS fix yet. Logged without a location.");
+    S.knocks.push([Date.now(), type, 0, 0, 9999]);
+  } else {
+    const hit = recentNear(f.lat, f.lng);
+    S.knocks.push([Date.now(), type, Math.round(f.lat*1e6), Math.round(f.lng*1e6), Math.round(f.acc)]);
+    const warn = hit ? " · Repeat house" : f.acc>25 ? " · GPS weak" : "";
+    toast(TYPES[type] + " logged" + warn, true);
+  }
+  lastIdx = S.knocks.length-1;
+  save(); renderToday(); checkNearby();
+  if (navigator.vibrate) navigator.vibrate(type==="a"?[40,60,40]:30);
+}
+$("undoBtn").onclick = () => {
+  if (lastIdx !== null && lastIdx === S.knocks.length-1) { S.knocks.pop(); save(); renderToday(); checkNearby(); }
+  lastIdx = null; hideToast();
+};
+function toast(msg, undo){
+  $("toastTxt").textContent = msg; $("undoBtn").hidden = !undo; $("toast").hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 6000);
+}
+function hideToast(){ $("toast").hidden = true; }
+
+// ---------- stats ----------
+const dayStart = (d=new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+function since(days){ return days===0 ? 0 : dayStart() - (days-1)*86400000; }
+function tally(ks){
+  const n = ks.length, c = ks.filter(k=>k[1]==="c").length, a = ks.filter(k=>k[1]==="a").length;
+  return { n, c, a, talks: c+a };
+}
+function clockedMs(from){
+  let ms = 0; const now = Date.now();
+  for (const s of S.shifts){ const st = Math.max(s.start, from), en = s.end || now; if (en > st) ms += en-st; }
+  return ms;
+}
+const todayClockedMs = () => clockedMs(dayStart());
+function renderToday(){
+  const t = tally(S.knocks.filter(k => k[0] >= dayStart()));
+  $("tDoors").textContent = t.n; $("tTalks").textContent = t.talks; $("tAppts").textContent = t.a;
+  const hrs = todayClockedMs()/3600000;
+  $("tRate").textContent = hrs > 0.1 ? Math.round(t.n/hrs) : "–";
+  $("gDoors").style.width = Math.min(100, t.n/S.settings.goalDoors*100)+"%";
+  $("gAppts").style.width = Math.min(100, t.a/S.settings.goalAppts*100)+"%";
+  const left = Math.max(0, S.settings.goalAppts - t.a);
+  $("goalNote").textContent = left ? `Goal today: ${S.settings.goalDoors} doors and ${S.settings.goalAppts} appointments. ${left} appointment${left>1?"s":""} to go.` : `Appointment goal hit. Nice work.`;
+}
+
+let range = 1;
+document.querySelectorAll("[data-range]").forEach(b => b.onclick = () => {
+  range = +b.dataset.range;
+  document.querySelectorAll("[data-range]").forEach(x => x.setAttribute("aria-pressed", x===b));
+  renderStats();
+});
+const pct = (a,b) => b ? Math.round(a/b*100)+"%" : "–";
+function renderStats(){
+  const from = since(range), ks = S.knocks.filter(k => k[0] >= from), t = tally(ks);
+  const hrs = clockedMs(from)/3600000;
+  const items = [
+    ["Doors", t.n], ["Appointments", t.a],
+    ["Talk rate", pct(t.talks, t.n)], ["Set rate (of talks)", pct(t.a, t.talks)],
+    ["Doors per appt", t.a ? Math.round(t.n/t.a) : "–"], ["Doors per hour", hrs>0.1 ? Math.round(t.n/hrs) : "–"],
+    ["Hours clocked", hrs.toFixed(1)], ["Appts per hour", hrs>0.1 ? (t.a/hrs).toFixed(2) : "–"]
+  ];
+  const kp = $("kpis"); kp.textContent = "";
+  for (const [l,v] of items){ const d=document.createElement("div"); const a=document.createElement("div"); a.className="label"; a.textContent=l; const b=document.createElement("div"); b.className="v num"; b.textContent=v; d.append(a,b); kp.append(d); }
+
+  // hours 9am–9pm
+  const H0 = 9, HN = 13, byH = Array.from({length:HN}, () => ({n:0,talks:0,a:0}));
+  for (const k of ks){ const h = new Date(k[0]).getHours()-H0; if (h>=0 && h<HN){ byH[h].n++; if(k[1]!=="n") byH[h].talks++; if(k[1]==="a") byH[h].a++; } }
+  const max = Math.max(1, ...byH.map(b=>b.n));
+  const hEl = $("hours"), lEl = $("hlabels"); hEl.textContent=""; lEl.textContent="";
+  byH.forEach((b,i) => {
+    const col = document.createElement("div"); col.className="b"; col.style.height = (b.n/max*100)+"%";
+    col.title = `${b.n} doors, ${b.talks} talks, ${b.a} appts`;
+    const ti = document.createElement("i"); ti.style.height = b.n ? ((b.talks-b.a)/b.n*100)+"%" : "0";
+    const ae = document.createElement("em"); ae.style.height = b.n ? (b.a/b.n*100)+"%" : "0";
+    col.append(ti, ae); hEl.append(col);
+    const L = document.createElement("div"); const hh=(H0+i)%12||12; L.textContent = hh + ((H0+i)<12?"a":"p"); lEl.append(L);
+  });
+
+  // shifts table
+  const tb = $("shifts"); tb.textContent = "";
+  const head = document.createElement("tr");
+  for (const [h,r] of [["Date",0],["Hours",1],["Doors",1],["Appts",1],["Doors/hr",1]]){ const th=document.createElement("th"); th.textContent=h; if(r) th.className="r"; head.append(th); }
+  tb.append(head);
+  const list = S.shifts.filter(s => (s.end||Date.now()) >= from).slice(-30).reverse();
+  if (!list.length){ const tr=document.createElement("tr"); const td=document.createElement("td"); td.colSpan=5; td.textContent="No shifts yet. Tap Clock in on the Knock tab to start one."; tr.append(td); tb.append(tr); }
+  for (const s of list){
+    const ks2 = shiftKnocks(s), h = ((s.end||Date.now())-s.start)/3600000;
+    const vals = [new Date(s.start).toLocaleDateString([], {month:"short",day:"numeric"}) + (s.end?"":" (now)"), h.toFixed(1), ks2.length, ks2.filter(k=>k[1]==="a").length, h>0.1?Math.round(ks2.length/h):"–"];
+    const tr = document.createElement("tr");
+    vals.forEach((v,i) => { const td=document.createElement("td"); td.textContent=v; if(i) td.className="r num"; tr.append(td); });
+    tb.append(tr);
+  }
+}
+
+// color settings
+["c1","c2","c3","c4"].forEach((id,i) => { $(id).oninput = () => { S.settings.colors[i] = $(id).value; applyColors(S.settings.colors); save(); }; });
+for (const [name, cs] of PRESETS){
+  const b = document.createElement("button"); b.className = "preset"; b.title = name; b.setAttribute("aria-label", name + " colors");
+  for (const c of cs){ const i = document.createElement("i"); i.style.background = c; b.append(i); }
+  b.onclick = () => { S.settings.colors = cs.slice(); save(); syncColors(); };
+  $("presets").append(b);
+}
+function syncColors(){ applyColors(S.settings.colors); ["c1","c2","c3","c4"].forEach((id,i) => $(id).value = S.settings.colors[i]); if (map) renderMap(); }
+
+// settings
+for (const [id,key] of [["goalDoors","goalDoors"],["goalAppts","goalAppts"],["matchM","matchFt"]]){
+  const el = $(id); el.value = S.settings[key];
+  el.onchange = () => { const v = Math.max(1, Math.round(+el.value||0)); S.settings[key] = key==="matchFt" ? Math.min(150, Math.max(10, v)) : v; el.value = S.settings[key]; save(); renderToday(); checkNearby(); };
+}
+$("exportBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify(S)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "doorstep-backup-" + new Date().toISOString().slice(0,10) + ".json"; document.body.append(a); a.click(); a.remove();
+};
+$("importFile").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d.knocks)) throw 0; S = Object.assign(blank(), d); S.settings = Object.assign(blank().settings, d.settings||{}); if (!Array.isArray(S.settings.colors) || S.settings.colors.length !== 4) S.settings.colors = DEFAULT_COLORS.slice(); save(); renderAll(); toast("Backup restored: "+S.knocks.length+" doors"); } catch(err){ toast("That file isn't a Doorstep backup."); } };
+  r.readAsText(f); e.target.value = "";
+};
+$("wipeBtn").onclick = () => $("wipeConfirm").hidden = false;
+$("wipeNo").onclick = () => $("wipeConfirm").hidden = true;
+$("wipeYes").onclick = () => { S = blank(); save(); $("wipeConfirm").hidden = true; renderAll(); toast("All data erased."); };
+
+// ---------- neighborhood data (US Census ACS 2019–2023 by block group) ----------
+// rows: [lat, lng, occupied homes, owner-occupied homes, median year built]
+let BG = null;
+fetch("bg.json").then(r => r.json()).then(d => { BG = d.filter(r => r[2] >= 50); if (mode==="homes") renderMap(); }).catch(() => {});
+function nearestBG(lat, lng){
+  if (!BG) return null;
+  let best = null, bd = Infinity, bi = -1;
+  for (let i=0;i<BG.length;i++){ const r = BG[i]; const dy = (r[0]-lat)*111320, dx = (r[1]-lng)*111320*Math.cos(lat*Math.PI/180), d2 = dx*dx+dy*dy; if (d2 < bd){ bd = d2; best = r; bi = i; } }
+  return best ? { own: best[3]/best[2], yr: best[4], homes: best[2], d: Math.sqrt(bd), id: bi } : null;
+}
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+// 0–1: how well an area fits (owners + older homes). Homes under 10 years old score low; older keeps scoring higher.
+function homeFit(b){
+  const ownF = clamp((b.own - 0.35)/0.5, 0, 1);
+  const age = b.yr ? new Date().getFullYear() - b.yr : null;
+  const ageF = age === null ? 0.5 : age < 10 ? 0.05 : clamp(0.35 + (age-10)/60, 0, 1);
+  return 0.6*ownF + 0.4*ageF;
+}
+function homeText(b){
+  const age = b.yr ? new Date().getFullYear() - b.yr : null;
+  return `${Math.round(b.own*100)}% of homes owner-occupied` + (age === null ? "." : b.yr <= 1939 ? ", typical home built before 1940 (85+ years old)." : `, typical home built ${b.yr} (${age} years old).`);
+}
+
+// ---------- grid scoring (≈150 m blocks) ----------
+const CELL = 150;
+function cellOf(lat, lng){
+  const dLat = CELL/111320, dLng = CELL/(111320*Math.cos(Math.round(lat)*Math.PI/180));
+  return { cy: Math.floor(lat/dLat), cx: Math.floor(lng/dLng), dLat, dLng };
+}
+function cellBounds(cy, cx, dLat, dLng){ return [[cy*dLat, cx*dLng],[(cy+1)*dLat,(cx+1)*dLng]]; }
+function buildCells(){
+  const cells = new Map(), cutoff = Date.now() - S.settings.coolDays*86400000;
+  for (const k of S.knocks){
+    if (k[4] > 60 || (k[2]===0 && k[3]===0)) continue;
+    const lat=k[2]/1e6, lng=k[3]/1e6, c = cellOf(lat,lng), key = c.cy+":"+c.cx;
+    let o = cells.get(key); if (!o) cells.set(key, o = { cy:c.cy, cx:c.cx, dLat:c.dLat, dLng:c.dLng, n:0, talks:0, a:0, recent:0, last:0 });
+    o.n++; if (k[1]!=="n") o.talks++; if (k[1]==="a") o.a++; if (k[0]>=cutoff) o.recent++; o.last = Math.max(o.last, k[0]);
+  }
+  return cells;
+}
+
+// ---------- maps ----------
+let map = null, layer = null, recMap = null, recLayer = null, mode = "dots";
+const haveL = () => typeof L !== "undefined";
+function tiles(m){ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(m); }
+function center(){ if (fix) return [fix.lat, fix.lng]; const k = [...S.knocks].reverse().find(k=>k[2]); return k ? [k[2]/1e6, k[3]/1e6] : [30.3322, -81.6557]; }
+function renderMap(){
+  if (!haveL()) { $("mapNote").textContent = "The map needs an internet connection. Your stats still work offline."; return; }
+  if (!map){ map = L.map("map", { zoomControl:true }).setView(center(), 16); tiles(map); layer = L.layerGroup().addTo(map); }
+  setTimeout(() => map.invalidateSize(), 50);
+  layer.clearLayers();
+  const col = { n: css("--taupe"), c: css("--forest"), a: css("--burg") };
+  const lg = $("legend"); lg.textContent = "";
+  if (mode === "dots"){
+    let shown = 0;
+    for (const k of S.knocks){ if (!k[2]) continue; shown++;
+      L.circleMarker([k[2]/1e6, k[3]/1e6], { radius: k[1]==="a"?8:6, color:"#fff", weight:1.5, fillColor: col[k[1]], fillOpacity:.95 })
+        .bindPopup(TYPES[k[1]] + "<br>" + new Date(k[0]).toLocaleString()).addTo(layer);
+    }
+    for (const [t,l] of [["n","No answer"],["c","Conversation"],["a","Appointment"]]){ const s=document.createElement("span"); const i=document.createElement("i"); i.style.background=col[t]; s.append(i, l); lg.append(s); }
+    $("mapNote").textContent = shown ? `${shown} doors with GPS.` : "Your knocks will show up here as you log them.";
+  } else if (mode === "homes") {
+    if (!BG){ $("mapNote").textContent = "Loading neighborhood data…"; return; }
+    for (const r of BG){
+      const b = { own: r[3]/r[2], yr: r[4] }, fitv = homeFit(b);
+      L.circle([r[0], r[1]], { radius: 260, weight: 0, fillColor: css("--burg"), fillOpacity: 0.08 + 0.55*fitv })
+        .bindPopup(`${Math.round(b.own*100)}% owner-occupied<br>Typical home built ${!b.yr ? "unknown" : b.yr <= 1939 ? "before 1940" : b.yr}<br>${r[2]} homes`).addTo(layer);
+    }
+    const s2=document.createElement("span"); s2.textContent = "Darker = more homeowners and older homes (US Census 2019–2023). Tap a circle for details."; lg.append(s2);
+    $("mapNote").textContent = "";
+  } else {
+    const cells = [...buildCells().values()].filter(c => c.n >= 5);
+    const rates = cells.map(c => c.a/c.n), top = Math.max(0.0001, ...rates);
+    for (const c of cells){
+      const r = c.a/c.n, op = 0.15 + 0.6*(r/top);
+      L.rectangle(cellBounds(c.cy,c.cx,c.dLat,c.dLng), { color: css("--ink"), weight:.5, fillColor: r>0? css("--burg") : css("--taupe"), fillOpacity: r>0?op:.25 })
+        .bindPopup(`${c.n} doors · ${c.talks} talks · ${c.a} appts<br>Appt rate ${pct(c.a,c.n)}`).addTo(layer);
+    }
+    const s=document.createElement("span"); s.textContent = "Darker red = more appointments per door. Blocks need 5+ doors to show."; lg.append(s);
+    $("mapNote").textContent = cells.length ? "" : "Knock at least 5 doors on a block to see it rated.";
+  }
+}
+for (const [id,m] of [["mDots","dots"],["mHeat","heat"],["mHomes","homes"]]) $(id).onclick = () => {
+  mode = m; for (const x of ["mDots","mHeat","mHomes"]) $(x).setAttribute("aria-pressed", x===id); renderMap();
+};
+
+// ---------- recommendations ----------
+const dist = $("dist"), cool = $("cool");
+dist.value = S.settings.distMi; cool.value = S.settings.coolDays;
+function showSliders(){ $("distVal").textContent = (+dist.value).toFixed(2).replace(/0$/,"") + " mi"; $("coolVal").textContent = cool.value + (cool.value==1?" day":" days"); }
+dist.oninput = () => { S.settings.distMi = +dist.value; showSliders(); save(); };
+cool.oninput = () => { S.settings.coolDays = +cool.value; showSliders(); save(); checkNearby(); };
+showSliders();
+
+function recommend(){
+  const out = $("recOut"); out.textContent = "";
+  const f = bestFix();
+  if (!f){ startGPS(); out.append(emptyBox("Waiting for GPS. Step outside, wait a few seconds, then tap again.")); return; }
+  if (!BG){ out.append(emptyBox("Neighborhood data is still loading. Check your connection and tap again.")); return; }
+  const usable = S.knocks.filter(k => k[2] && k[4] <= 60);
+  const cells = buildCells(), R = S.settings.distMi*MI;
+  const all = tally(usable), prior = (all.a+1)/(all.n+20), K0 = 15;
+  const trust = clamp(usable.length/150, 0, 1);           // how much your own results count (grows with doors knocked)
+  const here = cellOf(f.lat, f.lng), span = Math.ceil(R/CELL)+1;
+  const cands = [];
+  for (let dy=-span; dy<=span; dy++) for (let dx=-span; dx<=span; dx++){
+    const cy = here.cy+dy, cx = here.cx+dx, bb = cellBounds(cy,cx,here.dLat,here.dLng);
+    const lat = (bb[0][0]+bb[1][0])/2, lng = (bb[0][1]+bb[1][1])/2, d = distM(f.lat,f.lng,lat,lng);
+    if (d > R) continue;
+    const nb = nearestBG(lat, lng);
+    if (!nb || nb.d > 900) continue;                     // no nearby homes on record
+    const fit = homeFit(nb);
+    const o = cells.get(cy+":"+cx);
+    let perf = 1, mine = "", fresh = 1;
+    if (o){
+      const est = (o.a + K0*prior)/(o.n + K0);
+      perf = clamp(est/prior, 0.3, 2.5);
+      fresh = Math.max(0.05, 1 - o.recent/15);
+      mine = ` You: ${o.n} doors, ${o.a} appt${o.a===1?"":"s"} here (${pct(o.a,o.n)}).` + (o.recent ? ` ${o.recent} knocked in the last ${S.settings.coolDays} days.` : "");
+    }
+    const score = (0.1 + 0.9*fit) * Math.pow(perf, trust) * fresh / (1 + d/(R*2));
+    cands.push({ cy, cx, lat, lng, d, score, why: homeText(nb) + mine, fresh: !o, bg: nb.id });
+  }
+  cands.sort((a,b) => b.score-a.score);
+  const picks = [];
+  for (const c of cands){ if (picks.every(p => p.bg !== c.bg && (Math.abs(p.cy-c.cy)>2 || Math.abs(p.cx-c.cx)>2))) picks.push(c); if (picks.length===3) break; }
+  if (!picks.length){ out.append(emptyBox("No neighborhood data within this distance. Try a bigger distance.")); return; }
+
+  if (usable.length < 30) out.append(emptyBox(`Picked from homeownership and home age for now. Your own results start counting as you log doors (${usable.length} so far).`));
+  const wrap = document.createElement("div"); wrap.className = "recs";
+  picks.forEach((p,i) => {
+    const r = document.createElement("div"); r.className = "rec";
+    const n = document.createElement("div"); n.className = "n num"; n.textContent = i+1;
+    const body = document.createElement("div");
+    const h = document.createElement("h3"); h.textContent = `${fmtDist(p.d)} ${bearing(f.lat,f.lng,p.lat,p.lng)}` + (p.fresh ? " · untried" : "");
+    const why = document.createElement("p"); why.textContent = p.why;
+    const links = document.createElement("div"); links.className = "links";
+    const ll = p.lat.toFixed(6)+","+p.lng.toFixed(6);
+    for (const [txt,url] of [["Apple Maps","https://maps.apple.com/?daddr="+ll+"&dirflg=w"],["Google Maps","https://www.google.com/maps/dir/?api=1&destination="+ll+"&travelmode=walking"]]){
+      const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = txt; links.append(a);
+    }
+    body.append(h, why, links); r.append(n, body); wrap.append(r);
+  });
+  out.append(wrap);
+
+  if (haveL()){
+    $("recMap").hidden = false;
+    if (!recMap){ recMap = L.map("recMap").setView([f.lat,f.lng], 15); tiles(recMap); recLayer = L.layerGroup().addTo(recMap); }
+    setTimeout(() => recMap.invalidateSize(), 50);
+    recLayer.clearLayers();
+    L.circle([f.lat,f.lng], { radius:R, color:css("--ink"), weight:1, fill:false, dashArray:"4 6" }).addTo(recLayer);
+    L.circleMarker([f.lat,f.lng], { radius:7, color:"#fff", weight:2, fillColor:css("--forest"), fillOpacity:1 }).bindPopup("You").addTo(recLayer);
+    const cutoff = Date.now() - S.settings.coolDays*86400000;
+    for (const k of S.knocks){ if (k[0]>=cutoff && k[2]) L.circleMarker([k[2]/1e6,k[3]/1e6], { radius:3, weight:0, fillColor:css("--ink"), fillOpacity:.6 }).addTo(recLayer); }
+    picks.forEach((p,i) => {
+      L.rectangle(cellBounds(p.cy,p.cx,here.dLat,here.dLng), { color:css("--burg"), weight:3, fillColor:css("--burg"), fillOpacity:.2 }).addTo(recLayer);
+      L.marker([p.lat,p.lng], { icon: L.divIcon({ className:"", html:`<div style="background:${css("--burg")};color:${css("--on-burg")};font:900 15px/26px var(--font);width:26px;text-align:center">${i+1}</div>`, iconSize:[26,26] }) }).addTo(recLayer);
+    });
+    recMap.fitBounds(L.latLngBounds([[f.lat,f.lng], ...picks.map(p=>[p.lat,p.lng])]).pad(0.3));
+  }
+}
+function emptyBox(t){ const d = document.createElement("div"); d.className = "empty"; d.textContent = t; return d; }
+$("recBtn").onclick = recommend;
+
+$("copyBtn").onclick = async () => {
+  const cells = [...buildCells().values()].sort((a,b)=>b.n-a.n).slice(0,25);
+  const all = tally(S.knocks);
+  const lines = [
+    "I'm a door-to-door appointment setter for a window company in Jacksonville, FL. Help me pick neighborhoods to knock next.",
+    `My totals: ${all.n} doors, ${all.talks} conversations, ${all.a} appointments.`,
+    fix ? `I'm currently near ${fix.lat.toFixed(4)}, ${fix.lng.toFixed(4)} and will travel up to ${S.settings.distMi} miles.` : `I'll travel up to ${S.settings.distMi} miles.`,
+    `I don't re-knock a house for ${S.settings.coolDays} days.`,
+    "My blocks so far (center lat,lng: doors / talks / appts):",
+    ...cells.map(c => { const la=((c.cy+.5)*c.dLat).toFixed(4), lo=((c.cx+.5)*c.dLng).toFixed(4); return `${la},${lo}: ${c.n} / ${c.talks} / ${c.a}`; }),
+    "Using public data (home age, owner-occupied rate, home values), suggest nearby streets or neighborhoods likely to need windows that I haven't worked yet, and explain why."
+  ];
+  const txt = lines.join("\n");
+  try { await navigator.clipboard.writeText(txt); toast("Copied. Paste it into Claude."); }
+  catch(e){ const b = $("copyBox"); b.hidden = false; b.value = txt; b.focus(); b.select(); toast("Select the text below and copy it."); }
+};
+
+// ---------- tabs ----------
+function show(v){
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.view===v));
+  for (const id of ["knock","map","next","stats"]) $("v-"+id).hidden = id!==v;
+  if (v==="map") renderMap();
+  if (v==="stats") renderStats();
+  if (v==="next" && fix === null) startGPS();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(b.dataset.view));
+
+function renderAll(){
+  for (const [id,key] of [["goalDoors","goalDoors"],["goalAppts","goalAppts"],["matchM","matchFt"]]) $(id).value = S.settings[key];
+  dist.value = S.settings.distMi; cool.value = S.settings.coolDays; showSliders();
+  syncColors(); renderClock(); renderToday(); renderStats(); checkNearby();
+}
+renderAll();
+if (openShift()) { startGPS(); requestWake(); }
+
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>
