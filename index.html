@@ -194,7 +194,7 @@ td.r,th.r{text-align:right}
     <h2>Where to knock next</h2>
     <div class="ctl">
       <div class="row"><span class="label">How far you'll go</span><span class="val num" id="distVal">1.0 mi</span></div>
-      <input type="range" id="dist" min="0.25" max="5" step="0.25" value="1" aria-label="Distance">
+      <input type="range" id="dist" min="0" max="25" step="1" value="3" aria-label="Distance">
     </div>
     <div class="ctl">
       <div class="row"><span class="label">Wait before re-knocking a house</span><span class="val num" id="coolVal">14 days</span></div>
@@ -332,7 +332,7 @@ function bearing(lat1,lng1,lat2,lng2){
   return ["north","northeast","east","southeast","south","southwest","west","northwest"][Math.round(b/45)%8];
 }
 const K = k => ({ t:k[0], type:k[1], lat:k[2]/1e6, lng:k[3]/1e6, acc:k[4] });
-const fmtDist = m => m < 0.1*MI ? Math.round(m/FT)+" ft" : (m/MI).toFixed(m<MI?2:1)+" mi";
+const fmtDist = m => m < 0.1*MI ? Math.round(m/FT)+" ft" : (m/MI).toFixed(m<MI?2:m<10*MI?1:0)+" mi";
 const ago = ms => { const d = Math.floor(ms/86400000); if (d>=1) return d+(d===1?" day":" days")+" ago"; const h=Math.floor(ms/3600000); return h>=1? h+(h===1?" hour":" hours")+" ago" : "minutes ago"; };
 
 // ---------- GPS ----------
@@ -544,11 +544,22 @@ $("wipeYes").onclick = () => { S = blank(); save(); $("wipeConfirm").hidden = tr
 // ---------- neighborhood data (US Census ACS 2019–2023 by block group) ----------
 // rows: [lat, lng, occupied homes, owner-occupied homes, median year built]
 let BG = null;
-fetch("bg.json").then(r => r.json()).then(d => { BG = d.filter(r => r[2] >= 50); if (mode==="homes") renderMap(); }).catch(() => {});
+// Points are bucketed on a 0.05° grid (~5 km) so lookups stay fast even with tens of thousands of neighborhoods.
+const BK = 0.05, BUCKETS = new Map();
+const bkey = (la, ln) => Math.floor(la/BK) + ":" + Math.floor(ln/BK);
+fetch("bg.json").then(r => r.json()).then(d => {
+  BG = d.filter(r => r[2] >= 50);
+  BG.forEach((r,i) => { const k = bkey(r[0], r[1]); if (!BUCKETS.has(k)) BUCKETS.set(k, []); BUCKETS.get(k).push(i); });
+  if (mode==="homes") renderMap();
+}).catch(() => {});
 function nearestBG(lat, lng){
   if (!BG) return null;
+  const by = Math.floor(lat/BK), bx = Math.floor(lng/BK), cosL = Math.cos(lat*Math.PI/180);
   let best = null, bd = Infinity, bi = -1;
-  for (let i=0;i<BG.length;i++){ const r = BG[i]; const dy = (r[0]-lat)*111320, dx = (r[1]-lng)*111320*Math.cos(lat*Math.PI/180), d2 = dx*dx+dy*dy; if (d2 < bd){ bd = d2; best = r; bi = i; } }
+  for (let dy=-2; dy<=2; dy++) for (let dx=-2; dx<=2; dx++){
+    const ids = BUCKETS.get((by+dy)+":"+(bx+dx)); if (!ids) continue;
+    for (const i of ids){ const r = BG[i]; const a = (r[0]-lat)*111320, b = (r[1]-lng)*111320*cosL, d2 = a*a+b*b; if (d2 < bd){ bd = d2; best = r; bi = i; } }
+  }
   return best ? { own: best[3]/best[2], yr: best[4], homes: best[2], d: Math.sqrt(bd), id: bi } : null;
 }
 const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
@@ -583,13 +594,13 @@ function buildCells(){
 }
 
 // ---------- maps ----------
-let map = null, layer = null, recMap = null, recLayer = null, mode = "dots";
+let map = null, layer = null, recMap = null, recLayer = null, mode = "dots", canvasR = null;
 const haveL = () => typeof L !== "undefined";
 function tiles(m){ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(m); }
 function center(){ if (fix) return [fix.lat, fix.lng]; const k = [...S.knocks].reverse().find(k=>k[2]); return k ? [k[2]/1e6, k[3]/1e6] : [30.3322, -81.6557]; }
 function renderMap(){
   if (!haveL()) { $("mapNote").textContent = "The map needs an internet connection. Your stats still work offline."; return; }
-  if (!map){ map = L.map("map", { zoomControl:true }).setView(center(), 16); tiles(map); layer = L.layerGroup().addTo(map); }
+  if (!map){ map = L.map("map", { zoomControl:true }).setView(center(), 16); tiles(map); layer = L.layerGroup().addTo(map); canvasR = L.canvas({ padding: 0.3 }); map.on("moveend", () => { if (mode==="homes") renderMap(); }); }
   setTimeout(() => map.invalidateSize(), 50);
   layer.clearLayers();
   const col = { n: css("--taupe"), c: css("--forest"), a: css("--burg") };
@@ -604,9 +615,11 @@ function renderMap(){
     $("mapNote").textContent = shown ? `${shown} doors with GPS.` : "Your knocks will show up here as you log them.";
   } else if (mode === "homes") {
     if (!BG){ $("mapNote").textContent = "Loading neighborhood data…"; return; }
+    const vb = map.getBounds().pad(0.2); let drawn = 0;
     for (const r of BG){
+      if (!vb.contains([r[0], r[1]]) || drawn > 2500) continue; drawn++;
       const b = { own: r[3]/r[2], yr: r[4] }, fitv = homeFit(b);
-      L.circle([r[0], r[1]], { radius: 260, weight: 0, fillColor: css("--burg"), fillOpacity: 0.08 + 0.55*fitv })
+      L.circle([r[0], r[1]], { renderer: canvasR, radius: 260, weight: 0, fillColor: css("--burg"), fillOpacity: 0.08 + 0.55*fitv })
         .bindPopup(`${Math.round(b.own*100)}% owner-occupied<br>Typical home built ${!b.yr ? "unknown" : b.yr <= 1939 ? "before 1940" : b.yr}<br>${r[2]} homes`).addTo(layer);
     }
     const s2=document.createElement("span"); s2.textContent = "Darker = more homeowners and older homes (US Census 2019–2023). Tap a circle for details."; lg.append(s2);
@@ -628,10 +641,13 @@ for (const [id,m] of [["mDots","dots"],["mHeat","heat"],["mHomes","homes"]]) $(i
 };
 
 // ---------- recommendations ----------
+const DIST_STEPS = [0.25,0.5,0.75,1,1.5,2,3,4,5,7.5,10,15,20,25,30,40,50,60,75,100,125,150,175,200,225,250];
+const distIdx = mi => { let b = 0; DIST_STEPS.forEach((v,i) => { if (Math.abs(v-mi) < Math.abs(DIST_STEPS[b]-mi)) b = i; }); return b; };
 const dist = $("dist"), cool = $("cool");
-dist.value = S.settings.distMi; cool.value = S.settings.coolDays;
-function showSliders(){ $("distVal").textContent = (+dist.value).toFixed(2).replace(/0$/,"") + " mi"; $("coolVal").textContent = cool.value + (cool.value==1?" day":" days"); }
-dist.oninput = () => { S.settings.distMi = +dist.value; showSliders(); save(); };
+dist.max = DIST_STEPS.length-1; dist.value = distIdx(S.settings.distMi); cool.value = S.settings.coolDays;
+const fmtMi = v => (v < 1 ? ({0.25:"¼",0.5:"½",0.75:"¾"})[v] : v) + (v === 1 ? " mile" : " miles");
+function showSliders(){ $("distVal").textContent = fmtMi(DIST_STEPS[+dist.value]); $("coolVal").textContent = cool.value + (cool.value==1?" day":" days"); }
+dist.oninput = () => { S.settings.distMi = DIST_STEPS[+dist.value]; showSliders(); save(); };
 cool.oninput = () => { S.settings.coolDays = +cool.value; showSliders(); save(); checkNearby(); };
 showSliders();
 
@@ -644,16 +660,31 @@ function recommend(){
   const cells = buildCells(), R = S.settings.distMi*MI;
   const all = tally(usable), prior = (all.a+1)/(all.n+20), K0 = 15;
   const trust = clamp(usable.length/150, 0, 1);           // how much your own results count (grows with doors knocked)
-  const here = cellOf(f.lat, f.lng), span = Math.ceil(R/CELL)+1;
+  const here = cellOf(f.lat, f.lng), longRange = R > 3*MI;
   const cands = [];
-  for (let dy=-span; dy<=span; dy++) for (let dx=-span; dx<=span; dx++){
-    const cy = here.cy+dy, cx = here.cx+dx, bb = cellBounds(cy,cx,here.dLat,here.dLng);
-    const lat = (bb[0][0]+bb[1][0])/2, lng = (bb[0][1]+bb[1][1])/2, d = distM(f.lat,f.lng,lat,lng);
+  // Short range: every ~150 m block within reach. Long range: every Census neighborhood within reach.
+  const points = [];
+  if (!longRange){
+    const span = Math.ceil(R/CELL)+1;
+    for (let dy=-span; dy<=span; dy++) for (let dx=-span; dx<=span; dx++){
+      const cy = here.cy+dy, cx = here.cx+dx, bb = cellBounds(cy,cx,here.dLat,here.dLng);
+      points.push({ cy, cx, lat:(bb[0][0]+bb[1][0])/2, lng:(bb[0][1]+bb[1][1])/2 });
+    }
+  } else {
+    for (const r of BG){ const c = cellOf(r[0], r[1]); points.push({ cy:c.cy, cx:c.cx, lat:r[0], lng:r[1] }); }
+  }
+  for (const pt of points){
+    const { cy, cx, lat, lng } = pt, d = distM(f.lat,f.lng,lat,lng);
     if (d > R) continue;
     const nb = nearestBG(lat, lng);
-    if (!nb || nb.d > 900) continue;                     // no nearby homes on record
+    if (!nb || nb.d > 900 || nb.own < 0.35) continue;   // no homes on record, or mostly renters
     const fit = homeFit(nb);
-    const o = cells.get(cy+":"+cx);
+    let o = cells.get(cy+":"+cx);
+    if (longRange){ // pool your results from the surrounding blocks
+      let agg = null;
+      for (let a=-2;a<=2;a++) for (let b=-2;b<=2;b++){ const z = cells.get((cy+a)+":"+(cx+b)); if (z){ agg = agg || { n:0, a:0, recent:0 }; agg.n += z.n; agg.a += z.a; agg.recent += z.recent; } }
+      o = agg;
+    }
     let perf = 1, mine = "", fresh = 1;
     if (o){
       const est = (o.a + K0*prior)/(o.n + K0);
@@ -662,11 +693,12 @@ function recommend(){
       mine = ` You: ${o.n} doors, ${o.a} appt${o.a===1?"":"s"} here (${pct(o.a,o.n)}).` + (o.recent ? ` ${o.recent} knocked in the last ${S.settings.coolDays} days.` : "");
     }
     const score = (0.1 + 0.9*fit) * Math.pow(perf, trust) * fresh / (1 + d/(R*2));
-    cands.push({ cy, cx, lat, lng, d, score, why: homeText(nb) + mine, fresh: !o, bg: nb.id });
+    cands.push({ cy, cx, lat, lng, d, score, why: homeText(nb) + mine, fresh: !o, bg: nb.id, area: longRange });
   }
   cands.sort((a,b) => b.score-a.score);
   const picks = [];
-  for (const c of cands){ if (picks.every(p => p.bg !== c.bg && (Math.abs(p.cy-c.cy)>2 || Math.abs(p.cx-c.cx)>2))) picks.push(c); if (picks.length===3) break; }
+  const sep = longRange ? Math.max(1.5*MI, R/12) : 0;
+  for (const c of cands){ if (picks.every(p => p.bg !== c.bg && (Math.abs(p.cy-c.cy)>2 || Math.abs(p.cx-c.cx)>2) && distM(p.lat,p.lng,c.lat,c.lng) >= sep)) picks.push(c); if (picks.length===3) break; }
   if (!picks.length){ out.append(emptyBox("No neighborhood data within this distance. Try a bigger distance.")); return; }
 
   if (usable.length < 30) out.append(emptyBox(`Picked from homeownership and home age for now. Your own results start counting as you log doors (${usable.length} so far).`));
@@ -675,11 +707,12 @@ function recommend(){
     const r = document.createElement("div"); r.className = "rec";
     const n = document.createElement("div"); n.className = "n num"; n.textContent = i+1;
     const body = document.createElement("div");
-    const h = document.createElement("h3"); h.textContent = `${fmtDist(p.d)} ${bearing(f.lat,f.lng,p.lat,p.lng)}` + (p.fresh ? " · untried" : "");
+    const h = document.createElement("h3"); h.textContent = `${fmtDist(p.d)} ${bearing(f.lat,f.lng,p.lat,p.lng)}` + (p.fresh ? " · untried" : "") + (p.area ? " · neighborhood" : "");
     const why = document.createElement("p"); why.textContent = p.why;
     const links = document.createElement("div"); links.className = "links";
     const ll = p.lat.toFixed(6)+","+p.lng.toFixed(6);
-    for (const [txt,url] of [["Apple Maps","https://maps.apple.com/?daddr="+ll+"&dirflg=w"],["Google Maps","https://www.google.com/maps/dir/?api=1&destination="+ll+"&travelmode=walking"]]){
+    const drive = p.d > 1.5*MI;
+    for (const [txt,url] of [["Apple Maps","https://maps.apple.com/?daddr="+ll+"&dirflg="+(drive?"d":"w")],["Google Maps","https://www.google.com/maps/dir/?api=1&destination="+ll+"&travelmode="+(drive?"driving":"walking")]]){
       const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = txt; links.append(a);
     }
     body.append(h, why, links); r.append(n, body); wrap.append(r);
@@ -696,7 +729,8 @@ function recommend(){
     const cutoff = Date.now() - S.settings.coolDays*86400000;
     for (const k of S.knocks){ if (k[0]>=cutoff && k[2]) L.circleMarker([k[2]/1e6,k[3]/1e6], { radius:3, weight:0, fillColor:css("--ink"), fillOpacity:.6 }).addTo(recLayer); }
     picks.forEach((p,i) => {
-      L.rectangle(cellBounds(p.cy,p.cx,here.dLat,here.dLng), { color:css("--burg"), weight:3, fillColor:css("--burg"), fillOpacity:.2 }).addTo(recLayer);
+      if (p.area) L.circle([p.lat,p.lng], { radius: 450, color:css("--burg"), weight:3, fillColor:css("--burg"), fillOpacity:.2 }).addTo(recLayer);
+      else L.rectangle(cellBounds(p.cy,p.cx,here.dLat,here.dLng), { color:css("--burg"), weight:3, fillColor:css("--burg"), fillOpacity:.2 }).addTo(recLayer);
       L.marker([p.lat,p.lng], { icon: L.divIcon({ className:"", html:`<div style="background:${css("--burg")};color:${css("--on-burg")};font:900 15px/26px var(--font);width:26px;text-align:center">${i+1}</div>`, iconSize:[26,26] }) }).addTo(recLayer);
     });
     recMap.fitBounds(L.latLngBounds([[f.lat,f.lng], ...picks.map(p=>[p.lat,p.lng])]).pad(0.3));
@@ -735,7 +769,7 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(b.
 
 function renderAll(){
   for (const [id,key] of [["goalDoors","goalDoors"],["goalAppts","goalAppts"],["matchM","matchFt"]]) $(id).value = S.settings[key];
-  dist.value = S.settings.distMi; cool.value = S.settings.coolDays; showSliders();
+  dist.value = distIdx(S.settings.distMi); cool.value = S.settings.coolDays; showSliders();
   syncColors(); renderClock(); renderToday(); renderStats(); checkNearby();
 }
 renderAll();
