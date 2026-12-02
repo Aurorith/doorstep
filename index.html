@@ -63,6 +63,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .recap{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px} .recap div{background:var(--taupe);color:var(--on-taupe);padding:10px}
 .recap b{display:block;font-size:28px} .recap span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;opacity:.85}
 .facts{margin:6px 0 0;font-size:14px;font-weight:600}
+.askbox{background:var(--taupe);color:var(--on-taupe);padding:12px;margin-top:4px} .askbox p{margin:0 0 4px;font-weight:700} .askbox .btn{border-color:currentColor;color:inherit} .askbox .btn.solid{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
 .scorehead{margin-top:12px;display:grid;gap:10px} .goaltop{display:flex;justify-content:space-between;font-weight:700} .goaltop b{font-size:20px}
 .goalbar.big{height:10px;background:color-mix(in srgb, var(--fg) 15%, transparent);margin-top:4px} .goalbar.big i{background:var(--burg)}
 .search{display:flex;gap:8px;margin-top:10px} .search input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--fg)}
@@ -148,6 +149,8 @@ a.btn{display:inline-block;text-decoration:none;color:inherit}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .preset{display:flex;border:2px solid var(--ink);padding:0;height:36px;width:92px;background:none}
 .preset i{flex:1}
+.presetwrap{position:relative;display:flex;flex-direction:column;gap:4px;align-items:flex-start} .presetname{font-size:11px;font-weight:700}
+.presetdel{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border:2px solid var(--ink);background:var(--bg);color:var(--fg);font-size:11px;font-weight:900;line-height:1;padding:0}
 
 
 .kpis .v{font-size:34px;font-weight:900;letter-spacing:-.03em}
@@ -280,6 +283,8 @@ td.r,th.r{text-align:right}
       <label class="swatch">Main<input type="color" id="c3"></label>
       <label class="swatch">Accent<input type="color" id="c4"></label>
     </div>
+    <div class="btnrow"><button class="btn solid" id="saveColors">Save colors</button></div>
+    <p class="note">Saved colors appear first below. Tap any set to switch to it.</p>
     <div class="presets" id="presets"></div>
 
     <div class="rule"></div>
@@ -596,13 +601,34 @@ function renderStats(){
 }
 
 // color settings
-["c1","c2","c3","c4"].forEach((id,i) => { $(id).oninput = () => { S.settings.colors[i] = $(id).value; applyColors(S.settings.colors); save(); }; });
-for (const [name, cs] of PRESETS){
-  const b = document.createElement("button"); b.className = "preset"; b.title = name; b.setAttribute("aria-label", name + " colors");
+["c1","c2","c3","c4"].forEach((id,i) => {
+  const pick = () => { S.settings.colors[i] = $(id).value; applyColors(S.settings.colors); save(); };
+  $(id).addEventListener("input", pick); $(id).addEventListener("change", pick);
+});
+function presetButton(name, cs, mine, idx){
+  const wrap = el("div","presetwrap");
+  const b = document.createElement("button"); b.className = "preset"; b.title = name; b.setAttribute("aria-label", "Use " + name + " colors");
   for (const c of cs){ const i = document.createElement("i"); i.style.background = c; b.append(i); }
-  b.onclick = () => { S.settings.colors = cs.slice(); save(); syncColors(); };
-  $("presets").append(b);
+  b.onclick = () => { S.settings.colors = cs.slice(); save(); syncColors(); toast(name + " colors on."); };
+  wrap.append(b, el("span","presetname", name));
+  if (mine){ const x = el("button","presetdel","✕"); x.setAttribute("aria-label","Delete " + name); x.onclick = () => { S.settings.myColors.splice(idx,1); save(); renderPresets(); toast(name + " deleted."); }; wrap.append(x); }
+  return wrap;
 }
+function renderPresets(){
+  const box = $("presets"); box.textContent = "";
+  (S.settings.myColors || []).forEach((m,i) => box.append(presetButton(m.name, m.colors, true, i)));
+  for (const [name, cs] of PRESETS) box.append(presetButton(name, cs, false));
+}
+$("saveColors").onclick = () => {
+  S.settings.myColors = S.settings.myColors || [];
+  const same = S.settings.myColors.find(m => m.colors.join() === S.settings.colors.join());
+  if (same){ toast(`Already saved as ${same.name}.`); return; }
+  const name = "My colors " + (S.settings.myColors.length + 1);
+  S.settings.myColors.unshift({ name, colors: S.settings.colors.slice() });
+  S.settings.myColors = S.settings.myColors.slice(0, 8);
+  save(); renderPresets(); toast(`Saved as ${name}. Your colors stay on after you close the app.`);
+};
+renderPresets();
 function syncColors(){ applyColors(S.settings.colors); ["c1","c2","c3","c4"].forEach((id,i) => $(id).value = S.settings.colors[i]); if (map) renderMap(); }
 
 // settings
@@ -1109,13 +1135,20 @@ function apptSheet(idx){
   const collect = () => ({ at: apptWhen(day, time.input.value), names: names.input.value.trim(), addr: addr.input.value.trim(), phone: phone.input.value.trim(), notified: false });
   saveB.onclick = () => {
     const ap = collect(); k[5] = ap; if (k[1] !== "a") k[1] = "a"; save(); renderToday(); renderApptLine(); askNotify();
-    const r2 = el("div","btnrow"), cp = el("button","btn solid","Copy for closer"), cal = el("a","btn","Add to Google Calendar"), done = el("button","btn","Done");
-    cal.href = calLink(ap); cal.target = "_blank"; cal.rel = "noopener";
+    const r2 = el("div","btnrow"), cp = el("button","btn solid","Copy for closer"), done = el("button","btn","Done");
     cp.onclick = () => copyText(closerText(ap), "Copied. Paste it to your closer.");
     done.onclick = closeSheet;
-    r2.append(cp, cal, done);
+    r2.append(cp, done);
     const pre = el("pre", null, closerText(ap)); pre.style.whiteSpace = "pre-wrap"; pre.style.font = "600 15px/1.45 var(--font)"; pre.style.margin = "8px 0";
-    openSheet("Appointment saved", [pre, el("p","note","You'll get a reminder 30 minutes before while Doorstep is open. For a reminder even when your phone is locked, add it to Google Calendar."), r2]);
+    // ask whether to put the alert on Google Calendar
+    const ask = el("div","askbox"); ask.id = "calAsk";
+    const q = el("p", null, "Add a reminder to Google Calendar? It alerts you even when your phone is locked.");
+    const ar = el("div","btnrow"), yes = el("a","btn solid","Yes, add to Calendar"), no = el("button","btn","No thanks");
+    yes.href = calLink(ap); yes.target = "_blank"; yes.rel = "noopener";
+    yes.onclick = () => { ap.cal = true; save(); setTimeout(() => { ask.textContent = ""; ask.append(el("p",null,"Opening Google Calendar. Tap Save there to keep the event, then set its notification to 30 minutes before.")); }, 50); };
+    no.onclick = () => { ask.textContent = ""; ask.append(el("p",null,"No calendar alert. Doorstep will still remind you 30 minutes before while it's open.")); };
+    ar.append(yes, no); ask.append(q, ar);
+    openSheet("Appointment saved", [pre, ask, r2]);
   };
   skip.onclick = closeSheet;
   row.append(saveB, skip);
