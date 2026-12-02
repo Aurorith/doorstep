@@ -479,6 +479,7 @@ body.style-lux .signkey{letter-spacing:.04em}
   #p-area .day{padding:10px 12px} #p-area .day h3{font-size:19px} body.style-lux #p-area .day h3{font-size:23px} #p-area .day p{margin:4px 0}
   #p-area .ctl{margin-top:10px}
   .rulescard{margin-top:10px;padding:8px 10px} .backlab{margin-top:12px}
+  #p-rules .note{font-size:12px;line-height:1.3} .rulescard ul{font-size:11.5px;line-height:1.3} .rulescard li{margin-bottom:2px} #p-rules .btnrow .btn{padding:8px 9px} #p-rules .btnrow{margin-top:6px}
 }
 
 /* very narrow phones (320–360 px wide, e.g. the first iPhone SE) */
@@ -488,10 +489,39 @@ body.style-lux .signkey{letter-spacing:.04em}
   #p-knock .clock .label{font-size:9px;letter-spacing:.03em}
   #p-knock .clockbtns .btn,#p-knock .clockbtn{padding:10px 9px;font-size:12px}
   #p-knock .nearby{padding:7px 10px;font-size:12.5px}
-  .phead{margin:4px 0 6px} #p-knock .clock{padding:0 0 6px} .daychip{padding:5px 10px} #p-knock .knocks{gap:6px}
+  .phead{margin:4px 0 6px} #p-knock .clock{padding:0 0 6px} #p-rules .labnote{display:none} #p-score .scorehead .note{font-size:11.5px;line-height:1.25} #p-score .kpis{gap:6px} #p-score .kpis>div{min-height:38px;padding:4px 9px} #p-score .scorehead{gap:3px} .daychip{padding:5px 10px} #p-knock .knocks{gap:6px}
 }
 
 .backupnag{margin-top:12px;border-radius:12px} .backupnag p{margin:0 0 4px} .backupnag .note{color:inherit;opacity:.85;font-weight:500}
+/* Ask page */
+.aisteps{margin:6px 0 4px;padding-left:20px;font-size:14px;line-height:1.45}
+.aisetup .search{margin-top:12px}
+.aichat{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.chatlog{flex:1 1 auto;min-height:120px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:4px 2px 8px}
+.bubble{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble.me{align-self:flex-end;background:var(--forest);color:var(--on-forest);border-bottom-right-radius:4px}
+.bubble.bot{align-self:flex-start;background:var(--taupe);color:var(--on-taupe);border-bottom-left-radius:4px}
+.bubble.err{background:#b3261e;color:#fff}
+.bubble.typing{opacity:.75;font-style:italic}
+.chathint{margin:0}
+.chips{display:flex;flex-direction:column;gap:6px;margin:4px 0}
+.chip{align-self:flex-start;border:1.5px solid var(--fg);background:transparent;color:var(--fg);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;text-align:left}
+.askrow{margin-top:8px}
+.aifoot{display:flex;align-items:center;gap:12px;margin-top:6px;font-size:11px;color:var(--muted)}
+.aifoot span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkbtn{border:0;background:none;color:var(--fg);text-decoration:underline;font-size:12px;font-weight:700;padding:4px 0}
+body.style-lux .bubble{font-family:var(--font)}
+
+.safetybox{margin-top:10px} .safetybox .note{margin:0 0 6px;font-size:12px} .safetybox .btn{width:100%;padding:8px 10px;font-size:11.5px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* folding phones */
+.turnup{position:fixed;inset:0;z-index:3000;background:var(--bg);color:var(--fg);display:none;align-items:center;justify-content:center;text-align:center;padding:24px}
+html.turnup-on .turnup{display:flex}
+.turnup b{display:block;font-size:56px;line-height:1;transform:rotate(90deg)}
+.turnup p{font-family:var(--display);font-size:28px;font-style:italic;margin:14px 0 6px}
+.turnup small{font-size:13px;color:var(--muted)}
+html.bigscreen .app{max-width:760px}
+@media (orientation:landscape) and (min-height:600px){ html.bigscreen .app{max-width:820px} }
+
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -578,12 +608,7 @@ body.style-lux .signkey{letter-spacing:.04em}
   <section class="page" id="p-find" data-cat="next" data-title="Find an area" hidden>
     <div class="search"><input id="placeQ" type="search" placeholder="Neighborhood, street or city" aria-label="Search for an area"><button class="btn" id="placeBtn">Search</button></div>
     <div id="placeOut"></div>
-    <div class="claudebox">
-      <div class="label">Ask Claude</div>
-      <p class="note">Copy a summary of your results (totals, best blocks, how far you'll drive) and paste it into Claude for a deeper look at new neighborhoods.</p>
-      <div class="btnrow"><button class="btn solid" id="copyBtn">Copy summary for Claude</button></div>
-      <textarea id="copyBox" hidden readonly></textarea>
-    </div>
+    <textarea id="copyBox" hidden readonly></textarea>
   </section>
 
   <!-- STATS -->
@@ -607,9 +632,29 @@ body.style-lux .signkey{letter-spacing:.04em}
     <div class="pager" id="shiftPager"></div>
   </section>
 
+  <section class="page" id="p-ask" data-cat="stats" data-title="Ask" hidden>
+    <div id="aiSetup" class="aisetup">
+      <p class="note big">Ask questions about your doors, hours, areas and results. Doorstep's assistant runs on Google Gemini, which is free with your own key.</p>
+      <ol class="aisteps">
+        <li>Tap <b>Get a free key</b> and sign in with Google.</li>
+        <li>Tap <b>Create API key</b>, then copy it.</li>
+        <li>Paste it below and tap <b>Connect</b>.</li>
+      </ol>
+      <div class="btnrow"><a class="btn" id="aiGetKey" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a></div>
+      <div class="search"><input id="aiKey" type="password" autocomplete="off" placeholder="Paste your Gemini key" aria-label="Gemini API key"><button class="btn solid" id="aiConnect">Connect</button></div>
+      <p class="note">Your key stays on this phone only and is never put in backups. Customer names, addresses and phone numbers are never sent to Gemini.</p>
+    </div>
+    <div id="aiChat" class="aichat" hidden>
+      <div class="chatlog" id="chatLog"></div>
+      <div class="chips" id="aiChips"></div>
+      <div class="search askrow"><input id="aiQ" type="text" placeholder="Ask about your knocking…" aria-label="Your question"><button class="btn solid" id="aiSend">Ask</button></div>
+      <div class="aifoot"><span id="aiModel"></span><button class="linkbtn" id="aiClear">Clear chat</button><button class="linkbtn" id="aiOff">Disconnect</button></div>
+    </div>
+  </section>
+
   <!-- SETTINGS -->
-  <section class="page" id="p-look" data-cat="settings" data-title="Look" hidden>
-    <div class="lookrow">
+  <section class="page" id="p-look" data-cat="settings" data-title="Colors" hidden>
+    <div class="lookrow" hidden>
       <div class="wheelbox">
         <button class="btn wheelarrow" id="wheelPrev" aria-label="Previous style">‹</button>
         <div class="wheel" id="styleWheel" role="listbox" aria-label="App style" tabindex="0">
@@ -620,7 +665,7 @@ body.style-lux .signkey{letter-spacing:.04em}
         <button class="btn wheelarrow" id="wheelNext" aria-label="Next style">›</button>
       </div>
     </div>
-    <p class="note">Spin the wheel to change the style. Pick any four colors below; text adjusts to stay readable.</p>
+    <p class="note">Pick any four colors. Text adjusts on its own so it stays readable.</p>
     <div class="swatches">
       <label class="swatch">Background<input type="color" id="c1"></label>
       <label class="swatch">Panels<input type="color" id="c2"></label>
@@ -642,13 +687,14 @@ body.style-lux .signkey{letter-spacing:.04em}
         <li><b>HOAs:</b> private or gated roads: get permission first.</li>
       </ul>
     </div>
-    <div class="label backlab">Backup <span class="labnote">· your data lives only on this phone · <span id="backupInfo"></span></span></div>
+    <div class="label backlab">Backup <span class="labnote">· save to Google Drive · <span id="backupInfo"></span></span></div>
     <div class="btnrow">
       <button class="btn solid" id="exportBtn">Back up now</button>
       <label class="btn" for="importFile" style="display:inline-block">Restore backup</label>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
       <button class="btn danger" id="wipeBtn">Erase all</button>
     </div>
+    <div id="safetyBox" class="safetybox" hidden></div>
     <div id="wipeConfirm" class="empty" hidden>Erase every knock and shift on this phone? This can't be undone.
       <div class="btnrow"><button class="btn danger" id="wipeYes">Yes, erase</button><button class="btn" id="wipeNo">Cancel</button></div></div>
   </section>
@@ -665,6 +711,7 @@ body.style-lux .signkey{letter-spacing:.04em}
   </nav>
 </div>
 
+<div class="turnup" id="turnUp" aria-live="polite"><div><b>⟲</b><p>Turn your phone upright</p><small>Doorstep works sideways only on an open folding phone or a tablet.</small></div></div>
 <div class="sheetbg" id="sheetBg" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><button class="sheetx" id="sheetX" aria-label="Close">✕</button><h3 id="sheetTitle"></h3><div id="sheetBody"></div></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span></div>
@@ -683,17 +730,42 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 // knocks: [t(ms), type, lat*1e6, lng*1e6, accuracy m]
 const START_GOALS = { talks: 15, appts: 3 };   // where the daily goal popup starts; goals never carry over
 const DEFAULT_COLORS = ["#E5C9B9","#78394D","#A49AB5","#383735"];
-const blank = () => ({ knocks: [], shifts: [], signs: [], noAreas: [], day: null, settings: { style: "swiss", distMi: 25, coolDays: 14, matchFt: 40, colors: DEFAULT_COLORS.slice() } });
+const blank = () => ({ knocks: [], shifts: [], signs: [], noAreas: [], day: null, settings: { style: "lux", distMi: 25, coolDays: 14, matchFt: 40, colors: DEFAULT_COLORS.slice() } });
 let S;
+// ---- update safety ----
+// APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
+// exactly as the previous version left it, so an update can always be undone from Rules & backup.
+const APP_VERSION = 15, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
-  try { S = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch(e){ S = blank(); }
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch(e){}
+  try { S = (raw && JSON.parse(raw)) || blank(); if (typeof S !== "object" || Array.isArray(S)) throw 0; }
+  catch(e){
+    // saved data couldn't be read: set it aside untouched (never overwrite it) and start a fresh copy
+    try { if (raw) localStorage.setItem(BROKEN_KEY, raw); } catch(e2){}
+    S = blank();
+  }
+  if (raw && S.appVersion !== APP_VERSION){
+    try { localStorage.setItem(SAFETY_KEY, JSON.stringify({ from: S.appVersion || "before 15", to: APP_VERSION, at: Date.now(), data: raw })); } catch(e){}
+  }
+  S.appVersion = APP_VERSION;
+  S.settings = S.settings || {}; S.settings.style = "lux";   // Luxury typography is the only style for now
   S.settings = Object.assign(blank().settings, S.settings || {});
   if (!Array.isArray(S.settings.colors) || S.settings.colors.length !== 4) S.settings.colors = DEFAULT_COLORS.slice();
   S.knocks = S.knocks || []; S.shifts = S.shifts || []; S.signs = S.signs || []; S.noAreas = S.noAreas || []; S.day = S.day || null; S.goalLog = S.goalLog || {};
   if (S.day && S.day.goals && !S.goalLog[S.day.date]) S.goalLog[S.day.date] = S.day.goals;   // goals set before scorecards existed
 }
+// customer details (names, address, phone) are erased a week after the appointment; the appointment still counts in stats
+const KEEP_CUSTOMER_MS = 7*86400000;
+function purgeCustomerInfo(){
+  const cut = Date.now() - KEEP_CUSTOMER_MS; let n = 0;
+  for (const k of (S.knocks || [])){ const a = k[5]; if (a && typeof a === "object" && Math.max(a.at || 0, k[0]) < cut && (a.names || a.addr || a.phone)){ k[5] = { at: a.at, notified: true, erased: true }; n++; } }
+  return n;
+}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast("Couldn't save. Phone storage may be full."); } }
 load();
+purgeCustomerInfo(); save();   // records this version right away (so the before-update copy is only made once)
+setInterval(() => { if (purgeCustomerInfo()) save(); }, 3600000);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 
 // ---------- colors ----------
@@ -1157,6 +1229,17 @@ function renderGapInfo(){
   $("gapInfo").textContent = g ? `Houses were ${g > 150 ? "more than 150" : "about " + g} ft apart, so knocks within ${S.settings.matchFt} ft count as the same house.` : `Knocks within ${S.settings.matchFt} ft count as the same house. Pick "Next house?" after a door and this adjusts.`;
 }
 // Backup: opens the phone's share menu (pick Google Drive) or downloads the file if sharing isn't available
+// the first time, explain where to save it; after that go straight to the share menu
+function backupNow(after){
+  if (S.settings.driveTipSeen) return saveBackup().then(after);
+  const go = el("button","btn solid","Got it, back up now"), row = el("div","btnrow");
+  go.onclick = async () => { S.settings.driveTipSeen = true; save(); closeSheet(); await saveBackup(); if (after) after(); };
+  row.append(go);
+  openSheet("Save it to Google Drive", [
+    el("p",null,"Your phone's share menu opens next. Pick Google Drive, then tap Upload (or Save)."),
+    el("p","note","Saving to Google Drive keeps your data safe if you lose or replace your phone, and you can restore it on any phone from Rules & backup. Saving to the phone alone won't protect you if the phone is lost."),
+    row]);
+}
 async function saveBackup(){
   const name = "doorstep-backup-" + new Date().toISOString().slice(0,10) + ".json";
   const json = JSON.stringify(S);
@@ -1165,25 +1248,61 @@ async function saveBackup(){
     const file = new File([json], name, { type: "application/json" });
     if (navigator.canShare && navigator.canShare({ files: [file] })){
       await navigator.share({ files: [file], title: "Doorstep backup" });
-      return done("Backup shared. Keep it in Google Drive so you can restore it on any phone.");
+      return done("Backup saved. If you picked Google Drive, you can restore it on any phone.");
     }
   } catch(e){ if (e && e.name === "AbortError") return toast("Backup not saved."); }
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], {type:"application/json"}));
   a.download = name; document.body.append(a); a.click(); a.remove();
   done("Backup saved to your Downloads.");
 }
-$("exportBtn").onclick = saveBackup;
+$("exportBtn").onclick = () => backupNow();
 const daysSinceBackup = () => S.settings.lastBackup ? Math.floor((Date.now() - S.settings.lastBackup)/86400000) : null;
 function renderBackupInfo(){
   const d = daysSinceBackup(), el2 = $("backupInfo"); if (!el2) return;
   el2.textContent = d === null ? "No backup saved yet." : d === 0 ? "Last backup: today." : `Last backup: ${d} day${d === 1 ? "" : "s"} ago.`;
 }
+// "Undo the last update" and unreadable-data rescue, shown on Rules & backup only when there's something to restore
+function renderSafety(){
+  const box = $("safetyBox"); box.textContent = ""; let any = false;
+  let safe = null; try { safe = JSON.parse(localStorage.getItem(SAFETY_KEY)); } catch(e){}
+  if (safe && safe.data && Date.now() - safe.at < 14*86400000){
+    any = true;
+    const b = el("button","btn","Restore data from before the update · " + new Date(safe.at).toLocaleDateString([], {month:"short", day:"numeric"}));
+    b.onclick = () => {
+      const yes = el("button","btn danger","Yes, restore"), no = el("button","btn","Cancel"), row = el("div","btnrow");
+      yes.onclick = () => { try { localStorage.setItem(KEY, safe.data); localStorage.removeItem(SAFETY_KEY); } catch(e){} location.reload(); };
+      no.onclick = closeSheet; row.append(yes, no);
+      openSheet("Restore from before the update?", [el("p",null,`This puts your data back exactly as it was on ${new Date(safe.at).toLocaleDateString([], {month:"short", day:"numeric"})}, right before this version opened. Anything logged since then is replaced.`), row]);
+    };
+    box.append(b);
+  }
+  let broken = null; try { broken = localStorage.getItem(BROKEN_KEY); } catch(e){}
+  if (broken){
+    any = true;
+    const b = el("button","btn","Save unreadable data");
+    b.onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([broken], {type:"text/plain"})); a.download = "doorstep-unreadable-data.txt"; document.body.append(a); a.click(); a.remove(); };
+    box.append(el("p","note","Some saved data couldn't be read. It was set aside untouched; save it so it can be recovered."), b);
+  }
+  box.hidden = !any;
+}
+// Sideways is only for big screens (an open folding phone or a tablet). Uses the device's real rotation, so the
+// on-screen keyboard can never trigger it.
+function orientationCheck(){
+  const sw = screen.width || innerWidth, sh = screen.height || innerHeight, small = Math.min(sw, sh) < 600;
+  const t = screen.orientation && screen.orientation.type, sideways = t ? t.startsWith("landscape") : Math.abs(window.orientation || 0) === 90;
+  document.documentElement.classList.toggle("bigscreen", !small);
+  document.documentElement.classList.toggle("turnup-on", small && sideways);
+  if (small && screen.orientation && screen.orientation.lock) screen.orientation.lock("portrait").catch(() => {});
+}
+try { screen.orientation && screen.orientation.addEventListener("change", orientationCheck); } catch(e){}
+window.addEventListener("orientationchange", orientationCheck); window.addEventListener("resize", orientationCheck);
+orientationCheck();
 // ask the phone to keep the app's data even when storage runs low
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(()=>{}); } catch(e){}
 $("importFile").onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d.knocks)) throw 0; S = Object.assign(blank(), d); S.settings = Object.assign(blank().settings, d.settings||{}); if (!Array.isArray(S.settings.colors) || S.settings.colors.length !== 4) S.settings.colors = DEFAULT_COLORS.slice(); save(); renderAll(); toast("Backup restored: "+S.knocks.length+" doors"); } catch(err){ toast("That file isn't a Doorstep backup."); } };
+  r.onload = () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d.knocks)) throw 0; S = Object.assign(blank(), d); S.settings = Object.assign(blank().settings, d.settings||{}); if (!Array.isArray(S.settings.colors) || S.settings.colors.length !== 4) S.settings.colors = DEFAULT_COLORS.slice(); purgeCustomerInfo(); save(); renderAll(); toast("Backup restored: "+S.knocks.length+" doors"); } catch(err){ toast("That file isn't a Doorstep backup."); } };
   r.readAsText(f); e.target.value = "";
 };
 $("wipeBtn").onclick = () => $("wipeConfirm").hidden = false;
@@ -1678,22 +1797,130 @@ async function blockPicks(out){
 $("recBtn").onclick = suggestZones;
 
 
-$("copyBtn").onclick = async () => {
-  const cells = [...buildCells().values()].sort((a,b)=>b.n-a.n).slice(0,25);
-  const all = tally(S.knocks);
-  const lines = [
-    "I'm a door-to-door appointment setter for a window company in Jacksonville, FL. Help me pick neighborhoods to knock next.",
-    `My totals: ${all.n} doors, ${all.talks} conversations, ${all.a} appointments.`,
-    fix ? `I'm currently near ${fix.lat.toFixed(4)}, ${fix.lng.toFixed(4)} and will travel up to ${S.settings.distMi} miles.` : `I'll travel up to ${S.settings.distMi} miles.`,
-    `I don't re-knock a house for ${S.settings.coolDays} days.`,
-    "My blocks so far (center lat,lng: doors / talks / appts):",
-    ...cells.map(c => { const la=((c.cy+.5)*c.dLat).toFixed(4), lo=((c.cx+.5)*c.dLng).toFixed(4); return `${la},${lo}: ${c.n} / ${c.talks} / ${c.a}`; }),
-    "Using public data (home age, owner-occupied rate, home values), suggest nearby streets or neighborhoods likely to need windows that I haven't worked yet, and explain why."
-  ];
-  const txt = lines.join("\n");
-  try { await navigator.clipboard.writeText(txt); toast("Copied. Paste it into Claude."); }
-  catch(e){ const b = $("copyBox"); b.hidden = false; b.value = txt; b.focus(); b.select(); toast("Select the text below and copy it."); }
+// ---------- Ask: built-in assistant (Google Gemini, the user's own free key) ----------
+// The key lives in its own storage slot on this phone only: it is never part of S, so it never goes into a backup.
+const AI_KEY = "doorstep.ai";
+const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
+function aiGet(){ try { return JSON.parse(localStorage.getItem(AI_KEY)) || {}; } catch(e){ return {}; } }
+function aiSet(o){ try { localStorage.setItem(AI_KEY, JSON.stringify(o)); } catch(e){} }
+let chat = [];   // this session's conversation: [{role:"user"|"model", text}]
+// what the assistant gets to see: stats, hours, blocks and areas; never names, addresses or phone numbers
+function aiContext(){
+  const now = Date.now(), fmt = ms => new Date(ms).toLocaleString([], { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
+  const per = r => { const from = periodStart(r), ks = S.knocks.filter(k => k[0] >= from), t = tally(ks), h = clockedMs(from)/3600000;
+    return `${t.n} doors, ${t.talks} conversations, ${t.a} appointments, ${h.toFixed(1)} hours clocked` + (t.n ? `, talk rate ${pct(t.talks,t.n)}, set rate ${pct(t.a,t.talks)}` : ""); };
+  const L = [];
+  L.push(`Now: ${fmt(now)}. ${openShift() ? "Clocked in." : "Not clocked in."}`);
+  const g = S.day && S.day.date === dayStart() && S.day.goals; if (g) L.push(`Today's goals: ${g.talks} conversations, ${g.appts} appointments.`);
+  for (const [r,n] of [["day","Today"],["week","This week (since Sunday)"],["month","This month"],["all","All time"]]) L.push(`${n}: ${per(r)}.`);
+  const byH = {}; for (const k of S.knocks){ const h = new Date(k[0]).getHours(); const b = byH[h] = byH[h] || {n:0,talks:0,a:0}; b.n++; if (k[1] !== "n") b.talks++; if (k[1] === "a") b.a++; }
+  const hrs = Object.keys(byH).sort((a,b) => a-b).map(h => `${(+h)%12||12}${+h<12?"am":"pm"}: ${byH[h].n} doors/${byH[h].talks} talks/${byH[h].a} appts`);
+  if (hrs.length) L.push("By hour of day (all time): " + hrs.join("; ") + ".");
+  const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], byD = {}; for (const k of S.knocks){ const d = days[new Date(k[0]).getDay()]; const b = byD[d] = byD[d] || {n:0,a:0}; b.n++; if (k[1]==="a") b.a++; }
+  if (Object.keys(byD).length) L.push("By weekday (all time): " + days.filter(d => byD[d]).map(d => `${d} ${byD[d].n} doors/${byD[d].a} appts`).join("; ") + ".");
+  const cells = [...buildCells().values()].sort((a,b) => b.n-a.n).slice(0, 20);
+  if (cells.length) L.push("Blocks knocked (center lat,lng: doors/talks/appts, knocked within revisit wait): " + cells.map(c => `${((c.cy+.5)*c.dLat).toFixed(4)},${((c.cx+.5)*c.dLng).toFixed(4)}: ${c.n}/${c.talks}/${c.a}, ${c.recent} recent`).join("; ") + ".");
+  const z = S.day && S.day.date === dayStart() && S.day.zone; if (z) L.push(`Today's area: ${z.name} (${z.lat.toFixed(4)},${z.lng.toFixed(4)}), ${S.day.arrivedAt ? "arrived, knocking within " + fmtMi(S.day.knockMi) : "not arrived yet"}.`);
+  const f = bestFix(); if (f) L.push(`Current location: ${f.lat.toFixed(4)},${f.lng.toFixed(4)}.`);
+  L.push(`Settings: drives up to ${S.settings.distMi} miles; waits ${S.settings.coolDays} days before re-knocking a house; same house within ${S.settings.matchFt} ft.`);
+  const sh = S.shifts.slice(-10).map(x => { const ks = shiftKnocks(x); return `${new Date(x.start).toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"})}: ${(((x.end||now)-x.start)/3600000).toFixed(1)} h, ${ks.length} doors, ${ks.filter(k=>k[1]==="a").length} appts`; });
+  if (sh.length) L.push("Recent shifts: " + sh.join("; ") + ".");
+  const up = upcoming(); if (up.length) L.push(`Upcoming appointments: ${up.length} (${up.map(k => fmt(k[5].at)).join(", ")}).`);
+  if (S.signs.length || S.noAreas.length) L.push(`Marked ${S.signs.length} no-soliciting houses and ${S.noAreas.length} no-solicitation areas.`);
+  return L.join("\n");
+}
+const AI_SYSTEM = "You are the assistant inside Doorstep, a door-knocking app used by an appointment setter for a window company in Jacksonville, Florida. " +
+  "They knock doors, have conversations and set appointments for a closer; they don't make offers. Answer their questions using the app data below plus general knowledge of Jacksonville-area neighborhoods. " +
+  "Be brief, practical and in plain language (short paragraphs or a few bullets, no tables). Use their real numbers. If the data can't answer something, say so and suggest what to log. " +
+  "Locations are given as lat,lng; name the neighborhood or nearby streets when you can. Never ask for customer names, addresses or phone numbers.";
+async function pickModel(key, skip){
+  const r = await fetch(`${GEMINI}/models?pageSize=200`, { headers: { "x-goog-api-key": key } });
+  if (!r.ok) throw Object.assign(new Error("models " + r.status), { status: r.status, body: await r.text().catch(()=>"") });
+  const j = await r.json();
+  const ok = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent") && /gemini/i.test(m.name) && !/image|tts|audio|live|embed|vision|exp|preview|robot|computer|decision|omni/i.test(m.name) && !(skip||[]).includes(m.name));
+  const rank = m => /flash-lite/i.test(m.name) ? 0 : /flash/i.test(m.name) ? 1 : 2;
+  const ver = m => (m.name.match(/(\d+(?:\.\d+)?)/) || [0,0])[1] * 1;
+  ok.sort((a,b) => rank(a) - rank(b) || ver(b) - ver(a));
+  if (!ok.length) throw Object.assign(new Error("no model"), { status: 404 });
+  return ok[0].name;   // e.g. "models/gemini-…"
+}
+async function askGemini(question){
+  const ai = aiGet(); if (!ai.key) throw Object.assign(new Error("no key"), { status: 401 });
+  const tried = [];
+  for (let attempt = 0; attempt < 3; attempt++){
+    if (!ai.model){ ai.model = await pickModel(ai.key, tried); aiSet(ai); }
+    const body = {
+      systemInstruction: { parts: [{ text: AI_SYSTEM + "\n\nAPP DATA:\n" + aiContext() }] },
+      contents: [...chat.slice(0, -1).filter(m => !m.err && !m.failed).slice(-10).map(m => ({ role: m.role, parts: [{ text: m.text }] })), { role: "user", parts: [{ text: question }] }],
+      generationConfig: { maxOutputTokens: 900, temperature: 0.4 }
+    };
+    const r = await fetch(`${GEMINI}/${ai.model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": ai.key }, body: JSON.stringify(body) });
+    if (r.ok){
+      const j = await r.json(), parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+      const text = parts.filter(p => p.text && !p.thought).map(p => p.text).join("").trim();
+      if (!text) throw Object.assign(new Error("empty"), { status: 204 });
+      return text;
+    }
+    const err = await r.text().catch(()=> "");
+    // this model isn't available on this key (or on the free tier): try the next one
+    if (r.status === 404 || (r.status === 403 && !/API_KEY|PERMISSION_DENIED.*key/i.test(err)) || (r.status === 429 && /limit: 0|free_tier/i.test(err) && tried.length < 2)){ tried.push(ai.model); ai.model = null; aiSet(ai); continue; }
+    throw Object.assign(new Error("gemini " + r.status), { status: r.status, body: err });
+  }
+  throw Object.assign(new Error("no working model"), { status: 404 });
+}
+function aiErrorText(e){
+  const s = e && e.status, b = (e && e.body) || "";
+  if (s === 400 && /API_KEY_INVALID|API key not valid/i.test(b) || s === 401 || s === 403 && /API_KEY/i.test(b)) return "Gemini didn't accept that key. Copy it again from Google AI Studio and reconnect.";
+  if (s === 429) return "You've hit Gemini's free limit for now. Try again in a minute (daily limits reset at midnight Pacific).";
+  if (s === 204) return "Gemini didn't send an answer. Try asking a different way.";
+  if (!navigator.onLine || e instanceof TypeError) return "No internet connection. Ask again when you have signal.";
+  return "Something went wrong reaching Gemini. Try again in a moment.";
+}
+function renderAsk(){
+  const ai = aiGet();
+  $("aiSetup").hidden = !!ai.key; $("aiChat").hidden = !ai.key;
+  $("aiModel").textContent = ai.model ? "Gemini · " + ai.model.replace(/^models\//, "") : "Gemini";
+  const log = $("chatLog"); log.textContent = "";
+  if (!chat.length) log.append(el("p","note chathint","Ask anything about your knocking. For example:"));
+  for (const m of chat){ const b = el("div", "bubble " + (m.role === "user" ? "me" : m.err ? "bot err" : "bot")); if (m.role === "model" && !m.err) fillReply(b, m.text); else b.textContent = m.text; log.append(b); }
+  log.scrollTop = log.scrollHeight;
+  const chips = $("aiChips"); chips.textContent = "";
+  if (!chat.length) for (const q of ["How am I doing this week?", "What time of day works best for me?", "Where should I knock next?"]){ const c = el("button","chip",q); c.onclick = () => { $("aiQ").value = q; sendAsk(); }; chips.append(c); }
+}
+// show Gemini's reply as plain text: **bold** becomes bold, "* " / "- " lines become bullets (never treated as page code)
+function fillReply(box, text){
+  const lines = text.replace(/\r/g, "").split("\n");
+  lines.forEach((line, i) => {
+    let t = line.replace(/^\s*#{1,6}\s+/, "");
+    t = t.replace(/^(\s*)[*-]\s+/, (m, sp) => sp + "• ");
+    const parts = t.split(/\*\*(.+?)\*\*/g);
+    parts.forEach((p, k) => { if (!p) return; if (k % 2){ const b = document.createElement("b"); b.textContent = p; box.append(b); } else box.append(document.createTextNode(p.replace(/(^|\s)\*(\S[^*]*?)\*(?=\s|$|[.,!?])/g, "$1$2"))); });
+    if (i < lines.length - 1) box.append(document.createTextNode("\n"));
+  });
+}
+let asking = false;
+async function sendAsk(){
+  const q = $("aiQ").value.trim(); if (!q || asking) return;
+  asking = true; $("aiSend").disabled = true; $("aiQ").value = "";
+  chat.push({ role: "user", text: q }); renderAsk();
+  const wait = el("div","bubble bot typing","Thinking…"); $("chatLog").append(wait); $("chatLog").scrollTop = 1e9;
+  try { chat.push({ role: "model", text: await askGemini(q) }); }
+  catch(e){ chat[chat.length-1].failed = true; chat.push({ role: "model", text: aiErrorText(e), err: true }); }
+  asking = false; $("aiSend").disabled = false; renderAsk();
+}
+$("aiConnect").onclick = async () => {
+  const key = $("aiKey").value.trim();
+  if (!/^[A-Za-z0-9_\-]{20,}$/.test(key)){ toast("That doesn't look like a Gemini key. Copy it again from Google AI Studio."); return; }
+  $("aiConnect").disabled = true; $("aiConnect").textContent = "Checking…";
+  try { const model = await pickModel(key); aiSet({ key, model }); $("aiKey").value = ""; chat = []; renderAsk(); toast("Gemini connected."); }
+  catch(e){ toast(aiErrorText(e.status === 400 || e.status === 403 ? Object.assign(e, { body: e.body || "API_KEY_INVALID" }) : e)); }
+  $("aiConnect").disabled = false; $("aiConnect").textContent = "Connect";
 };
+$("aiSend").onclick = sendAsk;
+$("aiQ").addEventListener("keydown", e => { if (e.key === "Enter") sendAsk(); });
+$("aiClear").onclick = () => { chat = []; renderAsk(); };
+$("aiOff").onclick = () => { try { localStorage.removeItem(AI_KEY); } catch(e){} chat = []; renderAsk(); toast("Gemini disconnected. Your key was removed from this phone."); };
+renderAsk();
 
 // ---------- bottom sheets ----------
 function openSheet(title, nodes){
@@ -1833,10 +2060,10 @@ function recapSheet(s, goals, area){
   row.append(cp, done);
   const nodes = [grid, ...lines.map(x => el("p","facts",x)), row];
   const d = daysSinceBackup();
-  if (d === null || d >= 7){
+  {
     const box = el("div","askbox backupnag"), r2 = el("div","btnrow"), bk = el("button","btn solid","Back up now");
-    box.append(el("p", null, d === null ? "You haven't saved a backup yet." : `It's been ${d} days since your last backup.`), el("p","note","Your data lives only on this phone. Save a copy to Google Drive in two taps."));
-    bk.onclick = async () => { await saveBackup(); if (daysSinceBackup() === 0) box.replaceChildren(el("p", null, "Backed up. ✓")); };
+    box.append(el("p", null, d === null ? "You haven't saved a backup yet." : d === 0 ? "Back up today's work." : `Last backup: ${d} day${d === 1 ? "" : "s"} ago.`), el("p","note","Your data lives only on this phone. Tap Back up now and pick Google Drive."));
+    bk.onclick = () => backupNow(() => { if (daysSinceBackup() === 0 && document.body.contains(box)) box.replaceChildren(el("p", null, "Backed up. ✓")); });
     r2.append(bk); box.append(r2); nodes.push(box);
   }
   openSheet("Today's recap", nodes);
@@ -1864,6 +2091,7 @@ function enterPage(pg){
   const id = pg.id;
   if (id === "p-map") renderMap();
   if (id === "p-score" || id === "p-history") renderStats();
+  if (id === "p-ask") renderAsk();
   if (id === "p-area") renderDay();
   if (id === "p-area" || id === "p-picks"){ if (fix === null) startGPS(); }
   if (id === "p-picks") setTimeout(() => { if (!recMap) drawPlanMap(origin(), [], 0); else recMap.invalidateSize(); }, 60);
@@ -1905,7 +2133,7 @@ goPage(0);
   let startY = 0, startX = 0, t0 = 0, mode = null, dy = 0, active = false, pg = null, swallowUntil = 0;
   // a finger that swiped the page never also counts as a tap on whatever it started on
   $("deck").addEventListener("click", e => { if (Date.now() < swallowUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
-  const blocked = t => t.closest && t.closest(".map, .leaflet-container, input, textarea, select, .sheet, .wheel, .tabs, .undoslide");
+  const blocked = t => t.closest && t.closest(".map, .leaflet-container, input, textarea, select, .sheet, .wheel, .tabs, .undoslide, .chatlog");
   const atTop = el => el.scrollTop <= 0;
   const atBottom = el => el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
   $("deck").addEventListener("touchstart", e => {
@@ -1953,7 +2181,7 @@ goPage(0);
 })();
 
 // ---------- style wheel ----------
-const STYLES = [ { id:"swiss", name:"Swiss design" }, { id:"lux", name:"Luxury typography" } ];
+const STYLES = [ { id:"lux", name:"Luxury typography" } ];   // Swiss design retired for now; more styles can be added back here
 function applyStyle(){
   const i = Math.max(0, STYLES.findIndex(x => x.id === S.settings.style));
   document.body.classList.toggle("style-lux", STYLES[i].id === "lux");
@@ -2003,7 +2231,7 @@ $("wheelRing").addEventListener("click", e => { const seg = e.target.closest(".w
 renderWheel();
 
 function renderAll(){
-  renderGapInfo(); renderBackupInfo();
+  renderGapInfo(); renderBackupInfo(); renderSafety();
   dist.value = distIdx(S.settings.distMi); cool.value = S.settings.coolDays; showSliders();
   syncColors(); renderClock(); renderToday(); renderStats(); checkNearby(); renderDay(); renderUndo(); checkAppts();
 }
