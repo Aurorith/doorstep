@@ -491,6 +491,7 @@ body.style-lux .signkey{letter-spacing:.04em}
   .phead{margin:4px 0 6px} #p-knock .clock{padding:0 0 6px} .daychip{padding:5px 10px} #p-knock .knocks{gap:6px}
 }
 
+.backupnag{margin-top:12px;border-radius:12px} .backupnag p{margin:0 0 4px} .backupnag .note{color:inherit;opacity:.85;font-weight:500}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -637,13 +638,13 @@ body.style-lux .signkey{letter-spacing:.04em}
       <div class="label">Knocking rules</div>
       <ul>
         <li><b>Florida law (s. 501.062):</b> skip any home with the state "no commercial solicitation" sign. First time is a fine; repeats are a misdemeanor.</li>
-        <li><b>Jacksonville (your notes):</b> 9 am–9 pm, no Sundays or holidays, city permit required.</li>
-        <li><b>HOAs (your notes):</b> private or gated roads: get permission first.</li>
+        <li><b>Jacksonville:</b> 9 am–9 pm, no Sundays or holidays, city permit required.</li>
+        <li><b>HOAs:</b> private or gated roads: get permission first.</li>
       </ul>
     </div>
-    <div class="label backlab">Backup <span class="labnote">· your data lives only on this phone</span></div>
+    <div class="label backlab">Backup <span class="labnote">· your data lives only on this phone · <span id="backupInfo"></span></span></div>
     <div class="btnrow">
-      <button class="btn" id="exportBtn">Save backup</button>
+      <button class="btn solid" id="exportBtn">Back up now</button>
       <label class="btn" for="importFile" style="display:inline-block">Restore backup</label>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
       <button class="btn danger" id="wipeBtn">Erase all</button>
@@ -948,12 +949,12 @@ function lawCheck(ts){
   window.addEventListener("resize", () => place(0));
   place(0);
 })();
-function toast(msg, extra){
+function toast(msg, extra, ms){
   $("toastTxt").textContent = msg; $("toast").hidden = false;
   const old = $("toast").querySelector(".gaprow"); if (old) old.remove();
   if (extra) $("toast").append(extra);
   $("toast").classList.toggle("withgap", !!extra);
-  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, extra ? 8000 : 6000);
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms || (extra ? 8000 : 6000));
 }
 function hideToast(){ $("toast").hidden = true; }
 
@@ -1155,11 +1156,30 @@ function renderGapInfo(){
   const g = S.settings.gapFt;
   $("gapInfo").textContent = g ? `Houses were ${g > 150 ? "more than 150" : "about " + g} ft apart, so knocks within ${S.settings.matchFt} ft count as the same house.` : `Knocks within ${S.settings.matchFt} ft count as the same house. Pick "Next house?" after a door and this adjusts.`;
 }
-$("exportBtn").onclick = () => {
-  const blob = new Blob([JSON.stringify(S)], {type:"application/json"});
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-  a.download = "doorstep-backup-" + new Date().toISOString().slice(0,10) + ".json"; document.body.append(a); a.click(); a.remove();
-};
+// Backup: opens the phone's share menu (pick Google Drive) or downloads the file if sharing isn't available
+async function saveBackup(){
+  const name = "doorstep-backup-" + new Date().toISOString().slice(0,10) + ".json";
+  const json = JSON.stringify(S);
+  const done = how => { S.settings.lastBackup = Date.now(); save(); renderBackupInfo(); toast(how); };
+  try {
+    const file = new File([json], name, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })){
+      await navigator.share({ files: [file], title: "Doorstep backup" });
+      return done("Backup shared. Keep it in Google Drive so you can restore it on any phone.");
+    }
+  } catch(e){ if (e && e.name === "AbortError") return toast("Backup not saved."); }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], {type:"application/json"}));
+  a.download = name; document.body.append(a); a.click(); a.remove();
+  done("Backup saved to your Downloads.");
+}
+$("exportBtn").onclick = saveBackup;
+const daysSinceBackup = () => S.settings.lastBackup ? Math.floor((Date.now() - S.settings.lastBackup)/86400000) : null;
+function renderBackupInfo(){
+  const d = daysSinceBackup(), el2 = $("backupInfo"); if (!el2) return;
+  el2.textContent = d === null ? "No backup saved yet." : d === 0 ? "Last backup: today." : `Last backup: ${d} day${d === 1 ? "" : "s"} ago.`;
+}
+// ask the phone to keep the app's data even when storage runs low
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(()=>{}); } catch(e){}
 $("importFile").onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
@@ -1811,7 +1831,15 @@ function recapSheet(s, goals, area){
   const row = el("div","btnrow"), cp = el("button","btn solid","Copy recap"), done = el("button","btn","Done");
   cp.onclick = () => copyText(summary, "Recap copied."); done.onclick = closeSheet;
   row.append(cp, done);
-  openSheet("Today's recap", [grid, ...lines.map(x => el("p","facts",x)), row]);
+  const nodes = [grid, ...lines.map(x => el("p","facts",x)), row];
+  const d = daysSinceBackup();
+  if (d === null || d >= 7){
+    const box = el("div","askbox backupnag"), r2 = el("div","btnrow"), bk = el("button","btn solid","Back up now");
+    box.append(el("p", null, d === null ? "You haven't saved a backup yet." : `It's been ${d} days since your last backup.`), el("p","note","Your data lives only on this phone. Save a copy to Google Drive in two taps."));
+    bk.onclick = async () => { await saveBackup(); if (daysSinceBackup() === 0) box.replaceChildren(el("p", null, "Backed up. ✓")); };
+    r2.append(bk); box.append(r2); nodes.push(box);
+  }
+  openSheet("Today's recap", nodes);
 }
 $("sheetBg").onclick = closeSheet; $("sheetX").onclick = closeSheet;
 
@@ -1848,6 +1876,7 @@ function goPage(target, opts){
   pageIdx = i;
   inEl.style.transform = ""; outEl.style.transform = ""; inEl.style.zIndex = 2; outEl.style.zIndex = 1;
   if (i !== prev){
+    hideToast();   // a pop-up message belongs to the page it appeared on
     inEl.hidden = false; inEl.scrollTop = 0;
     const sign = i > prev ? 1 : -1, H = $("deck").clientHeight;
     if (!reduceMotion() && inEl.animate){
@@ -1951,7 +1980,7 @@ let wheelAngle;
 function turnWheel(delta){
   const n = STYLES.length, i = Math.max(0, STYLES.findIndex(x => x.id === S.settings.style));
   const j = (i + delta + n) % n; S.settings.style = STYLES[j].id; save();
-  renderWheel(-delta * 360/n); if (map) renderMap(); toast(`Style ${j+1}: ${STYLES[j].name}`);
+  renderWheel(-delta * 360/n); if (map) renderMap(); toast(`Style ${j+1}: ${STYLES[j].name}`, null, 1500);
 }
 $("wheelPrev").onclick = () => turnWheel(-1); $("wheelNext").onclick = () => turnWheel(1);
 $("styleWheel").addEventListener("keydown", e => { if (e.key === "ArrowRight") turnWheel(1); if (e.key === "ArrowLeft") turnWheel(-1); });
@@ -1974,7 +2003,7 @@ $("wheelRing").addEventListener("click", e => { const seg = e.target.closest(".w
 renderWheel();
 
 function renderAll(){
-  renderGapInfo();
+  renderGapInfo(); renderBackupInfo();
   dist.value = distIdx(S.settings.distMi); cool.value = S.settings.coolDays; showSliders();
   syncColors(); renderClock(); renderToday(); renderStats(); checkNearby(); renderDay(); renderUndo(); checkAppts();
 }
