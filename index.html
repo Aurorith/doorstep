@@ -112,6 +112,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .map{height:52vh;min-height:300px;max-height:520px;margin-top:12px;background:var(--panel);border:1px solid var(--rule)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;font-weight:600}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend i.sq{width:14px;height:14px;border-radius:3px;vertical-align:-2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.legend{gap:8px 12px}
+.pctlbl{font:800 12px/18px var(--font);color:#111;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;white-space:nowrap}
 .seg{display:flex;border:2px solid var(--fg);margin-top:12px}
 .seg button{flex:1;border:0;background:transparent;padding:10px 6px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
 .seg button[aria-pressed="true"]{background:var(--forest);color:var(--on-forest)}
@@ -279,19 +282,132 @@ html.darkbg{--darkglow:inset 0 1px 0 rgba(255,255,255,.34), inset 0 0 0 1px rgba
 html.darkbg .knock,html.darkbg .day,html.darkbg .strip>div,html.darkbg .kpis>div,html.darkbg .recap div,html.darkbg .askbox,html.darkbg .empty,html.darkbg .apptline,html.darkbg .nearby,html.darkbg .toast,html.darkbg .map,html.darkbg .wheel,
 html.darkbg .clockbtn,html.darkbg .btn,html.darkbg .stepper button,html.darkbg .seg button[aria-pressed="true"],html.darkbg .preset{--glow:var(--darkglow);--ambient:0 calc(var(--lift) + 5px) 16px -2px rgba(0,0,0,.7)}
 
+/* ===== One-screen pages =====
+   Header on top, one page in the middle, tabs at the bottom. Nothing scrolls the whole screen. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100vh;height:100dvh}
+.app{height:100%;display:flex;flex-direction:column;max-width:640px;margin:0 auto;position:relative}
+.top{flex:none;padding:10px max(16px,env(safe-area-inset-right,0px)) 2px max(16px,env(safe-area-inset-left,0px))}
+.deck{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:0 max(20px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));background:var(--bg);will-change:transform}
+.page>*{flex:none}
+.page>.grow{flex:1 1 auto}
+.phead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-top:2px solid var(--fg);padding-top:8px;margin:8px 0 10px}
+.phead h2{font-size:26px;line-height:1.05}
+.phead .label{white-space:nowrap}
+body.style-lux .phead{border-top-width:1px} body.style-lux .phead h2{font-size:32px}
+.dots{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;z-index:5;pointer-events:none}
+.dots i{display:block;width:5px;height:5px;border-radius:3px;background:var(--fg);opacity:.22;transition:height .25s, opacity .25s}
+.dots i.gap{margin-top:6px} .dots i.on{height:15px;opacity:.85}
+.tabs{position:relative;left:auto;right:auto;bottom:auto;flex:none;grid-template-columns:repeat(5,1fr)}
+.tabs button{font-size:11px;letter-spacing:.04em;padding:12px 1px 14px}
+body.style-lux .tabs button{letter-spacing:.1em;font-size:10.5px}
+.toast{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+/* Knock page: the three keys share whatever room is left */
+#p-knock .clock{margin-top:0;padding:4px 0 10px;border-top:0}
+.daychip{width:100%;text-align:left;margin-top:12px;text-transform:none;letter-spacing:0;font-size:14px;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p-knock .nearby{margin-top:12px;padding:10px 12px;font-size:14px}
+#p-knock .knocks{flex:1 1 auto;min-height:228px;grid-template-rows:1fr 1fr 1.15fr;margin-top:14px}
+.knock{min-height:64px!important}
+#p-knock .undorow{margin-top:16px}
+#p-knock .undorow .note{font-size:12px;line-height:1.25}
+/* Today page: big tiles */
+#p-today .strip{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;margin-top:4px;flex:1 1 auto;min-height:220px;max-height:440px}
+#p-today .strip>div{display:flex;flex-direction:column;justify-content:center}
+#p-today .strip>div{padding:16px 14px}
+#p-today .strip .v{font-size:46px} body.style-lux #p-today .strip .v{font-size:54px}
+#p-today .goalbar{height:8px;margin-top:10px}
+#p-today .apptline{margin:0 0 14px}
+.goalnote{cursor:pointer;font-size:15px;margin-top:16px}
+/* Map pages */
+.map.grow{height:auto;max-height:none;min-height:150px;margin-top:12px}
+#p-picks .map.grow{margin-top:0}
+.mapnote{margin:6px 0 2px}
+#recOut .recs{margin-top:6px}
+.rec.zone{grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:10px 0}
+.rec.zone .n{font-size:24px}
+.rec.zone h3{font-size:16px;line-height:1.2}
+.rec.zone p{margin:3px 0 0;font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rec.zone .btn{padding:10px 10px;font-size:12px;margin-bottom:5px}
+body.style-lux .rec.zone h3{font-size:19px} body.style-lux .rec.zone .btn{letter-spacing:.08em}
+#recOut .empty{margin-top:8px}
+.placebtn{display:block;width:100%;text-align:left;margin-top:12px;text-transform:none;letter-spacing:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#placeOut .recs{border-top:0;margin-top:2px}
+#copyBox{width:100%;flex:1 1 auto;min-height:120px;margin-top:14px;font:12px/1.4 monospace;border-radius:10px;padding:10px}
+.note.big{font-size:16px;line-height:1.45;color:var(--fg);margin-top:0}
+/* Stats pages */
+#p-score .seg{margin-top:0}
+#p-score .scorehead{margin-top:10px;gap:8px}
+#p-score .kpis{margin-top:12px;gap:10px}
+#p-score .kpis>div{padding:9px 12px}
+#p-score .kpis .v{font-size:30px} body.style-lux #p-score .kpis .v{font-size:34px}
+.hours.grow{height:auto;min-height:150px}
+.key{display:inline-block;width:10px;height:10px;vertical-align:-1px;margin-left:6px}
+#shifts{margin-top:0}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:12px}
+.pager .btn{padding:10px 12px}
+.btn:disabled{opacity:.35;pointer-events:none}
+/* Settings pages */
+#p-style .wheelbox{margin-top:0}
+#p-style .wheel{width:min(260px,62vw,46dvh);height:min(260px,62vw,46dvh);max-width:none;max-height:none}
+#p-colors .presets{padding-bottom:6px}
+#p-house .field{margin-top:4px}
+#p-backup .btnrow{margin-top:4px}
+/* compact clock row so nothing wraps */
+#p-knock .clock{grid-template-columns:minmax(0,1fr) auto}
+#p-knock .undorow .btn{white-space:nowrap;flex:none}
+#p-knock .clockbtns .btn,#p-knock .clockbtn{white-space:nowrap;min-width:0}
+#p-knock .clockbtn{padding:13px 16px}
+.ctl .val{white-space:nowrap}
+.ctl .row .label{min-width:0}
+/* suggestion cards: title on two lines at most, summary on two */
+.rec.zone h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* saved color sets: one row you can slide sideways */
+#p-colors .presets{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:10px 10px 8px 0;margin-top:2px;scrollbar-width:none}
+#p-colors .presets::-webkit-scrollbar{display:none}
+#p-colors .presetwrap{flex:none}
+/* shorter phones (iPhone SE, mini, small Androids) */
+@media (max-height:780px){
+  .phead{margin:6px 0 8px;padding-top:6px} .phead h2{font-size:23px} body.style-lux .phead h2{font-size:28px}
+  #p-knock .clock{padding:2px 0 8px} #p-knock .clock .t{font-size:24px} body.style-lux #p-knock .clock .t{font-size:27px}
+  #p-knock .clockbtns .btn,#p-knock .clockbtn{padding:11px 12px;font-size:13px}
+  .daychip{margin-top:8px;padding:8px 12px}
+  #p-knock .nearby{margin-top:10px;padding:8px 12px;font-size:13px} #p-knock .nearby small{font-size:12px}
+  #p-knock .knocks{min-height:166px;gap:12px;margin-top:12px}
+  .knock{min-height:48px!important;padding:10px 14px;justify-content:center;gap:2px}
+  .knock b{font-size:23px} body.style-lux .knock b{font-size:28px}
+  #p-knock .undorow{margin-top:12px} #p-knock .undorow .btn{padding:10px 12px}
+  #p-knock .clock .label{font-size:9.5px;letter-spacing:.05em;line-height:1.25} body.style-lux #p-knock .clock .label{letter-spacing:.1em} body.style-lux #p-knock .clockbtns .btn,body.style-lux #p-knock .clockbtn{letter-spacing:.06em;padding:11px 10px}
+  #p-knock .nearby small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand{font-size:26px} body.style-lux .brand{font-size:28px} .top{padding-top:8px}
+  body.style-lux .knock{min-height:48px!important} body.style-lux .phead h2{font-size:25px} body.style-lux .knock span{font-size:9.5px} body.style-lux .knock::after{inset:4px}
+  #p-score .scorehead{gap:5px;margin-top:8px} #p-score .goaltop b{font-size:17px} #p-score .scorehead .note{margin-top:2px}
+  #p-score .kpis{gap:8px;margin-top:10px} #p-score .kpis>div{padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px}
+  #p-score .kpis .label{font-size:9.5px;line-height:1.2;letter-spacing:.06em} body.style-lux #p-score .kpis .label{letter-spacing:.12em}
+  #p-score .kpis .v{font-size:22px;flex:none} body.style-lux #p-score .kpis .v{font-size:26px}
+  .rec.zone{padding:8px 0} .rec.zone h3{font-size:14px} body.style-lux .rec.zone h3{font-size:17px}
+  .rec.zone p{-webkit-line-clamp:1;font-size:12px}
+  .map.grow{min-height:110px}
+  .swatch input{height:44px}
+}
+@media (max-height:620px){ .phead{margin:4px 0 8px;padding-top:6px} .phead h2{font-size:22px} body.style-lux .phead h2{font-size:27px} #p-knock .knocks{gap:12px} .knock b{font-size:23px!important} }
+
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
 
   <header class="top">
     <div class="brand">Door<span>step</span> <em class="edition">JAX</em></div>
     <div class="gps" id="gps" aria-live="polite"><span class="dot" id="gpsDot"></span><span id="gpsTxt">GPS off</span></div>
   </header>
 
-  <!-- KNOCK -->
-  <section class="view" id="v-knock">
+  <main class="deck" id="deck">
+
+  <!-- KNOCK 1 -->
+  <section class="page" id="p-knock" data-cat="knock" data-title="Knock">
     <div class="clock">
       <div>
         <div class="label" id="clockLabel">Off the clock</div>
@@ -299,46 +415,48 @@ html.darkbg .clockbtn,html.darkbg .btn,html.darkbg .stepper button,html.darkbg .
       </div>
       <div class="clockbtns"><button class="btn" id="breakBtn" hidden>Break</button><button class="clockbtn" id="clockBtn">Clock in</button></div>
     </div>
-    <div class="apptline" id="apptLine" hidden></div>
-
-    <div class="day" id="day" hidden></div>
-
+    <button class="btn daychip" id="dayChip" hidden></button>
     <div class="nearby" id="nearby" hidden></div>
-
     <div class="knocks">
       <button class="knock k-none" data-type="n"><b>No answer</b><span>Nobody came to the door</span></button>
       <button class="knock k-conv" data-type="c"><b>Conversation</b><span>Talked, no appointment</span></button>
       <button class="knock k-appt" data-type="a"><b>Appointment set</b><span>Booked for the closer</span></button>
     </div>
     <div class="undorow"><button class="btn" id="undoLast">Undo last tap</button><span class="note" id="undoInfo">Hit the wrong button? Undo removes your last tap.</span></div>
+  </section>
 
+  <!-- KNOCK 2 -->
+  <section class="page" id="p-today" data-cat="knock" data-title="Today" hidden>
+    <div class="apptline" id="apptLine" hidden></div>
     <div class="strip">
       <div><div class="label">Doors</div><div class="v num" id="tDoors">0</div></div>
       <div><div class="label">Talks</div><div class="v num" id="tTalks">0</div><div class="goalbar"><i id="gTalks"></i></div></div>
       <div><div class="label">Appts</div><div class="v num" id="tAppts">0</div><div class="goalbar"><i id="gAppts"></i></div></div>
       <div><div class="label">Doors/hr</div><div class="v num" id="tRate">–</div></div>
     </div>
-    <p class="note" id="goalNote" role="button" tabindex="0" style="cursor:pointer"></p>
+    <p class="note goalnote" id="goalNote" role="button" tabindex="0"></p>
   </section>
 
-  <!-- MAP -->
-  <section class="view" id="v-map" hidden>
-    <div class="rule"></div>
-    <h2>Where you win</h2>
+  <!-- MAP 3 -->
+  <section class="page" id="p-map" data-cat="map" data-title="Where you win" hidden>
     <div class="seg" role="group" aria-label="Map mode">
       <button id="mDots" aria-pressed="true">Every door</button>
       <button id="mHeat" aria-pressed="false">Best blocks</button>
       <button id="mHomes" aria-pressed="false">Homes</button>
     </div>
-    <div class="map" id="map"></div>
+    <div class="map grow" id="map"></div>
     <div class="legend" id="legend"></div>
     <p class="note" id="mapNote"></p>
   </section>
 
-  <!-- PLAN -->
-  <section class="view" id="v-next" hidden>
-    <div class="rule"></div>
-    <h2>Plan today</h2>
+  <!-- PLAN 4 -->
+  <section class="page" id="p-area" data-cat="next" data-title="Today's area" hidden>
+    <div class="day" id="day" hidden></div>
+    <div id="dayOff" class="empty">Clock in on the Knock page to plan today's area.</div>
+  </section>
+
+  <!-- PLAN 5 -->
+  <section class="page" id="p-suggest" data-cat="next" data-title="Suggest areas" hidden>
     <div class="ctl">
       <div class="row"><span class="label">How far you'll drive</span><span class="val num" id="distVal">25 miles</span></div>
       <input type="range" id="dist" min="0" max="25" step="1" value="13" aria-label="How far you'll drive">
@@ -348,24 +466,32 @@ html.darkbg .clockbtn,html.darkbg .btn,html.darkbg .stepper button,html.darkbg .
       <input type="range" id="cool" min="1" max="90" step="1" value="14" aria-label="Revisit wait in days">
     </div>
     <div class="btnrow"><button class="btn solid" id="recBtn">Suggest areas</button></div>
-    <div id="recOut"></div>
-    <div class="map" id="recMap"></div>
-    <p class="note">Tap anywhere on the map to pick your own spot.</p>
-    <div class="hair"></div>
-    <div class="label">Or search for an area</div>
-    <div class="search"><input id="placeQ" type="search" placeholder="Neighborhood, street or city" aria-label="Search for an area"><button class="btn" id="placeBtn">Search</button></div>
-    <div id="placeOut"></div>
-    <div class="hair"></div>
-    <div class="label">Research new neighborhoods with Claude</div>
-    <p class="note">Areas are ranked by homeownership, home age (older is better, under 10 years scores low) and your own results, which count more as you log doors. Coverage: 200 miles around JTB &amp; Philips Hwy. Pick a spot farther out and the app researches a 5-mile radius around it and saves it on your phone. For a deeper look at any area, copy your summary and paste it into Claude.</p>
-    <div class="btnrow"><button class="btn" id="copyBtn">Copy summary for Claude</button></div>
-    <textarea id="copyBox" hidden readonly style="width:100%;height:120px;margin-top:10px;font:12px/1.4 monospace"></textarea>
+    <p class="note">Areas are ranked by homeownership, home age (older is better, under 10 years scores low) and your own results, which count more as you log doors. Coverage: 200 miles around JTB &amp; Philips Hwy. Pick a spot farther out and the app researches a 5-mile radius around it and saves it on your phone.</p>
   </section>
 
-  <!-- STATS -->
-  <section class="view" id="v-stats" hidden>
-    <div class="rule"></div>
-    <h2>Scorecard</h2>
+  <!-- PLAN 6 -->
+  <section class="page" id="p-picks" data-cat="next" data-title="Suggestions" hidden>
+    <div class="map grow" id="recMap"></div>
+    <p class="note mapnote">Tap anywhere on the map to pick your own spot.</p>
+    <div id="recOut"><div class="empty">Set your distance on Suggest areas and tap Suggest areas. Your best 3 areas show up here.</div></div>
+  </section>
+
+  <!-- PLAN 7 -->
+  <section class="page" id="p-find" data-cat="next" data-title="Find an area" hidden>
+    <div class="search"><input id="placeQ" type="search" placeholder="Neighborhood, street or city" aria-label="Search for an area"><button class="btn" id="placeBtn">Search</button></div>
+    <div id="placeOut"></div>
+    <p class="note">Pick a result to see how it scores. You can also tap any spot on the Suggestions map.</p>
+  </section>
+
+  <!-- PLAN 8 -->
+  <section class="page" id="p-claude" data-cat="next" data-title="Ask Claude" hidden>
+    <p class="note big">For a deeper look at new neighborhoods, copy a summary of your results and paste it into Claude. It includes your totals, your best blocks and how far you'll drive.</p>
+    <div class="btnrow"><button class="btn solid" id="copyBtn">Copy summary for Claude</button></div>
+    <textarea id="copyBox" hidden readonly></textarea>
+  </section>
+
+  <!-- STATS 9 -->
+  <section class="page" id="p-score" data-cat="stats" data-title="Scorecard" hidden>
     <div class="seg" role="group" aria-label="Time range">
       <button data-range="day" aria-pressed="true">Today</button>
       <button data-range="week" aria-pressed="false">Week</button>
@@ -374,25 +500,25 @@ html.darkbg .clockbtn,html.darkbg .btn,html.darkbg .stepper button,html.darkbg .
     </div>
     <div class="scorehead" id="scoreHead"></div>
     <div class="kpis" id="kpis"></div>
+  </section>
 
-    <div class="rule"></div>
-    <div class="label">By hour: <span style="display:inline-block;width:10px;height:10px;background:var(--forest);vertical-align:-1px"></span> talks <span style="display:inline-block;width:10px;height:10px;background:var(--burg);vertical-align:-1px;margin-left:6px"></span> appointments</div>
-    <div class="hours" id="hours"></div>
+  <!-- STATS 10 -->
+  <section class="page" id="p-hours" data-cat="stats" data-title="By hour" hidden>
+    <div class="label"><span class="rangeName" id="hoursRange"></span> <span class="key" style="background:var(--forest)"></span> talks <span class="key" style="background:var(--burg)"></span> appointments</div>
+    <div class="hours grow" id="hours"></div>
     <div class="hlabels" id="hlabels"></div>
+  </section>
 
-    <div class="rule"></div>
-    <div class="label">Shifts</div>
-    <div style="overflow-x:auto"><table id="shifts"></table></div>
+  <!-- STATS 11 -->
+  <section class="page" id="p-shifts" data-cat="stats" data-title="Shifts" hidden>
+    <table id="shifts"></table>
+    <div class="pager" id="shiftPager"></div>
+  </section>
 
-    <div class="rule"></div>
-    <div class="label">Settings</div>
-    <div class="field"><label for="matchM">Same-house radius (feet)</label><input id="matchM" type="number" inputmode="numeric" min="10" max="150"></div>
-    <p class="note">Two knocks this close together count as the same house. Phone GPS is usually accurate to 15–30 ft outside. Raise this number if you get warnings for the house next door, and lower it if repeat houses get missed.</p>
-
-    <div class="rule"></div>
-    <div class="label">Style wheel</div>
+  <!-- SETTINGS 12 -->
+  <section class="page" id="p-style" data-cat="settings" data-title="Style" hidden>
     <p class="note">Spin the wheel to change the whole app's look. Your colors stay the same.</p>
-    <div class="wheelbox">
+    <div class="wheelbox grow">
       <button class="btn wheelarrow" id="wheelPrev" aria-label="Previous style">‹</button>
       <div class="wheel" id="styleWheel" role="listbox" aria-label="App style" tabindex="0">
         <div class="wheelring" id="wheelRing"></div>
@@ -401,9 +527,10 @@ html.darkbg .clockbtn,html.darkbg .btn,html.darkbg .stepper button,html.darkbg .
       </div>
       <button class="btn wheelarrow" id="wheelNext" aria-label="Next style">›</button>
     </div>
+  </section>
 
-    <div class="rule"></div>
-    <div class="label">App colors</div>
+  <!-- SETTINGS 13 -->
+  <section class="page" id="p-colors" data-cat="settings" data-title="Colors" hidden>
     <p class="note">Pick any four colors. Text color adjusts on its own so it stays readable.</p>
     <div class="swatches">
       <label class="swatch">Background<input type="color" id="c1"></label>
@@ -414,9 +541,16 @@ html.darkbg .clockbtn,html.darkbg .btn,html.darkbg .stepper button,html.darkbg .
     <div class="btnrow"><button class="btn solid" id="saveColors">Save colors</button></div>
     <p class="note">Saved colors appear first below. Tap any set to switch to it.</p>
     <div class="presets" id="presets"></div>
+  </section>
 
-    <div class="rule"></div>
-    <div class="label">Backup</div>
+  <!-- SETTINGS 14 -->
+  <section class="page" id="p-house" data-cat="settings" data-title="House rules" hidden>
+    <div class="field"><label for="matchM">Same-house radius (feet)</label><input id="matchM" type="number" inputmode="numeric" min="10" max="150"></div>
+    <p class="note">Two knocks this close together count as the same house. Phone GPS is usually accurate to 15–30 ft outside. Raise this number if you get warnings for the house next door, and lower it if repeat houses get missed.</p>
+  </section>
+
+  <!-- SETTINGS 15 -->
+  <section class="page" id="p-backup" data-cat="settings" data-title="Backup" hidden>
     <p class="note">Your data lives only on this phone. Save a backup now and then.</p>
     <div class="btnrow">
       <button class="btn" id="exportBtn">Save backup</button>
@@ -427,18 +561,21 @@ html.darkbg .clockbtn,html.darkbg .btn,html.darkbg .stepper button,html.darkbg .
     <div id="wipeConfirm" class="empty" hidden>Erase every knock and shift on this phone? This can't be undone.
       <div class="btnrow"><button class="btn danger" id="wipeYes">Yes, erase</button><button class="btn" id="wipeNo">Cancel</button></div></div>
   </section>
-</div>
 
-<nav class="tabs" role="tablist">
-  <button role="tab" data-view="knock" aria-selected="true">Knock</button>
-  <button role="tab" data-view="map" aria-selected="false">Map</button>
-  <button role="tab" data-view="next" aria-selected="false">Plan</button>
-  <button role="tab" data-view="stats" aria-selected="false">Stats</button>
-</nav>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  </main>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-view="knock" aria-selected="true">Knock</button>
+    <button role="tab" data-view="map" aria-selected="false">Map</button>
+    <button role="tab" data-view="next" aria-selected="false">Plan</button>
+    <button role="tab" data-view="stats" aria-selected="false">Stats</button>
+    <button role="tab" data-view="settings" aria-selected="false">Settings</button>
+  </nav>
+</div>
 
 <div class="sheetbg" id="sheetBg" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><button class="sheetx" id="sheetX" aria-label="Close">✕</button><h3 id="sheetTitle"></h3><div id="sheetBody"></div></div>
-<div class="pullhint" id="pullNext"></div><div class="pullhint" id="pullPrev"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -668,11 +805,12 @@ function periodStart(r){
 }
 let range = "day";
 document.querySelectorAll("[data-range]").forEach(b => b.onclick = () => {
-  range = b.dataset.range;
+  range = b.dataset.range; shiftPage = 0;
   document.querySelectorAll("[data-range]").forEach(x => x.setAttribute("aria-pressed", x===b));
   renderStats();
 });
 const pct = (a,b) => b ? Math.round(a/b*100)+"%" : "–";
+let shiftPage = 0;
 function renderStats(){
   const from = periodStart(range), ks = S.knocks.filter(k => k[0] >= from), t = tally(ks);
   // goals for the period = the daily goals you set on each day in it
@@ -719,7 +857,17 @@ function renderStats(){
   const head = document.createElement("tr");
   for (const [h,r] of [["Date",0],["Hours",1],["Doors",1],["Appts",1],["Doors/hr",1]]){ const th=document.createElement("th"); th.textContent=h; if(r) th.className="r"; head.append(th); }
   tb.append(head);
-  const list = S.shifts.filter(s => (s.end||Date.now()) >= from).slice(-30).reverse();
+  const all = S.shifts.filter(s => (s.end||Date.now()) >= from).reverse();
+  const PER = 7, pages = Math.max(1, Math.ceil(all.length/PER)); shiftPage = Math.min(shiftPage, pages-1);
+  const list = all.slice(shiftPage*PER, shiftPage*PER + PER);
+  const pgr = $("shiftPager"); pgr.textContent = "";
+  if (pages > 1){
+    const prevB = el("button","btn","‹ Newer"), nextB = el("button","btn","Older ›"), info = el("span","label",`${shiftPage+1} of ${pages}`);
+    prevB.disabled = shiftPage === 0; nextB.disabled = shiftPage >= pages-1;
+    prevB.onclick = () => { shiftPage--; renderStats(); }; nextB.onclick = () => { shiftPage++; renderStats(); };
+    pgr.append(prevB, info, nextB);
+  }
+  $("hoursRange").textContent = { day:"Today", week:"This week", month:"This month", all:"All time" }[range] + " ·";
   if (!list.length){ const tr=document.createElement("tr"); const td=document.createElement("td"); td.colSpan=5; td.textContent="No shifts yet. Tap Clock in on the Knock tab to start one."; tr.append(td); tb.append(tr); }
   for (const s of list){
     const ks2 = shiftKnocks(s), h = ((s.end||Date.now())-s.start)/3600000;
@@ -868,6 +1016,7 @@ let map = null, layer = null, recMap = null, recLayer = null, mode = "dots", can
 const haveL = () => typeof L !== "undefined";
 function tiles(m){ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(m); }
 function center(){ if (fix) return [fix.lat, fix.lng]; const k = [...S.knocks].reverse().find(k=>k[2]); return k ? [k[2]/1e6, k[3]/1e6] : [30.3322, -81.6557]; }
+const OWN_BANDS = [ { c:"#bfe2a0", label:"50–59%" }, { c:"#8fd0b8", label:"60–69%" }, { c:"#3fa8c0", label:"70–79%" }, { c:"#2167a8", label:"80–89%" }, { c:"#1b2a78", label:"90%+" } ];
 function renderMap(){
   if (!haveL()) { $("mapNote").textContent = "The map needs an internet connection. Your stats still work offline."; return; }
   if (!map){ map = L.map("map", { zoomControl:true }).setView(center(), 16); tiles(map); layer = L.layerGroup().addTo(map); canvasR = L.canvas({ padding: 0.3 }); map.on("moveend", () => { if (mode==="homes") renderMap(); }); }
@@ -885,15 +1034,21 @@ function renderMap(){
     $("mapNote").textContent = shown ? `${shown} doors with GPS.` : "Your knocks will show up here as you log them.";
   } else if (mode === "homes") {
     if (!BG){ $("mapNote").textContent = "Loading neighborhood data…"; return; }
-    const vb = map.getBounds().pad(0.2); let drawn = 0;
+    // only neighborhoods where at least half the homes are owner-occupied; 5 shades, one per 10%
+    const vb = map.getBounds().pad(0.6), pts = [];
     for (const r of BG){
-      if (!vb.contains([r[0], r[1]]) || drawn > 2500) continue; drawn++;
-      const b = { own: r[3]/r[2], yr: r[4] }, fitv = homeFit(b);
-      L.circle([r[0], r[1]], { renderer: canvasR, radius: 260, weight: 0, fillColor: css("--burg"), fillOpacity: 0.08 + 0.55*fitv })
-        .bindPopup(`${Math.round(b.own*100)}% owner-occupied<br>Typical home built ${!b.yr ? "unknown" : b.yr <= 1939 ? "before 1940" : b.yr}<br>${r[2]} homes`).addTo(layer);
+      if (!r[2] || r[3]/r[2] < 0.5 || !vb.contains([r[0], r[1]])) continue;
+      pts.push(r); if (pts.length >= 2500) break;
     }
-    const s2=document.createElement("span"); s2.textContent = "Darker = more homeowners and older homes (US Census 2019–2023). Tap a circle for details."; lg.append(s2);
-    $("mapNote").textContent = "";
+    const showNums = map.getZoom() >= 14 && pts.length <= 180;
+    for (const r of pts){
+      const own = r[3]/r[2], p = Math.round(own*100), band = OWN_BANDS[Math.min(4, Math.floor((own - 0.5)*10))];
+      L.circle([r[0], r[1]], { renderer: canvasR, radius: 260, color: band.c, weight: 1, opacity: .9, fillColor: band.c, fillOpacity: .62 })
+        .bindPopup(`<b>${p}% homeowners</b><br>Typical home built ${!r[4] ? "unknown" : r[4] <= 1939 ? "before 1940" : r[4]}<br>${r[2]} homes`).addTo(layer);
+      if (showNums) L.marker([r[0], r[1]], { interactive:false, keyboard:false, icon: L.divIcon({ className:"pctlbl", html:`${p}%`, iconSize:[44,18], iconAnchor:[22,9] }) }).addTo(layer);
+    }
+    for (const b of OWN_BANDS){ const sp = document.createElement("span"), i = document.createElement("i"); i.style.background = b.c; i.className = "sq"; sp.append(i, b.label); lg.append(sp); }
+    $("mapNote").textContent = (pts.length ? "" : "No neighborhoods here with 50%+ homeowners. ") + "Homeowner rate from the US Census (2019–2023). Under 50% is hidden." + (showNums || !pts.length ? "" : " Zoom in to see the numbers.");
   } else {
     const cells = [...buildCells().values()].filter(c => c.n >= 5);
     const rates = cells.map(c => c.a/c.n), top = Math.max(0.0001, ...rates);
@@ -972,6 +1127,7 @@ function origin(){ const f = bestFix(); return f ? { lat:f.lat, lng:f.lng, gps:t
 
 function suggestZones(){
   const out = $("recOut"); out.textContent = "";
+  if (PAGES[pageIdx].id !== "p-picks") goPage("p-picks");
   if (!BG){ out.append(emptyBox("Neighborhood data is still loading. Check your connection and tap again.")); return; }
   const o = origin(), R = S.settings.distMi*MI;
   if (!o.gps) out.append(emptyBox("No GPS yet, so distances are measured from JTB & Philips Hwy."));
@@ -1000,21 +1156,20 @@ function suggestZones(){
   const wrap = document.createElement("div"); wrap.className = "recs";
   picks.forEach((z,i) => { z.name = `Area ${i+1}`; wrap.append(zoneCard(z, i+1, o)); });
   out.append(wrap);
-  drawPlanMap(o, picks, R);
+  goPage("p-picks");
+  setTimeout(() => drawPlanMap(o, picks, R), 80);
   nameZones(picks);
 }
 function zoneCard(z, n, o){
-  const r = document.createElement("div"); r.className = "rec";
+  const r = document.createElement("div"); r.className = "rec zone";
   const num = document.createElement("div"); num.className = "n num"; num.textContent = n;
   const body = document.createElement("div");
-  const h = document.createElement("h3"); h.textContent = (o ? `${fmtDist(distM(o.lat,o.lng,z.lat,z.lng))} ${bearing(o.lat,o.lng,z.lat,z.lng)} · ` : "") + z.name;
+  const h = document.createElement("h3"); h.textContent = z.name;
   z.titleEl = h; z.origin = o;
-  const why = document.createElement("p"); why.textContent = zoneText(z);
-  const row = document.createElement("div"); row.className = "btnrow";
-  const go = document.createElement("button"); go.className = "btn solid"; go.textContent = "Knock here today";
+  const why = document.createElement("p"); why.textContent = (o ? `${fmtDist(distM(o.lat,o.lng,z.lat,z.lng))} ${bearing(o.lat,o.lng,z.lat,z.lng)} · ` : "") + zoneText(z);
+  const go = document.createElement("button"); go.className = "btn solid"; go.textContent = "Knock here";
   go.onclick = () => chooseZone(z);
-  row.append(go);
-  body.append(h, why, row); r.append(num, body);
+  body.append(h, why); r.append(num, body, go);
   return r;
 }
 async function nameZones(zs){
@@ -1024,7 +1179,7 @@ async function nameZones(zs){
       const j = await (await fetch(u, { headers: { "Accept-Language": "en" } })).json(), a = j.address || {};
       const place = a.suburb || a.neighbourhood || a.quarter || a.village || a.town || a.city_district || a.hamlet;
       const city = a.city || a.town || a.county;
-      if (place || city){ z.name = [place, city].filter((v,i,arr) => v && arr.indexOf(v)===i).join(", "); if (z.titleEl) z.titleEl.textContent = (z.origin ? `${fmtDist(distM(z.origin.lat,z.origin.lng,z.lat,z.lng))} ${bearing(z.origin.lat,z.origin.lng,z.lat,z.lng)} · ` : "") + z.name; }
+      if (place || city){ z.name = [place, city].filter((v,i,arr) => v && arr.indexOf(v)===i).join(", "); if (z.titleEl) z.titleEl.textContent = z.name; }
     } catch(e){}
     await new Promise(res => setTimeout(res, 1100));   // OpenStreetMap asks for at most one lookup per second
   }
@@ -1048,7 +1203,8 @@ function drawPlanMap(o, zs, R){
   if (zs.length) recMap.fitBounds(L.latLngBounds(pts).pad(0.35)); else recMap.setView([o.lat,o.lng], 11);
 }
 async function customZone(lat, lng, label){
-  const out = $("placeOut"); out.textContent = "";
+  const out = $("recOut"); out.textContent = "";
+  if (PAGES[pageIdx].id !== "p-picks") goPage("p-picks");
   if (!BG){ out.append(emptyBox("Neighborhood data is still loading. Try again in a moment.")); return; }
   if (!hasDataNear(lat, lng)){
     out.append(emptyBox(distM(lat,lng,JAX[0],JAX[1]) > COVER_MI*MI ? `Outside the ${COVER_MI}-mile JAX coverage. Researching homes within 5 miles of this spot…` : "Researching homes within 5 miles of this spot…"));
@@ -1060,7 +1216,7 @@ async function customZone(lat, lng, label){
   const zone = { lat, lng, r:z.r, h:z.h, mine: myStatsIn(lat, lng, z.r*MI, buildCells()), name: label };
   const o = origin();
   const wrap = document.createElement("div"); wrap.className = "recs"; wrap.append(zoneCard(zone, "★", o)); out.append(wrap);
-  drawPlanMap(o, [zone], 0);
+  setTimeout(() => drawPlanMap(o, [zone], 0), 80);
   nameZones([zone]);
 }
 $("placeBtn").onclick = async () => {
@@ -1072,7 +1228,7 @@ $("placeBtn").onclick = async () => {
     if (!res.length){ out.append(emptyBox("No match. Try a neighborhood, street or city name, or tap the map.")); return; }
     const list = document.createElement("div"); list.className = "recs";
     for (const p of res){
-      const b = document.createElement("button"); b.className = "btn"; b.style.textAlign = "left"; b.style.marginTop = "8px"; b.style.width = "100%";
+      const b = document.createElement("button"); b.className = "btn placebtn";
       b.textContent = p.display_name.split(",").slice(0,3).join(",");
       b.onclick = () => customZone(+p.lat, +p.lon, p.display_name.split(",").slice(0,2).join(","));
       list.append(b);
@@ -1086,7 +1242,7 @@ function chooseZone(z){
   if (!openShift()) clockIn();
   const prev = (S.day && S.day.date === dayStart()) ? S.day : {};
   S.day = Object.assign({ knockMi: 0.5 }, prev, { date: dayStart(), zone: { lat:z.lat, lng:z.lng, r:z.r, name:z.name }, arrivedAt: null });
-  save(); renderDay(); show("knock"); toast("Today's area: " + z.name);
+  save(); renderDay(); goPage("p-area"); toast("Today's area: " + z.name);
 }
 
 // ---------- the day card on the Knock tab ----------
@@ -1101,13 +1257,14 @@ function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.c
 function renderDay(){
   const box = $("day"); box.textContent = "";
   freshDay();      // a new day starts fresh
-  if (!openShift()){ box.hidden = true; return; }
-  box.hidden = false;
+  renderDayChip();
+  if (!openShift()){ box.hidden = true; $("dayOff").hidden = false; return; }
+  box.hidden = false; $("dayOff").hidden = true;
   const z = S.day && S.day.zone;
   if (!z){
     box.append(el("div","label","Step 1 of 3"), el("h3",null,"Where are you knocking today?"),
       el("p",null,"Get area suggestions based on homeownership, home age and your results, or pick your own."));
-    const b = el("button","btn solid","Plan today"); b.onclick = () => show("next");
+    const b = el("button","btn solid","Plan today"); b.onclick = () => goPage("p-suggest");
     const row = el("div","btnrow"); row.append(b); box.append(row); return;
   }
   const f = bestFix(), away = f ? distM(f.lat,f.lng,z.lat,z.lng) : null;
@@ -1116,7 +1273,7 @@ function renderDay(){
       el("p",null, areaMi(z.r) + (away !== null ? ` · ${fmtDist(away)} away` : "") + "."), dirLinks(z.lat, z.lng, true));
     const row = el("div","btnrow"), arr = el("button","btn solid","Arrived"), ch = el("button","btn","Change area");
     arr.onclick = () => { S.day.arrivedAt = Date.now(); save(); renderDay(); };
-    ch.onclick = () => show("next");
+    ch.onclick = () => goPage("p-suggest");
     row.append(arr, ch); box.append(row); return;
   }
   box.append(el("div","label","Step 3 of 3 · Knocking"), el("h3",null,z.name));
@@ -1132,16 +1289,23 @@ function renderDay(){
     facts.textContent = !h ? "No Census data for this radius yet." :
       `In this radius: ${h.own.toLocaleString()} owner homes (${Math.round(h.ownPct*100)}% owners)` + (h.val ? ` · median value about ${money(h.val)}` : "") + (h.yr ? ` · built around ${h.yr <= 1939 ? "pre-1940" : h.yr}` : "") + ".";
   };
-  rng.oninput = () => { S.day.knockMi = KNOCK_STEPS[+rng.value]; val.textContent = fmtMi(S.day.knockMi); save(); showFacts(); };
+  rng.oninput = () => { S.day.knockMi = KNOCK_STEPS[+rng.value]; val.textContent = fmtMi(S.day.knockMi); save(); showFacts(); renderDayChip(); };
   showFacts();
   ctl.append(row1, rng, facts);
   const row = el("div","btnrow"), bb = el("button","btn solid","Best blocks near me"), ch = el("button","btn","Change area");
-  bb.onclick = () => blockPicks($("blockOut"));
-  ch.onclick = () => show("next");
+  bb.onclick = () => { const outB = el("div"); outB.id = "blockOut"; openSheet("Best blocks near you", [outB]); blockPicks(outB); };
+  ch.onclick = () => goPage("p-suggest");
   row.append(bb, ch);
-  const outB = el("div"); outB.id = "blockOut";
-  box.append(ctl, row, outB);
+  box.append(ctl, row);
 }
+// one-line reminder of today's plan on the Knock page; tap it to open Today's area
+function renderDayChip(){
+  const c = $("dayChip"), z = S.day && S.day.date === dayStart() && S.day.zone;
+  if (!openShift()){ c.hidden = true; return; }
+  c.hidden = false;
+  c.textContent = !z ? "Step 1 · Pick today's area  ›" : !S.day.arrivedAt ? `Step 2 · Drive to ${z.name}  ›` : `Knocking ${z.name} · ${fmtMi(S.day.knockMi)}  ›`;
+}
+$("dayChip").onclick = () => goPage("p-area");
 async function blockPicks(out){
   out.textContent = "";
   const f = bestFix(), z = S.day && S.day.zone;
@@ -1237,7 +1401,7 @@ function closerText(a){
 }
 async function copyText(txt, okMsg){
   try { await navigator.clipboard.writeText(txt); toast(okMsg); }
-  catch(e){ const b = $("copyBox"); b.hidden = false; b.value = txt; show("next"); b.focus(); b.select(); toast("Select the text and copy it."); }
+  catch(e){ const b = $("copyBox"); b.hidden = false; b.value = txt; goPage("p-claude"); b.focus(); b.select(); toast("Select the text and copy it."); }
 }
 function calLink(a){
   const f = ms => { const d = new Date(ms), p = n => String(n).padStart(2,"0"); return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`; };
@@ -1343,79 +1507,110 @@ function recapSheet(s, goals, area){
 }
 $("sheetBg").onclick = closeSheet; $("sheetX").onclick = closeSheet;
 
-// ---------- tabs ----------
-const ORDER = ["knock","map","next","stats"], NAMES = { knock:"Knock", map:"Map", next:"Plan", stats:"Stats" };
-let current = "knock";
+// ---------- pages ----------
+// Every page fits one screen. Swipe up for the next page, down for the previous one; the tabs jump to a category.
+const PAGES = [...document.querySelectorAll(".deck .page")];
+const CATS = { knock:"Knock", map:"Map", next:"Plan", stats:"Stats", settings:"Settings" };
+const FIRST = { knock:"p-knock", map:"p-map", next:"p-area", stats:"p-score", settings:"p-style" };
+let pageIdx = 0;
 const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 // bouncy spring (overshoots a little, then settles)
 const SPRING = "cubic-bezier(.34,1.56,.64,1)";
-function show(v, fromY){
-  const prev = current; current = v;
-  const dir = ORDER.indexOf(v) - ORDER.indexOf(prev);
-  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.view===v));
-  const outEl = $("v-"+prev);
-  if (dir !== 0 && !reduceMotion() && outEl.animate){
-    const sign = dir > 0 ? 1 : -1;
-    outEl.style.transform = "";
-    $("v-"+v).animate([{ transform: `translateY(${fromY != null ? fromY : sign*70}px)`, opacity: .35 }, { transform: "translateY(0)", opacity: 1 }], { duration: 620, easing: SPRING });
-  }
-  for (const id of ["knock","map","next","stats"]) $("v-"+id).hidden = id!==v;
-  if (v==="map") renderMap();
-  if (v==="stats") renderStats();
-  if (v==="next"){ if (fix === null) startGPS(); setTimeout(() => { if (!recMap) drawPlanMap(origin(), [], 0); else recMap.invalidateSize(); }, 60); }
-  window.scrollTo(0,0);
+// titles and the dots on the side
+PAGES.forEach(pg => {
+  const cat = pg.dataset.cat, inCat = PAGES.filter(x => x.dataset.cat === cat), n = inCat.indexOf(pg) + 1;
+  const head = el("div","phead"); head.append(el("h2",null,pg.dataset.title), el("span","label", inCat.length > 1 ? `${CATS[cat]} · ${n} of ${inCat.length}` : CATS[cat]));
+  pg.prepend(head);
+});
+const dotsEl = $("dots");
+PAGES.forEach((pg,i) => { const d = document.createElement("i"); if (i && PAGES[i-1].dataset.cat !== pg.dataset.cat) d.className = "gap"; dotsEl.append(d); });
+function enterPage(pg){
+  const id = pg.id;
+  if (id === "p-map") renderMap();
+  if (id === "p-score" || id === "p-hours" || id === "p-shifts") renderStats();
+  if (id === "p-area") renderDay();
+  if (id === "p-suggest" || id === "p-picks"){ if (fix === null) startGPS(); }
+  if (id === "p-picks") setTimeout(() => { if (!recMap) drawPlanMap(origin(), [], 0); else recMap.invalidateSize(); }, 60);
 }
+function goPage(target, opts){
+  opts = opts || {};
+  const i = typeof target === "number" ? target : PAGES.findIndex(p => p.id === target);
+  if (i < 0 || i >= PAGES.length) return;
+  const prev = pageIdx, inEl = PAGES[i], outEl = PAGES[prev];
+  pageIdx = i;
+  inEl.style.transform = ""; outEl.style.transform = ""; inEl.style.zIndex = 2; outEl.style.zIndex = 1;
+  if (i !== prev){
+    inEl.hidden = false; inEl.scrollTop = 0;
+    const sign = i > prev ? 1 : -1, H = $("deck").clientHeight;
+    if (!reduceMotion() && inEl.animate){
+      const from = opts.fromY != null ? opts.fromY : sign * Math.min(140, H*0.25);
+      inEl.animate([{ transform:`translateY(${from}px)`, opacity:.25 }, { transform:"translateY(0)", opacity:1 }], { duration:620, easing:SPRING });
+      const a = outEl.animate([{ transform:`translateY(${opts.outFrom || 0}px)`, opacity:1 }, { transform:`translateY(${-sign*H*0.35}px)`, opacity:0 }], { duration:220, easing:"ease-in" });
+      a.onfinish = () => { if (PAGES[pageIdx] !== outEl) outEl.hidden = true; };
+    } else outEl.hidden = true;
+  }
+  const cat = inEl.dataset.cat;
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.view === cat));
+  [...dotsEl.children].forEach((d,k) => d.classList.toggle("on", k === i));
+  enterPage(inEl);
+}
+// older code paths call show("<tab>")
+function show(v){ goPage(FIRST[v] || "p-knock"); }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(b.dataset.view));
+window.doorstepGo = goPage;   // used by the automated checks
+goPage(0);
 
 // ---------- vertical page swiping ----------
-// At the bottom of a page, keep pulling up to go to the next page; at the top, pull down for the previous one.
 (function(){
-  const TRIGGER = 90, hintN = $("pullNext"), hintP = $("pullPrev");
-  let startY = 0, startX = 0, mode = null, dy = 0, active = false;
-  const atBottom = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-  const atTop = () => window.scrollY <= 0;
-  const blocked = t => t.closest && t.closest(".map, .leaflet-container, input, textarea, .sheet, .wheel, .tabs");
-  document.addEventListener("touchstart", e => {
+  const TRIGGER = 70;
+  let startY = 0, startX = 0, t0 = 0, mode = null, dy = 0, active = false, pg = null, swallowUntil = 0;
+  // a finger that swiped the page never also counts as a tap on whatever it started on
+  $("deck").addEventListener("click", e => { if (Date.now() < swallowUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
+  const blocked = t => t.closest && t.closest(".map, .leaflet-container, input, textarea, select, .sheet, .wheel, .tabs");
+  const atTop = el => el.scrollTop <= 0;
+  const atBottom = el => el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+  $("deck").addEventListener("touchstart", e => {
     if (e.touches.length !== 1 || !$("sheet").hidden || blocked(e.target)){ active = false; return; }
-    active = true; mode = null; dy = 0; startY = e.touches[0].clientY; startX = e.touches[0].clientX;
+    active = true; mode = null; dy = 0; pg = PAGES[pageIdx]; t0 = Date.now();
+    startY = e.touches[0].clientY; startX = e.touches[0].clientX;
   }, { passive: true });
-  document.addEventListener("touchmove", e => {
+  $("deck").addEventListener("touchmove", e => {
     if (!active) return;
     const y = e.touches[0].clientY, x = e.touches[0].clientX, d = y - startY;
     if (!mode){
-      if (Math.abs(x - startX) > Math.abs(d)) { active = false; return; }
-      const i = ORDER.indexOf(current);
-      if (d < -6 && atBottom() && i < ORDER.length-1) mode = "next";
-      else if (d > 6 && atTop() && i > 0) mode = "prev";
-      else if (Math.abs(d) > 6) { active = false; return; }
+      if (Math.abs(x - startX) > Math.abs(d) && Math.abs(x - startX) > 6){ active = false; return; }
+      if (d < -6 && atBottom(pg)) mode = "next";
+      else if (d > 6 && atTop(pg)) mode = "prev";
+      else if (Math.abs(d) > 6){ active = false; return; }   // the page itself scrolls (only on very small screens)
       else return;
+      startY = y;   // start the pull from here so it doesn't jump
     }
-    dy = d;
+    dy = y - startY;
     if ((mode === "next" && dy > 0) || (mode === "prev" && dy < 0)) dy = 0;
     e.preventDefault();
-    const pull = Math.sign(dy) * Math.min(160, Math.pow(Math.abs(dy), 0.82));   // rubber band
-    $("v-"+current).style.transform = `translateY(${pull}px)`;
-    const target = ORDER[ORDER.indexOf(current) + (mode === "next" ? 1 : -1)];
-    const hint = mode === "next" ? hintN : hintP, ready = Math.abs(dy) > TRIGGER;
-    hint.textContent = (ready ? "Release for " : (mode === "next" ? "Pull up for " : "Pull down for ")) + NAMES[target];
-    hint.style.opacity = Math.min(1, Math.abs(dy)/TRIGGER);
+    const end = (mode === "next" && pageIdx === PAGES.length-1) || (mode === "prev" && pageIdx === 0);
+    const pull = Math.sign(dy) * Math.min(end ? 60 : 180, Math.pow(Math.abs(dy), end ? 0.7 : 0.88));   // rubber band
+    pg.style.transform = `translateY(${pull}px)`;
+    pg.style.opacity = end ? 1 : String(1 - Math.min(0.35, Math.abs(pull)/500));
   }, { passive: false });
-  const end = () => {
+  const finish = () => {
     if (!active || !mode){ active = false; return; }
-    active = false; hintN.style.opacity = 0; hintP.style.opacity = 0;
-    const el = $("v-"+current);
-    if (Math.abs(dy) > TRIGGER){
+    active = false; swallowUntil = Date.now() + 450;
+    document.querySelectorAll(".down").forEach(x => x.classList.remove("down"));
+    const el = pg, fast = Math.abs(dy) > 35 && Date.now() - t0 < 260;
+    const target = pageIdx + (mode === "next" ? 1 : -1);
+    const from = el.style.transform; el.style.opacity = "";
+    if ((Math.abs(dy) > TRIGGER || fast) && target >= 0 && target < PAGES.length){
+      const m = /translateY\((-?[\d.]+)px\)/.exec(from);
+      goPage(target, { fromY: mode === "next" ? 110 : -110, outFrom: m ? +m[1] : 0 });
+      if (navigator.vibrate) navigator.vibrate(10);
+    } else if (el.animate && !reduceMotion() && from){
       el.style.transform = "";
-      const target = ORDER[ORDER.indexOf(current) + (mode === "next" ? 1 : -1)];
-      show(target, mode === "next" ? 120 : -120);
-      if (navigator.vibrate) navigator.vibrate(12);
-    } else if (el.animate && !reduceMotion()){
-      const from = el.style.transform || "translateY(0)"; el.style.transform = "";
       el.animate([{ transform: from }, { transform: "translateY(0)" }], { duration: 520, easing: SPRING });
     } else el.style.transform = "";
     mode = null; dy = 0;
   };
-  document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
+  $("deck").addEventListener("touchend", finish); $("deck").addEventListener("touchcancel", finish);
 })();
 
 // ---------- style wheel ----------
