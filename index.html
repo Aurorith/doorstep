@@ -13,6 +13,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Jost:wght@400;500;600&display=swap">
 <style>
 /* Swiss grid, Clay palette: seafoam ground 40%, taupe panels 30%, forest ink 20%, burgundy accent 10%. */
 :root{
@@ -164,6 +166,50 @@ th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
 td{padding:8px 4px 8px 0;border-bottom:1px solid var(--rule)}
 td.r,th.r{text-align:right}
 .note{font-size:13px;color:var(--muted);margin-top:8px}
+/* style wheel */
+.wheelbox{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
+.wheelarrow{width:48px;height:48px;padding:0;font-size:26px;line-height:1}
+.wheel{position:relative;width:220px;height:220px;max-width:58vw;max-height:58vw;border-radius:50%;border:2px solid var(--ink);background:var(--taupe);color:var(--on-taupe);touch-action:none;user-select:none;-webkit-user-select:none}
+.wheelring{position:absolute;inset:0;border-radius:50%;transition:transform .7s cubic-bezier(.34,1.56,.64,1)}
+.wheelseg{position:absolute;left:50%;top:50%;width:16%;height:16%;margin:-8% 0 0 -8%;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;background:var(--taupe)}
+.wheelseg.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.wheelhub{position:absolute;inset:21%;border-radius:50%;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;border:2px solid var(--ink)}
+.wheelnum{font-size:30px;font-weight:900;line-height:1} .wheelname{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-top:4px;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+.wheelpointer{position:absolute;top:-12px;left:50%;margin-left:-9px;border-left:9px solid transparent;border-right:9px solid transparent;border-top:14px solid var(--ink)}
+/* page paging */
+.view{will-change:transform}
+.pullhint{position:fixed;left:0;right:0;text-align:center;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);pointer-events:none;z-index:900;opacity:0;transition:opacity .15s}
+#pullNext{bottom:calc(64px + env(safe-area-inset-bottom,0px))} #pullPrev{top:calc(8px + env(safe-area-inset-top,0px))}
+
+/* ===== Style 2: Luxury typography ===== */
+body.style-lux{--font:"Jost","Helvetica Neue",Arial,system-ui,sans-serif;--display:"Cormorant Garamond","Didot","Bodoni 72",Georgia,serif;font-family:var(--font)}
+body.style-lux h2,body.style-lux h3,body.style-lux .brand,body.style-lux .knock b,body.style-lux .v,body.style-lux .clock .t,body.style-lux .ctl .val,body.style-lux .rec .n,body.style-lux .recap b,body.style-lux .stepper output,body.style-lux .goaltop b,body.style-lux .wheelnum,body.style-lux .day h3,body.style-lux .sheet h3{font-family:var(--display);font-weight:600;letter-spacing:0}
+body.style-lux h2{font-size:38px;font-weight:600;line-height:1.05}
+body.style-lux .brand{font-size:38px;font-style:italic;font-weight:600;letter-spacing:-.01em}
+body.style-lux .edition{font-family:var(--font);font-weight:500;letter-spacing:.32em;background:transparent;color:var(--fg);border:1px solid var(--fg);padding:4px 6px 4px 9px;vertical-align:8px}
+body.style-lux .label{font-weight:500;letter-spacing:.24em;font-size:10.5px}
+body.style-lux .rule{border-top-width:1px}
+body.style-lux .btn,body.style-lux .clockbtn,body.style-lux .seg button,body.style-lux .tabs button{font-family:var(--font);font-weight:500;letter-spacing:.2em}
+body.style-lux .btn{border-width:1px}
+body.style-lux .clockbtn.out{box-shadow:inset 0 0 0 1px var(--fg)}
+body.style-lux .seg{border-width:1px}
+body.style-lux .knock{position:relative;min-height:92px}
+body.style-lux .knock::after{content:"";position:absolute;inset:6px;border:1px solid currentColor;opacity:.35;pointer-events:none}
+body.style-lux .knock b{font-size:34px;font-style:italic;font-weight:600}
+body.style-lux .knock span{font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-size:10.5px}
+body.style-lux .strip>div,body.style-lux .kpis>div,body.style-lux .recap div{box-shadow:inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent)}
+body.style-lux .strip .v{font-size:38px} body.style-lux .kpis .v{font-size:42px}
+body.style-lux .clock .t{font-size:34px}
+body.style-lux .day{box-shadow:inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent)}
+body.style-lux .day h3{font-size:28px;font-style:italic}
+body.style-lux .rec h3{font-family:var(--display);font-size:22px;font-weight:600}
+body.style-lux .note{font-size:13.5px}
+body.style-lux .wheel,body.style-lux .wheelhub,body.style-lux .wheelseg{border-width:1px}
+body.style-lux .wheelname{font-weight:500;letter-spacing:.1em}
+body.style-lux .wheelnum{font-size:38px;font-style:italic}
+body.style-lux .tabs{border-top-width:1px}
+body.style-lux .sheet{border-top-width:3px}
+
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -275,6 +321,19 @@ td.r,th.r{text-align:right}
     <p class="note">Two knocks this close together count as the same house. Phone GPS is usually accurate to 15–30 ft outside. Raise this number if you get warnings for the house next door, and lower it if repeat houses get missed.</p>
 
     <div class="rule"></div>
+    <div class="label">Style wheel</div>
+    <p class="note">Spin the wheel to change the whole app's look. Your colors stay the same.</p>
+    <div class="wheelbox">
+      <button class="btn wheelarrow" id="wheelPrev" aria-label="Previous style">‹</button>
+      <div class="wheel" id="styleWheel" role="listbox" aria-label="App style" tabindex="0">
+        <div class="wheelring" id="wheelRing"></div>
+        <div class="wheelhub"><span class="wheelnum" id="wheelNum">1</span><span class="wheelname" id="wheelName">Swiss design</span></div>
+        <div class="wheelpointer" aria-hidden="true"></div>
+      </div>
+      <button class="btn wheelarrow" id="wheelNext" aria-label="Next style">›</button>
+    </div>
+
+    <div class="rule"></div>
     <div class="label">App colors</div>
     <p class="note">Pick any four colors. Text color adjusts on its own so it stays readable.</p>
     <div class="swatches">
@@ -310,6 +369,7 @@ td.r,th.r{text-align:right}
 
 <div class="sheetbg" id="sheetBg" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><button class="sheetx" id="sheetX" aria-label="Close">✕</button><h3 id="sheetTitle"></h3><div id="sheetBody"></div></div>
+<div class="pullhint" id="pullNext"></div><div class="pullhint" id="pullPrev"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -326,7 +386,7 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 // knocks: [t(ms), type, lat*1e6, lng*1e6, accuracy m]
 const START_GOALS = { talks: 15, appts: 3 };   // where the daily goal popup starts; goals never carry over
 const DEFAULT_COLORS = ["#E5C9B9","#78394D","#A49AB5","#383735"];
-const blank = () => ({ knocks: [], shifts: [], day: null, settings: { distMi: 25, coolDays: 14, matchFt: 40, colors: DEFAULT_COLORS.slice() } });
+const blank = () => ({ knocks: [], shifts: [], day: null, settings: { style: "swiss", distMi: 25, coolDays: 14, matchFt: 40, colors: DEFAULT_COLORS.slice() } });
 let S;
 function load(){
   try { S = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch(e){ S = blank(); }
@@ -1214,8 +1274,21 @@ function recapSheet(s, goals, area){
 $("sheetBg").onclick = closeSheet; $("sheetX").onclick = closeSheet;
 
 // ---------- tabs ----------
-function show(v){
+const ORDER = ["knock","map","next","stats"], NAMES = { knock:"Knock", map:"Map", next:"Plan", stats:"Stats" };
+let current = "knock";
+const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+// bouncy spring (overshoots a little, then settles)
+const SPRING = "cubic-bezier(.34,1.56,.64,1)";
+function show(v, fromY){
+  const prev = current; current = v;
+  const dir = ORDER.indexOf(v) - ORDER.indexOf(prev);
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.view===v));
+  const outEl = $("v-"+prev);
+  if (dir !== 0 && !reduceMotion() && outEl.animate){
+    const sign = dir > 0 ? 1 : -1;
+    outEl.style.transform = "";
+    $("v-"+v).animate([{ transform: `translateY(${fromY != null ? fromY : sign*70}px)`, opacity: .35 }, { transform: "translateY(0)", opacity: 1 }], { duration: 620, easing: SPRING });
+  }
   for (const id of ["knock","map","next","stats"]) $("v-"+id).hidden = id!==v;
   if (v==="map") renderMap();
   if (v==="stats") renderStats();
@@ -1223,6 +1296,98 @@ function show(v){
   window.scrollTo(0,0);
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(b.dataset.view));
+
+// ---------- vertical page swiping ----------
+// At the bottom of a page, keep pulling up to go to the next page; at the top, pull down for the previous one.
+(function(){
+  const TRIGGER = 90, hintN = $("pullNext"), hintP = $("pullPrev");
+  let startY = 0, startX = 0, mode = null, dy = 0, active = false;
+  const atBottom = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  const atTop = () => window.scrollY <= 0;
+  const blocked = t => t.closest && t.closest(".map, .leaflet-container, input, textarea, .sheet, .wheel, .tabs");
+  document.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || !$("sheet").hidden || blocked(e.target)){ active = false; return; }
+    active = true; mode = null; dy = 0; startY = e.touches[0].clientY; startX = e.touches[0].clientX;
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (!active) return;
+    const y = e.touches[0].clientY, x = e.touches[0].clientX, d = y - startY;
+    if (!mode){
+      if (Math.abs(x - startX) > Math.abs(d)) { active = false; return; }
+      const i = ORDER.indexOf(current);
+      if (d < -6 && atBottom() && i < ORDER.length-1) mode = "next";
+      else if (d > 6 && atTop() && i > 0) mode = "prev";
+      else if (Math.abs(d) > 6) { active = false; return; }
+      else return;
+    }
+    dy = d;
+    if ((mode === "next" && dy > 0) || (mode === "prev" && dy < 0)) dy = 0;
+    e.preventDefault();
+    const pull = Math.sign(dy) * Math.min(160, Math.pow(Math.abs(dy), 0.82));   // rubber band
+    $("v-"+current).style.transform = `translateY(${pull}px)`;
+    const target = ORDER[ORDER.indexOf(current) + (mode === "next" ? 1 : -1)];
+    const hint = mode === "next" ? hintN : hintP, ready = Math.abs(dy) > TRIGGER;
+    hint.textContent = (ready ? "Release for " : (mode === "next" ? "Pull up for " : "Pull down for ")) + NAMES[target];
+    hint.style.opacity = Math.min(1, Math.abs(dy)/TRIGGER);
+  }, { passive: false });
+  const end = () => {
+    if (!active || !mode){ active = false; return; }
+    active = false; hintN.style.opacity = 0; hintP.style.opacity = 0;
+    const el = $("v-"+current);
+    if (Math.abs(dy) > TRIGGER){
+      el.style.transform = "";
+      const target = ORDER[ORDER.indexOf(current) + (mode === "next" ? 1 : -1)];
+      show(target, mode === "next" ? 120 : -120);
+      if (navigator.vibrate) navigator.vibrate(12);
+    } else if (el.animate && !reduceMotion()){
+      const from = el.style.transform || "translateY(0)"; el.style.transform = "";
+      el.animate([{ transform: from }, { transform: "translateY(0)" }], { duration: 520, easing: SPRING });
+    } else el.style.transform = "";
+    mode = null; dy = 0;
+  };
+  document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
+})();
+
+// ---------- style wheel ----------
+const STYLES = [ { id:"swiss", name:"Swiss design" }, { id:"lux", name:"Luxury typography" } ];
+function applyStyle(){
+  const i = Math.max(0, STYLES.findIndex(x => x.id === S.settings.style));
+  document.body.classList.toggle("style-lux", STYLES[i].id === "lux");
+  return i;
+}
+function renderWheel(spin){
+  const i = applyStyle(), ring = $("wheelRing"), n = STYLES.length, step = 360/n;
+  if (!ring.children.length){
+    STYLES.forEach((st,k) => { const seg = el("div","wheelseg", k+1); seg.dataset.k = k; seg.setAttribute("role","option"); seg.title = st.name; ring.append(seg); });
+  }
+  [...ring.children].forEach((seg,k) => {
+    const a = k*step*Math.PI/180, r = 39.5;   // % of the wheel (middle of the ring)
+    seg.style.left = (50 + r*Math.sin(a)) + "%"; seg.style.top = (50 - r*Math.cos(a)) + "%";
+    seg.style.transform = `rotate(${wheelAngle === undefined ? -i*step : 0}deg)`;
+    seg.classList.toggle("on", k === i); seg.setAttribute("aria-selected", k === i);
+  });
+  if (wheelAngle === undefined) wheelAngle = -i*step;
+  if (spin) wheelAngle += spin;
+  ring.style.transform = `rotate(${wheelAngle}deg)`;
+  [...ring.children].forEach(seg => seg.style.transform = `rotate(${-wheelAngle}deg)`);
+  $("wheelNum").textContent = i+1; $("wheelName").textContent = STYLES[i].name;
+}
+let wheelAngle;
+function turnWheel(delta){
+  const n = STYLES.length, i = Math.max(0, STYLES.findIndex(x => x.id === S.settings.style));
+  const j = (i + delta + n) % n; S.settings.style = STYLES[j].id; save();
+  renderWheel(-delta * 360/n); if (map) renderMap(); toast(`Style ${j+1}: ${STYLES[j].name}`);
+}
+$("wheelPrev").onclick = () => turnWheel(-1); $("wheelNext").onclick = () => turnWheel(1);
+$("styleWheel").addEventListener("keydown", e => { if (e.key === "ArrowRight") turnWheel(1); if (e.key === "ArrowLeft") turnWheel(-1); });
+$("wheelRing").addEventListener("click", e => { const seg = e.target.closest(".wheelseg"); if (!seg) return; const i = Math.max(0, STYLES.findIndex(x => x.id === S.settings.style)); const k = +seg.dataset.k; if (k !== i) turnWheel(k - i); });
+(function(){ // drag the wheel to spin it
+  let sx = null; const w = $("styleWheel");
+  w.addEventListener("pointerdown", e => { sx = e.clientX; w.setPointerCapture && w.setPointerCapture(e.pointerId); });
+  w.addEventListener("pointerup", e => { if (sx === null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 30) turnWheel(d < 0 ? 1 : -1); });
+  w.addEventListener("pointercancel", () => sx = null);
+})();
+renderWheel();
 
 function renderAll(){
   for (const [id,key] of [["matchM","matchFt"]]) $(id).value = S.settings[key];
