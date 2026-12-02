@@ -89,7 +89,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .knock b{font-size:26px;font-weight:900;letter-spacing:-.02em;line-height:1.05}
 .knock span{font-size:13px;font-weight:600;opacity:.92}
 .k-none{background:var(--taupe);color:var(--on-taupe)} .k-conv{background:var(--forest);color:var(--on-forest)} .k-appt{background:var(--burg);color:var(--on-burg);min-height:104px}
-.knock:active{transform:scale(.985)}
 
 /* today strip */
 .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
@@ -209,6 +208,76 @@ body.style-lux .wheelname{font-weight:500;letter-spacing:.1em}
 body.style-lux .wheelnum{font-size:38px;font-style:italic}
 body.style-lux .tabs{border-top-width:1px}
 body.style-lux .sheet{border-top-width:3px}
+
+/* ===== 3D: raised keys (works with both styles and any colors) =====
+   Each raised thing has a --key color (its face). Its side edge is the same color, darker.
+   --lift is how far it stands off the page; pressing pushes it down that far. */
+.knock,.day,.strip>div,.kpis>div,.recap div,.askbox,.empty,.stepper button,.wheel{--key:var(--taupe)}
+.k-conv,.clockbtn,.btn.solid,.seg button[aria-pressed="true"]{--key:var(--forest)}
+.k-appt{--key:var(--burg)}
+.apptline,.nearby,.toast,.map,.day .btn.solid,.askbox .btn.solid,.preset{--key:var(--ink)}
+.knock,.day,.strip>div,.kpis>div,.recap div,.askbox,.empty,.apptline,.nearby,.toast,.map,.wheel,
+.clockbtn,.btn,.stepper button,.seg button[aria-pressed="true"],.preset,.sheetx,.presetdel,.apptline button{
+  --edge:color-mix(in srgb, var(--key) 58%, #000);
+  --glow:inset 0 1px 0 rgba(255,255,255,.22);
+  --ambient:0 calc(var(--lift) + 5px) 14px -3px rgba(0,0,0,.30);
+  box-shadow:0 var(--lift) 0 var(--edge), var(--ambient), var(--glow)}
+/* how high each thing stands */
+.knock{--lift:7px} .day{--lift:6px} .clockbtn,.btn,.stepper button,.kpis>div,.askbox,.apptline,.nearby,.toast,.map,.wheel{--lift:5px}
+.strip>div,.recap div,.empty,.preset,.sheetx,.presetdel{--lift:4px} .seg button[aria-pressed="true"],.apptline button{--lift:3px}
+/* rounded corners like real keys */
+.knock{border-radius:14px} .day,.kpis>div,.askbox,.map,.toast,.apptline,.nearby{border-radius:12px}
+.strip>div,.recap div,.empty,.clockbtn,.btn,.stepper button,.sheetx{border-radius:10px} .preset,.presetdel,.apptline button{border-radius:8px}
+.map{overflow:hidden;border:0}
+/* faces catch a little light from above */
+.knock,.day,.strip>div,.kpis>div,.recap div,.askbox,.clockbtn:not(.out),.btn.solid,.stepper button,.seg button[aria-pressed="true"],.apptline,.nearby,.toast{
+  background-image:linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 58%)}
+/* outline buttons: the edge is the outline color, and the face gets a light tint so it reads as solid */
+.btn:not(.solid),.clockbtn.out,.sheetx,.presetdel,.apptline button{--edge:color-mix(in srgb, currentColor 85%, transparent);--glow:0 0 0 transparent;background-color:color-mix(in srgb, currentColor 9%, transparent)}
+.clockbtn.out{border:2px solid currentColor}
+.presetdel{background-color:var(--bg)}
+/* pressing: the key travels down onto the page */
+.knock,.clockbtn,.btn,.stepper button,.seg button,.preset,.sheetx,.presetdel,.apptline button{transition:transform .07s ease-out, box-shadow .07s ease-out}
+.knock:active,.clockbtn:active,.btn:active,.stepper button:active,.seg button[aria-pressed="true"]:active,.preset:active,.sheetx:active,.presetdel:active,.apptline button:active,
+.knock.down,.clockbtn.down,.btn.down,.stepper button.down,.preset.down,.sheetx.down,.presetdel.down,.apptline button.down{
+  transform:translateY(calc(var(--lift) - 1px));
+  box-shadow:0 1px 0 var(--edge), 0 2px 4px -1px rgba(0,0,0,.25), inset 0 2px 5px rgba(0,0,0,.22);
+  transition-duration:.04s}
+.knock:active,.knock.down{filter:brightness(.97)}
+/* keep the tap target where the finger is while the key is pushed down */
+.knock,.clockbtn,.btn,.stepper button,.preset,.apptline button{position:relative} /* .sheetx and .presetdel are already positioned */
+.knock.down::before,.clockbtn.down::before,.btn.down::before,.stepper button.down::before,.preset.down::before,.sheetx.down::before,.presetdel.down::before,.apptline button.down::before{
+  content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--lift));height:var(--lift)}
+/* room for the raised edges */
+.knocks{gap:16px;margin-top:14px} .strip{gap:9px} .kpis{gap:11px} .recap{gap:10px} .btnrow{gap:12px} .presets{gap:12px;row-gap:14px}
+.clockbtns{gap:10px} .search{gap:10px}
+/* sunken things: boxes you type into, the page-picker trough, the wheel's center */
+.sheet input,.search input,.field input{border-radius:10px;box-shadow:inset 0 3px 0 rgba(0,0,0,.10)}
+.swatch input{border-radius:8px;overflow:hidden}
+.seg{border-radius:12px;padding:4px;gap:4px;background:color-mix(in srgb, var(--fg) 8%, transparent);box-shadow:inset 0 3px 0 rgba(0,0,0,.10)}
+.seg button{border-radius:8px}
+.stepper{border:0;gap:10px;align-items:center;margin-bottom:5px} .stepper button{height:56px}
+.stepper output{height:56px;border:2px solid var(--ink);border-radius:10px;box-shadow:inset 0 3px 0 rgba(0,0,0,.10)}
+.wheelhub{box-shadow:inset 0 4px 0 rgba(0,0,0,.12)}
+.wheelseg{box-shadow:0 3px 0 color-mix(in srgb, var(--taupe) 58%, #000)} .wheelseg.on{box-shadow:0 3px 0 color-mix(in srgb, var(--ink) 58%, #000)}
+/* the tab bar and popups float above the page */
+.tabs{box-shadow:0 -8px 18px -6px rgba(0,0,0,.30)}
+.tabs button[aria-selected="true"]{background:rgba(0,0,0,.16);box-shadow:inset 0 5px 0 var(--on-taupe), inset 0 6px 10px rgba(0,0,0,.25)}
+.sheet{border-radius:18px 18px 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.32)}
+/* Luxury typography keeps its thin lines on top of the depth */
+body.style-lux .clockbtn.out{border-width:1px}
+body.style-lux .knock::after{border-radius:9px}
+body.style-lux .strip>div,body.style-lux .kpis>div,body.style-lux .recap div,body.style-lux .day{
+  box-shadow:0 var(--lift) 0 var(--edge), var(--ambient), var(--glow), inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent)}
+body.style-lux .stepper output{border-width:1px}
+/* the pop-up message gets a page-colored ring so it never melts into a key under it */
+.toast{box-shadow:0 0 0 2px var(--bg), 0 var(--lift) 0 var(--edge), 0 12px 24px -4px rgba(0,0,0,.45), var(--glow)}
+/* the page-picker words stay on one line */
+.seg button{white-space:nowrap;padding-left:2px;padding-right:2px} body.style-lux .seg button{letter-spacing:.1em}
+/* dark backgrounds: a brighter top rim so the depth still reads */
+html.darkbg{--darkglow:inset 0 1px 0 rgba(255,255,255,.34), inset 0 0 0 1px rgba(255,255,255,.06)}
+html.darkbg .knock,html.darkbg .day,html.darkbg .strip>div,html.darkbg .kpis>div,html.darkbg .recap div,html.darkbg .askbox,html.darkbg .empty,html.darkbg .apptline,html.darkbg .nearby,html.darkbg .toast,html.darkbg .map,html.darkbg .wheel,
+html.darkbg .clockbtn,html.darkbg .btn,html.darkbg .stepper button,html.darkbg .seg button[aria-pressed="true"],html.darkbg .preset{--glow:var(--darkglow);--ambient:0 calc(var(--lift) + 5px) 16px -2px rgba(0,0,0,.7)}
 
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
@@ -417,6 +486,7 @@ function applyColors(cs){
   const set = { "--sea":c1, "--taupe":c2, "--forest":c3, "--burg":c4, "--ink":ink, "--on-forest":on(c3), "--on-burg":on(c4), "--on-taupe":on(c2),
     "--on-ink": contrast("#ffffff",ink) > contrast("#111111",ink) ? "#ffffff" : "#111111", "--muted":mix(ink,c1,0.2), "--rule":`rgba(${r},${g},${b},.28)` };
   for (const k in set) rs.setProperty(k, set[k]);
+  document.documentElement.classList.toggle("darkbg", dark);
   document.querySelector('meta[name="theme-color"]').setAttribute("content", c1);
 }
 
@@ -1380,6 +1450,15 @@ function turnWheel(delta){
 }
 $("wheelPrev").onclick = () => turnWheel(-1); $("wheelNext").onclick = () => turnWheel(1);
 $("styleWheel").addEventListener("keydown", e => { if (e.key === "ArrowRight") turnWheel(1); if (e.key === "ArrowLeft") turnWheel(-1); });
+// 3D keys: show the pressed-down look the moment a finger lands (iPhone Safari is slow to show :active)
+{
+  const KEYS = ".knock,.clockbtn,.btn,.stepper button,.preset,.sheetx,.presetdel,.apptline button";
+  let downEl = null;
+  const lift = () => { if (downEl){ downEl.classList.remove("down"); downEl = null; } };
+  document.addEventListener("pointerdown", e => { lift(); const k = e.target.closest && e.target.closest(KEYS); if (k && !k.disabled){ downEl = k; k.classList.add("down"); } }, {passive:true});
+  for (const t of ["pointerup","pointercancel","dragstart","blur"]) (t === "blur" ? window : document).addEventListener(t, () => setTimeout(lift, 60), {passive:true});
+  document.addEventListener("scroll", lift, {passive:true, capture:true});
+}
 $("wheelRing").addEventListener("click", e => { const seg = e.target.closest(".wheelseg"); if (!seg) return; const i = Math.max(0, STYLES.findIndex(x => x.id === S.settings.style)); const k = +seg.dataset.k; if (k !== i) turnWheel(k - i); });
 (function(){ // drag the wheel to spin it
   let sx = null; const w = $("styleWheel");
