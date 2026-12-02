@@ -56,13 +56,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1200}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:1201;background:var(--bg);color:var(--fg);max-height:88vh;overflow:auto;
   padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));border-top:6px solid var(--burg)}
-.sheet h3{font-size:24px;margin-bottom:8px} .sheet label{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;margin-top:12px}
+.sheet h3{font-size:24px;margin-bottom:8px;padding-right:48px} .sheetx{position:absolute;top:10px;right:max(12px,env(safe-area-inset-right,0px));width:40px;height:40px;border:2px solid var(--ink);background:transparent;color:var(--fg);font-size:20px;font-weight:900;line-height:1} .sheet label{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;margin-top:12px}
 .sheet input{width:100%;font:inherit;font-size:17px;padding:11px;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--fg);margin-top:6px}
 .stepper{display:grid;grid-template-columns:56px 1fr 56px;margin-top:6px;border:2px solid var(--ink)} .stepper button{border:0;background:var(--taupe);color:var(--on-taupe);font-size:26px;font-weight:900}
 .stepper output{display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900}
 .recap{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px} .recap div{background:var(--taupe);color:var(--on-taupe);padding:10px}
 .recap b{display:block;font-size:28px} .recap span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;opacity:.85}
 .facts{margin:6px 0 0;font-size:14px;font-weight:600}
+.scorehead{margin-top:12px;display:grid;gap:10px} .goaltop{display:flex;justify-content:space-between;font-weight:700} .goaltop b{font-size:20px}
+.goalbar.big{height:10px;background:color-mix(in srgb, var(--fg) 15%, transparent);margin-top:4px} .goalbar.big i{background:var(--burg)}
 .search{display:flex;gap:8px;margin-top:10px} .search input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--fg)}
 .gps{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--gray);flex:none}
@@ -190,7 +192,7 @@ td.r,th.r{text-align:right}
       <button class="knock k-conv" data-type="c"><b>Conversation</b><span>Talked, no appointment</span></button>
       <button class="knock k-appt" data-type="a"><b>Appointment set</b><span>Booked for the closer</span></button>
     </div>
-    <div class="undorow"><button class="btn" id="undoLast">Undo last tap</button><span class="note" id="undoInfo">Hold any button to set an appointment with a time.</span></div>
+    <div class="undorow"><button class="btn" id="undoLast">Undo last tap</button><span class="note" id="undoInfo">Hit the wrong button? Undo removes your last tap.</span></div>
 
     <div class="strip">
       <div><div class="label">Doors</div><div class="v num" id="tDoors">0</div></div>
@@ -198,7 +200,7 @@ td.r,th.r{text-align:right}
       <div><div class="label">Appts</div><div class="v num" id="tAppts">0</div><div class="goalbar"><i id="gAppts"></i></div></div>
       <div><div class="label">Doors/hr</div><div class="v num" id="tRate">–</div></div>
     </div>
-    <p class="note" id="goalNote"></p>
+    <p class="note" id="goalNote" role="button" tabindex="0" style="cursor:pointer"></p>
   </section>
 
   <!-- MAP -->
@@ -245,13 +247,14 @@ td.r,th.r{text-align:right}
   <!-- STATS -->
   <section class="view" id="v-stats" hidden>
     <div class="rule"></div>
-    <h2>Your numbers</h2>
+    <h2>Scorecard</h2>
     <div class="seg" role="group" aria-label="Time range">
-      <button data-range="1" aria-pressed="true">Today</button>
-      <button data-range="7" aria-pressed="false">7 days</button>
-      <button data-range="30" aria-pressed="false">30 days</button>
-      <button data-range="0" aria-pressed="false">All</button>
+      <button data-range="day" aria-pressed="true">Today</button>
+      <button data-range="week" aria-pressed="false">Week</button>
+      <button data-range="month" aria-pressed="false">Month</button>
+      <button data-range="all" aria-pressed="false">All time</button>
     </div>
+    <div class="scorehead" id="scoreHead"></div>
     <div class="kpis" id="kpis"></div>
 
     <div class="rule"></div>
@@ -264,9 +267,7 @@ td.r,th.r{text-align:right}
     <div style="overflow-x:auto"><table id="shifts"></table></div>
 
     <div class="rule"></div>
-    <div class="label">Daily goals</div>
-    <div class="field"><label for="goalTalks">Conversations per day (default)</label><input id="goalTalks" type="number" inputmode="numeric" min="1"></div>
-    <div class="field"><label for="goalAppts">Appointments per day (default)</label><input id="goalAppts" type="number" inputmode="numeric" min="1"></div>
+    <div class="label">Settings</div>
     <div class="field"><label for="matchM">Same-house radius (feet)</label><input id="matchM" type="number" inputmode="numeric" min="10" max="150"></div>
     <p class="note">Two knocks this close together count as the same house. Phone GPS is usually accurate to 15–30 ft outside. Raise this number if you get warnings for the house next door, and lower it if repeat houses get missed.</p>
 
@@ -303,8 +304,8 @@ td.r,th.r{text-align:right}
 </nav>
 
 <div class="sheetbg" id="sheetBg" hidden></div>
-<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><h3 id="sheetTitle"></h3><div id="sheetBody"></div></div>
-<div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="undoBtn">Undo</button></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><button class="sheetx" id="sheetX" aria-label="Close">✕</button><h3 id="sheetTitle"></h3><div id="sheetBody"></div></div>
+<div class="toast" id="toast" hidden><span id="toastTxt"></span></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -318,14 +319,16 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 
 // ---------- storage ----------
 // knocks: [t(ms), type, lat*1e6, lng*1e6, accuracy m]
+const START_GOALS = { talks: 15, appts: 3 };   // where the daily goal popup starts; goals never carry over
 const DEFAULT_COLORS = ["#E5C9B9","#78394D","#A49AB5","#383735"];
-const blank = () => ({ knocks: [], shifts: [], day: null, settings: { distMi: 25, coolDays: 14, goalTalks: 15, goalAppts: 3, matchFt: 40, colors: DEFAULT_COLORS.slice() } });
+const blank = () => ({ knocks: [], shifts: [], day: null, settings: { distMi: 25, coolDays: 14, matchFt: 40, colors: DEFAULT_COLORS.slice() } });
 let S;
 function load(){
   try { S = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch(e){ S = blank(); }
   S.settings = Object.assign(blank().settings, S.settings || {});
   if (!Array.isArray(S.settings.colors) || S.settings.colors.length !== 4) S.settings.colors = DEFAULT_COLORS.slice();
-  S.knocks = S.knocks || []; S.shifts = S.shifts || []; S.day = S.day || null; if (!S.settings.goalTalks) S.settings.goalTalks = 15;
+  S.knocks = S.knocks || []; S.shifts = S.shifts || []; S.day = S.day || null; S.goalLog = S.goalLog || {};
+  if (S.day && S.day.goals && !S.goalLog[S.day.date]) S.goalLog[S.day.date] = S.day.goals;   // goals set before scorecards existed
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast("Couldn't save. Phone storage may be full."); } }
 load();
@@ -423,8 +426,10 @@ function checkNearby(){
 
 // ---------- clock ----------
 const openShift = () => S.shifts.find(s => !s.end);
+// a day plan (area, goals) only lives for the calendar day it was made
+function freshDay(){ if (S.day && S.day.date !== dayStart()){ S.day = null; save(); } return S.day; }
 function clockIn(){ S.shifts.push({ start: Date.now(), breaks: [] }); if (!S.day || S.day.date !== dayStart()) S.day = { date: dayStart(), zone: null, arrivedAt: null, knockMi: 0.5 }; save(); startGPS(); renderClock(); requestWake(); renderDay(); if (!S.day.goals) goalSheet(); }
-function clockOut(){ const s = openShift(); const goals = S.day && S.day.goals, area = S.day && S.day.zone && S.day.zone.name; if (s){ endBreak(s); s.end = Date.now(); } S.day = null; save(); releaseWake(); renderClock(); renderDay(); renderToday(); if (s) recapSheet(s, goals, area); }
+function clockOut(){ const s = openShift(); const goals = S.day && S.day.goals, area = S.day && S.day.zone && S.day.zone.name; if (s){ endBreak(s); s.end = Date.now(); } save(); releaseWake(); renderClock(); renderDay(); renderToday(); if (s) recapSheet(s, goals, area); }
 $("clockBtn").onclick = () => openShift() ? clockOut() : clockIn();
 function shiftKnocks(s){ const end = s.end || Date.now(); return S.knocks.filter(k => k[0]>=s.start && k[0]<=end); }
 function shiftSummary(s){ if(!s) return ""; const ks = shiftKnocks(s); return ks.length+" doors, "+ks.filter(k=>k[1]==="a").length+" appts"; }
@@ -447,15 +452,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 // ---------- knocking ----------
 let lastIdx = null, toastTimer = null;
-// tap = log that outcome; hold ~0.6 s = set an appointment with a time
-document.querySelectorAll(".knock").forEach(b => {
-  let timer = null, held = false;
-  const start = () => { held = false; timer = setTimeout(() => { held = true; if (navigator.vibrate) navigator.vibrate(60); logKnock("a"); }, 600); };
-  const cancel = () => clearTimeout(timer);
-  b.addEventListener("pointerdown", start); b.addEventListener("pointerup", cancel); b.addEventListener("pointerleave", cancel); b.addEventListener("pointercancel", cancel);
-  b.addEventListener("contextmenu", e => e.preventDefault());
-  b.onclick = () => { if (held){ held = false; return; } logKnock(b.dataset.type); };
-});
+document.querySelectorAll(".knock").forEach(b => b.onclick = () => logKnock(b.dataset.type));
 function logKnock(type){
   if (!openShift()) { clockIn(); }
   const f = bestFix();
@@ -466,7 +463,7 @@ function logKnock(type){
     const hit = recentNear(f.lat, f.lng);
     S.knocks.push([Date.now(), type, Math.round(f.lat*1e6), Math.round(f.lng*1e6), Math.round(f.acc)]);
     const warn = hit ? " · Repeat house" : f.acc>25 ? " · GPS weak" : "";
-    toast(TYPES[type] + " logged" + warn, true);
+    toast(TYPES[type] + " logged" + warn);
   }
   lastIdx = S.knocks.length-1;
   save(); renderToday(); checkNearby(); renderUndo();
@@ -476,19 +473,15 @@ function logKnock(type){
 function renderUndo(){
   const k = S.knocks[S.knocks.length-1], b = $("undoLast");
   b.disabled = !k || k[0] < dayStart();
-  $("undoInfo").textContent = k && k[0] >= dayStart() ? `Last: ${TYPES[k[1]]} at ${new Date(k[0]).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}` : "Hold any button to set an appointment with a time.";
+  $("undoInfo").textContent = k && k[0] >= dayStart() ? `Last: ${TYPES[k[1]]} at ${new Date(k[0]).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}` : "Hit the wrong button? Undo removes your last tap.";
 }
 $("undoLast").onclick = () => {
   const k = S.knocks[S.knocks.length-1]; if (!k || k[0] < dayStart()) return;
   S.knocks.pop(); save(); renderToday(); checkNearby(); renderUndo(); renderApptLine(); hideToast();
   toast(`Removed: ${TYPES[k[1]]} from ${new Date(k[0]).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`);
 };
-$("undoBtn").onclick = () => {
-  if (lastIdx !== null && lastIdx === S.knocks.length-1) { S.knocks.pop(); save(); renderToday(); checkNearby(); renderUndo(); renderApptLine(); }
-  lastIdx = null; hideToast();
-};
-function toast(msg, undo){
-  $("toastTxt").textContent = msg; $("undoBtn").hidden = !undo; $("toast").hidden = false;
+function toast(msg){
+  $("toastTxt").textContent = msg; $("toast").hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 6000);
 }
 function hideToast(){ $("toast").hidden = true; }
@@ -510,6 +503,7 @@ function workedMs(s, from){
 function clockedMs(from){ let ms = 0; for (const s of S.shifts) ms += workedMs(s, from); return ms; }
 const onBreak = s => (s.breaks || []).find(b => !b[1]);
 function endBreak(s){ const b = onBreak(s); if (b) b[1] = Date.now(); }
+$("goalNote").onclick = () => { if (openShift() && S.day) goalSheet(); };
 $("breakBtn").onclick = () => {
   const s = openShift(); if (!s) return; s.breaks = s.breaks || [];
   if (onBreak(s)){ endBreak(s); toast("Break over. Back to it."); } else { s.breaks.push([Date.now(), null]); toast("On break. Your hours pause until you end it."); }
@@ -521,22 +515,46 @@ function renderToday(){
   $("tDoors").textContent = t.n; $("tTalks").textContent = t.talks; $("tAppts").textContent = t.a;
   const hrs = todayClockedMs()/3600000;
   $("tRate").textContent = hrs > 0.1 ? Math.round(t.n/hrs) : "–";
-  const g = (S.day && S.day.goals) || { talks: S.settings.goalTalks, appts: S.settings.goalAppts };
-  $("gTalks").style.width = Math.min(100, t.talks/g.talks*100)+"%";
-  $("gAppts").style.width = Math.min(100, t.a/g.appts*100)+"%";
+  const g = freshDay() && S.day.goals;
+  $("gTalks").style.width = g ? Math.min(100, t.talks/g.talks*100)+"%" : "0";
+  $("gAppts").style.width = g ? Math.min(100, t.a/g.appts*100)+"%" : "0";
+  if (!g){ $("goalNote").textContent = openShift() ? "Tap here to set today's goals." : "Clock in to set today's goals."; return; }
   const left = Math.max(0, g.appts - t.a), tl = Math.max(0, g.talks - t.talks);
   $("goalNote").textContent = left ? `Goal today: ${g.talks} conversations and ${g.appts} appointments. ${tl ? tl + " conversation" + (tl>1?"s":"") + " and " : ""}${left} appointment${left>1?"s":""} to go.` : `Appointment goal hit. Nice work.`;
 }
 
-let range = 1;
+// Week runs Sunday–Saturday (resets Sunday); month resets on the 1st.
+function periodStart(r){
+  const d = new Date(); d.setHours(0,0,0,0);
+  if (r === "day") return d.getTime();
+  if (r === "week") return new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()).getTime();
+  if (r === "month") return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+  return 0;
+}
+let range = "day";
 document.querySelectorAll("[data-range]").forEach(b => b.onclick = () => {
-  range = +b.dataset.range;
+  range = b.dataset.range;
   document.querySelectorAll("[data-range]").forEach(x => x.setAttribute("aria-pressed", x===b));
   renderStats();
 });
 const pct = (a,b) => b ? Math.round(a/b*100)+"%" : "–";
 function renderStats(){
-  const from = since(range), ks = S.knocks.filter(k => k[0] >= from), t = tally(ks);
+  const from = periodStart(range), ks = S.knocks.filter(k => k[0] >= from), t = tally(ks);
+  // goals for the period = the daily goals you set on each day in it
+  let gT = 0, gA = 0, gDays = 0;
+  for (const [day, g] of Object.entries(S.goalLog || {})) if (+day >= from){ gT += g.talks; gA += g.appts; gDays++; }
+  const fmtD = ms => new Date(ms).toLocaleDateString([], { weekday:"short", month:"short", day:"numeric" });
+  const title = range === "day" ? "Today · " + fmtD(from) : range === "week" ? "This week · since " + fmtD(from) : range === "month" ? new Date(from).toLocaleDateString([], { month:"long", year:"numeric" }) : "All time";
+  const sh = $("scoreHead"); sh.textContent = "";
+  sh.append(el("div","label",title));
+  const bar = (label, v, g) => {
+    const w = el("div","goalrow"), top = el("div","goaltop");
+    top.append(el("span",null,label), el("b","num", g ? `${v} / ${g}` : String(v)));
+    const track = el("div","goalbar big"), fill = document.createElement("i"); fill.style.width = g ? Math.min(100, v/g*100)+"%" : "0"; track.append(fill);
+    w.append(top, track); return w;
+  };
+  sh.append(bar("Conversations", t.talks, gT), bar("Appointments", t.a, gA));
+  if (range !== "all") sh.append(el("p","note", gDays ? (t.a >= gA ? "Appointment goal hit." : `${gA - t.a} appointment${gA - t.a === 1 ? "" : "s"} to reach the goal.`) + (range !== "day" ? ` Goals add up from ${gDays} day${gDays>1?"s":""} you set them.` : "") : "No goals set in this period yet. Goals are set when you clock in."));
   const hrs = clockedMs(from)/3600000;
   const items = [
     ["Doors", t.n], ["Appointments", t.a],
@@ -588,7 +606,7 @@ for (const [name, cs] of PRESETS){
 function syncColors(){ applyColors(S.settings.colors); ["c1","c2","c3","c4"].forEach((id,i) => $(id).value = S.settings.colors[i]); if (map) renderMap(); }
 
 // settings
-for (const [id,key] of [["goalTalks","goalTalks"],["goalAppts","goalAppts"],["matchM","matchFt"]]){
+for (const [id,key] of [["matchM","matchFt"]]){
   const el = $(id); el.value = S.settings[key];
   el.onchange = () => { const v = Math.max(1, Math.round(+el.value||0)); S.settings[key] = key==="matchFt" ? Math.min(150, Math.max(10, v)) : v; el.value = S.settings[key]; save(); renderToday(); checkNearby(); };
 }
@@ -910,7 +928,8 @@ $("placeQ").addEventListener("keydown", e => { if (e.key === "Enter") $("placeBt
 
 function chooseZone(z){
   if (!openShift()) clockIn();
-  S.day = { date: dayStart(), zone: { lat:z.lat, lng:z.lng, r:z.r, name:z.name }, arrivedAt: null, knockMi: (S.day && S.day.knockMi) || 0.5 };
+  const prev = (S.day && S.day.date === dayStart()) ? S.day : {};
+  S.day = Object.assign({ knockMi: 0.5 }, prev, { date: dayStart(), zone: { lat:z.lat, lng:z.lng, r:z.r, name:z.name }, arrivedAt: null });
   save(); renderDay(); show("knock"); toast("Today's area: " + z.name);
 }
 
@@ -925,7 +944,7 @@ function dirLinks(lat, lng, drive){
 function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function renderDay(){
   const box = $("day"); box.textContent = "";
-  if (S.day && S.day.date !== dayStart()) S.day = null;      // a new day starts fresh
+  freshDay();      // a new day starts fresh
   if (!openShift()){ box.hidden = true; return; }
   box.hidden = false;
   const z = S.day && S.day.zone;
@@ -1045,12 +1064,13 @@ function stepper(label, value, min, max){
 
 // goals right after clocking in
 function goalSheet(){
-  const t = stepper("Conversations", (S.day && S.day.goals && S.day.goals.talks) || S.settings.goalTalks, 1, 200);
-  const a = stepper("Appointments", (S.day && S.day.goals && S.day.goals.appts) || S.settings.goalAppts, 1, 30);
+  const cur = (S.day && S.day.goals) || START_GOALS;
+  const t = stepper("Conversations", cur.talks, 1, 200);
+  const a = stepper("Appointments", cur.appts, 1, 30);
   const row = el("div","btnrow"), ok = el("button","btn solid","Set my goals");
-  ok.onclick = () => { S.day.goals = { talks: t.get(), appts: a.get() }; S.settings.goalTalks = t.get(); S.settings.goalAppts = a.get(); save(); renderToday(); closeSheet(); toast(`Goals set: ${t.get()} conversations, ${a.get()} appointments.`); };
+  ok.onclick = () => { if (!S.day) return closeSheet(); S.day.goals = { talks: t.get(), appts: a.get() }; S.goalLog[S.day.date] = S.day.goals; save(); renderToday(); closeSheet(); toast(`Today's goals: ${t.get()} conversations, ${a.get()} appointments.`); };
   row.append(ok);
-  openSheet("What are today's goals?", [el("p","note","Pick your targets for today. They show on the Knock tab and in your end-of-day recap."), t, a, row]);
+  openSheet("What are today's goals?", [el("p","note","Pick your targets for today only. They show on the Knock tab and in your end-of-day recap. Tap the goal line on the Knock tab to change them."), t, a, row]);
 }
 
 // appointment details
@@ -1140,7 +1160,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 // end-of-day recap
 function recapSheet(s, goals, area){
-  const ks = shiftKnocks(s), t = tally(ks), hrs = workedMs(s, 0)/3600000, g = goals || { talks: S.settings.goalTalks, appts: S.settings.goalAppts };
+  const ks = shiftKnocks(s), t = tally(ks), hrs = workedMs(s, 0)/3600000, g = goals || START_GOALS;
   const byH = {}; for (const k of ks){ const h = new Date(k[0]).getHours(); byH[h] = byH[h] || { n:0, talks:0 }; byH[h].n++; if (k[1] !== "n") byH[h].talks++; }
   const best = Object.entries(byH).filter(([,v]) => v.n >= 5).sort((x,y) => y[1].talks/y[1].n - x[1].talks/x[1].n)[0];
   // streak: days in a row with at least one appointment
@@ -1158,7 +1178,7 @@ function recapSheet(s, goals, area){
   row.append(cp, done);
   openSheet("Today's recap", [grid, ...lines.map(x => el("p","facts",x)), row]);
 }
-$("sheetBg").onclick = closeSheet;
+$("sheetBg").onclick = closeSheet; $("sheetX").onclick = closeSheet;
 
 // ---------- tabs ----------
 function show(v){
@@ -1172,7 +1192,7 @@ function show(v){
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(b.dataset.view));
 
 function renderAll(){
-  for (const [id,key] of [["goalTalks","goalTalks"],["goalAppts","goalAppts"],["matchM","matchFt"]]) $(id).value = S.settings[key];
+  for (const [id,key] of [["matchM","matchFt"]]) $(id).value = S.settings[key];
   dist.value = distIdx(S.settings.distMi); cool.value = S.settings.coolDays; showSliders();
   syncColors(); renderClock(); renderToday(); renderStats(); checkNearby(); renderDay(); renderUndo(); checkAppts();
 }
