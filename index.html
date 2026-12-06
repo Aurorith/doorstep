@@ -352,7 +352,7 @@ body.style-lux .tabs button{letter-spacing:.1em;font-size:10.5px}
 #p-picks .map.grow{margin-top:0}
 .mapnote{margin:6px 0 2px}
 #recOut .recs{margin-top:6px}
-.rec.zone{grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:10px 0}
+.rec.zone{grid-template-columns:28px 1fr;align-items:center;gap:10px;padding:10px 0}
 .rec.zone .n{font-size:24px}
 .rec.zone h3{font-size:16px;line-height:1.2}
 .rec.zone p{margin:3px 0 0;font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -582,6 +582,224 @@ html.bigscreen .app{max-width:760px}
 html.darkbg .tabs button[aria-selected="true"],html.darkbg body.style-lux .tabs button[aria-selected="true"]{box-shadow:0 3px 0 color-mix(in srgb, var(--forest) 58%, #000), 0 6px 10px -4px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.3)}
 @media (max-height:480px){ .tabs{padding-top:3px} .tabs button{padding:6px 1px 7px} }
 
+
+/* ===== v17 ===== */
+/* header: GPS chip and the settings gear, top right */
+.topright{display:flex;align-items:center;gap:8px}
+button.gps{border:0;background:transparent;padding:6px 4px;color:inherit;font:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.gear{width:40px;height:40px;border-radius:12px;border:1px solid var(--rule);background:color-mix(in srgb, var(--fg) 6%, transparent);color:var(--fg);display:flex;align-items:center;justify-content:center;padding:0;
+  box-shadow:0 3px 0 color-mix(in srgb, var(--fg) 22%, transparent)}
+.gear:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb, var(--fg) 22%, transparent)}
+.top{align-items:center}
+/* all-time rates at the top of the Knock page */
+.alltime{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 6px;padding:6px 4px;border-radius:12px;background:color-mix(in srgb, var(--fg) 7%, transparent);box-shadow:inset 0 3px 0 rgba(0,0,0,.08);flex:none}
+.alltime div{display:flex;flex-direction:column;align-items:center;min-width:0}
+.alltime b{font-size:19px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums} body.style-lux .alltime b{font-family:var(--display);font-size:23px;font-weight:600}
+.alltime span{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+.alltime div+div{border-left:1px solid var(--rule)}
+/* the three big keys: big word over small words */
+#p-knock .knock,body.style-lux #p-knock .knock{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;text-align:left}
+#p-knock .knock b{font-size:31px!important;line-height:1}
+body.style-lux #p-knock .knock b{font-size:40px!important}
+#p-knock .knock span,body.style-lux #p-knock .knock span{display:block!important;text-align:left!important;max-width:none!important;font-size:12.5px!important;line-height:1.15}
+body.style-lux #p-knock .knock span{font-size:11px!important;letter-spacing:.14em}
+#p-knock .knocks{grid-template-rows:1fr 1fr 1.1fr auto}
+/* small keys: no soliciting + rental side by side */
+.smallkeys{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.smallkeys .btn{min-height:42px;justify-content:center!important;text-align:center}
+.rentkey{--key:var(--bg);display:flex;align-items:center;gap:8px;justify-content:center;width:100%;padding:8px 12px!important;text-transform:none;letter-spacing:0;font-size:14px;color:#2f6fd6;border-color:#2f6fd6;background-color:color-mix(in srgb, #2f6fd6 8%, var(--bg))}
+.rentkey .nosym{font-size:20px;font-weight:900;line-height:1}
+html.darkbg .rentkey{color:#8fb6ff;border-color:#8fb6ff}
+body.style-lux .rentkey{letter-spacing:.04em}
+/* settings screen */
+.settings{position:fixed;inset:0;z-index:1050;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.sethead{display:flex;align-items:center;justify-content:space-between;padding:10px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--rule);flex:none}
+.sethead h2{font-size:30px} body.style-lux .sethead h2{font-size:36px}
+.setx{position:static!important}
+.setbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));width:100%;max-width:760px;margin:0 auto}
+.setsec{padding:14px 0 16px;border-bottom:1px solid var(--rule)}
+.setsec:last-child{border-bottom:0}
+.setsec>.label:first-child{font-size:12px;margin-bottom:6px}
+.setsec .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;margin-top:8px;padding:8px 8px 4px 0}
+.setsec .presetwrap{min-width:0} .setsec .preset{width:100%;height:40px} .setsec .presetname{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setsec .rulescard{margin-top:0}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.setrow span{display:flex;flex-direction:column;gap:2px;min-width:0} .setrow small{font-size:12.5px;color:var(--muted)}
+.switch{flex:none;width:58px;height:34px;border-radius:999px;border:0;padding:3px;background:color-mix(in srgb, var(--fg) 22%, transparent);box-shadow:inset 0 2px 0 rgba(0,0,0,.15);transition:background-color .2s}
+.switch i{display:block;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:transform .2s}
+.switch[aria-checked="true"]{background:var(--forest)} .switch[aria-checked="true"] i{transform:translateX(24px)}
+html.setopen .toast{z-index:1100}
+/* sales */
+.apcard.issold{box-shadow:0 var(--lift) 0 var(--edge), 0 calc(var(--lift) + 5px) 14px -3px rgba(0,0,0,.30), inset 0 0 0 2px #1f9d55}
+.soldbtn.solid{--key:#1f9d55;background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important}
+/* calendar */
+.calhead{display:flex;align-items:center;gap:10px;flex:none}
+.calnav{width:44px;height:44px;padding:0!important;font-size:22px!important;flex:none}
+.calmonth{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;gap:2px}
+.calmonth b{font-size:21px} body.style-lux .calmonth b{font-family:var(--display);font-size:26px;font-weight:600}
+.calmonth span{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:auto repeat(var(--calrows,6),1fr);gap:5px;margin-top:10px;min-height:0}
+.calwd{text-align:center;font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.08em}
+.calday{border:0;border-radius:9px;background:color-mix(in srgb, var(--fg) 6%, transparent);padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;min-height:0;min-width:0;overflow:hidden;color:var(--fg)}
+.calday.empty0{background:transparent}
+.calday.active{background:color-mix(in srgb, var(--taupe) 30%, transparent)}
+.calday.paid{background:#1f9d55;color:#fff;box-shadow:0 3px 0 #156b3a}
+.calday.today{outline:2px solid var(--ink);outline-offset:-2px}
+.cdn{font-size:12px;font-weight:800;line-height:1.2}
+.cde{font-size:12.5px;font-weight:800;line-height:1.1}
+.cdd{font-size:9px;font-style:normal;opacity:.8;white-space:nowrap}
+.calsub{margin-top:14px}
+.calrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.calrow span{min-width:0} .calrow .btn{padding:7px 10px;font-size:12px;flex:none}
+/* map page: the stats sit under the map */
+.mapside{flex:none;display:flex;flex-direction:column}
+#p-map .spot{min-height:76px}
+/* areas: map first, then tools and a short list */
+#p-picks #recMap{flex:1 1 auto;height:auto;min-height:150px;max-height:none;margin-top:0}
+.areaside{flex:none;display:flex;flex-direction:column;margin-top:10px;min-height:0}
+#p-picks #recOut .recs,#p-picks #placeOut .recs{margin-top:6px}
+#p-picks .rec.zone{cursor:pointer}
+#p-picks .rec.zone p{-webkit-line-clamp:1!important}
+#p-picks .rec.zone{padding:7px 0}
+/* the "next house?" picker is gone */
+.gaprow{display:none}
+
+/* ===== sideways: two pages at a time, edge to edge ===== */
+html.land .app{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"rail top" "rail deck"}
+html.land .top{grid-area:top;padding:4px max(12px,env(safe-area-inset-right,0px)) 2px 12px}
+html.land .brand,html.land body.style-lux .brand,body.style-lux.x{font-size:22px}
+html.land body.style-lux .brand{font-size:24px} html.land .edition{font-size:10px;padding:2px 4px 2px 6px;vertical-align:3px}
+html.land .gear{width:34px;height:34px}
+html.land .deck{grid-area:deck}
+html.land .tabs{grid-area:rail;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:8px 6px 8px max(6px,env(safe-area-inset-left,0px));border-top:0;border-right:1px solid var(--rule);box-shadow:6px 0 14px -12px rgba(0,0,0,.4)}
+html.land .tabs button,html.land body.style-lux .tabs button{margin:0;padding:11px 10px;font-size:10px;letter-spacing:.08em;min-width:62px}
+html.land .page{padding:0 12px 8px 12px}
+html.land .page[data-slot="left"]{right:50%}
+html.land .page[data-slot="right"]{left:50%;border-left:1px solid var(--rule);padding-right:max(14px,env(safe-area-inset-right,0px))}
+html.land .page[data-slot="solo"]{padding-right:max(16px,env(safe-area-inset-right,0px))}
+html.land .phead{margin:2px 0 6px;padding-top:4px} html.land .phead h2,html.land body.style-lux .phead h2{font-size:21px}
+html.land .dots{right:2px}
+html.land .toast{left:auto;right:16px;width:min(440px,60vw);top:calc(env(safe-area-inset-top,0px) + 42px)}
+html.land .sheet{left:50%;right:auto;width:min(620px,100vw);transform:translateX(-50%);max-height:94vh}
+html.land #p-knock .nearby:not([hidden]){display:block} html.land .gps #gpsTxt{display:inline}
+.recap.r3{grid-template-columns:1fr 1fr 1fr} .recap.r3 b{font-size:22px}
+/* knock + today side by side */
+html.land #p-knock .alltime{padding:4px;margin-bottom:4px} html.land .alltime b{font-size:16px} html.land body.style-lux .alltime b{font-size:19px} html.land .alltime span{font-size:8.5px}
+html.land #p-knock .clock{padding:0 0 6px} html.land #p-knock .clock .t,html.land body.style-lux #p-knock .clock .t{font-size:22px}
+html.land #p-knock .clockbtns .btn,html.land #p-knock .clockbtn{padding:8px 12px;font-size:12px}
+html.land #p-knock .knocks{gap:8px;margin-top:6px}
+html.land .knock{min-height:36px!important;padding:6px 12px!important}
+html.land #p-knock .knock b{font-size:22px!important} html.land body.style-lux #p-knock .knock b{font-size:27px!important}
+html.land #p-knock .knock span{font-size:10.5px!important} html.land body.style-lux #p-knock .knock span{font-size:9px!important}
+html.land .smallkeys{gap:8px} html.land .smallkeys .btn{min-height:32px;padding:4px 8px!important;font-size:12.5px}
+html.land .undoslide{height:38px;margin-top:8px} html.land .uknob{bottom:7px}
+html.land #p-knock .nearby{margin-top:6px;padding:6px 10px;font-size:12.5px}
+html.land #p-today .strip{min-height:0;gap:8px} html.land #p-today .strip>div{padding:8px 10px} html.land #p-today .strip .v,html.land body.style-lux #p-today .strip .v{font-size:30px}
+html.land .sched{padding:6px 10px;margin-bottom:8px} html.land .srow{padding:3px 0;font-size:12.5px}
+html.land .goalnote{margin-top:8px;font-size:13px}
+/* appointments: two columns */
+html.land .apptlist{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:10px 14px}
+html.land .apday{grid-column:1 / -1;margin:2px 0 -4px}
+/* map / areas: map on the left, details on the right */
+html.land #p-map,html.land #p-picks{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:14px}
+html.land #p-map .phead,html.land #p-picks .phead{grid-column:1 / -1}
+html.land #p-map .map,html.land #p-picks #recMap{grid-column:1;grid-row:2 / 4;max-height:none;min-height:0;height:auto;margin-top:0}
+html.land #p-map .seg{grid-column:2;grid-row:2;margin-top:0}
+html.land #p-map .mapside{grid-column:2;grid-row:3;min-height:0;overflow:hidden}
+html.land #p-picks .areaside{grid-column:2;grid-row:2 / 4;margin-top:0;min-height:0}
+html.land #p-picks .areatools{flex-wrap:wrap} html.land #p-picks .areatools>.btn{flex:1 1 100%}
+html.land #p-picks #recOut{min-height:0;overflow-y:auto}
+html.land .spot{min-height:0}
+/* stats */
+html.land #p-score .kpis{grid-template-columns:repeat(4,1fr);gap:8px} html.land #p-score .kpis>div{padding:6px 8px;display:flex;flex-direction:column;justify-content:center;min-height:0}
+html.land #p-score .kpis .v,html.land body.style-lux #p-score .kpis .v{font-size:21px} html.land #p-score .kpis .label{font-size:8.5px;letter-spacing:.05em;line-height:1.15}
+html.land #p-score .scorehead{gap:4px;margin-top:6px} html.land #p-score .goaltop b{font-size:16px} html.land #p-score .scorehead .note{margin-top:0;font-size:11.5px}
+html.land #p-history .hours{height:auto;flex:1 1 auto;min-height:60px} html.land #p-history .shiftlab{margin-top:8px} html.land #p-history td{padding:4px 4px 4px 0;font-size:12.5px} html.land #p-history th{padding:3px 4px 3px 0}
+html.land #p-history .pager{padding-top:6px} html.land #p-history .pager .btn{padding:6px 10px}
+html.land .calgrid{gap:3px;margin-top:6px} html.land .calnav{width:36px;height:36px} html.land .calmonth b{font-size:18px}
+
+/* ===== fit every phone (v17 sweep) ===== */
+#p-knock .knocks{flex:1 1 0!important;min-height:0!important;grid-template-rows:1fr 1fr 1.12fr!important;margin-top:10px}
+#p-knock .knock{min-height:0!important;container-type:size;padding:6px 14px!important}
+#p-knock .knock b,#p-knock .knock span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#p-knock .knock b,body.style-lux #p-knock .knock b{font-size:clamp(17px, min(46cqh, 12.5cqw), 40px)!important}
+#p-knock .knock span,body.style-lux #p-knock .knock span{font-size:clamp(8.5px, min(11cqh, 3.6cqw), 11.5px)!important;white-space:nowrap}
+@container (max-height:54px){ #p-knock .knock span{display:none!important} }
+.bottombar{flex:none;display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.bottombar .undoslide{margin-top:0}
+.smallkeys .btn em{font-style:normal}
+#p-knock .alltime{margin-bottom:4px}
+@media (max-height:700px){ #p-knock .alltime{padding:4px} #p-knock .alltime b{font-size:16px} body.style-lux #p-knock .alltime b{font-size:19px} .smallkeys .btn{min-height:34px} .bottombar{gap:8px;margin-top:8px} #p-map .spot{min-height:60px} }
+.seg button{font-size:12px}
+/* sideways */
+html.land[data-spread="p-knock+p-today"] .page[data-slot="left"]{right:43%}
+html.land[data-spread="p-knock+p-today"] .page[data-slot="right"]{left:57%}
+html.land #p-knock .clockbtns{gap:6px} html.land #p-knock .clockbtns .btn,html.land #p-knock .clockbtn{padding:7px 9px!important;font-size:11px!important;letter-spacing:.06em!important;min-width:0}
+html.land #p-knock .clock .label{font-size:8.5px;letter-spacing:.06em}
+html.land #p-knock .nearby small{display:none}
+html.land #p-knock .knocks{margin-top:6px;gap:7px}
+html.land .bottombar{flex-direction:row;gap:7px;margin-top:7px}
+html.land .smallkeys{display:flex;gap:7px;flex:none}
+html.land .smallkeys .btn{width:40px;min-height:0;height:38px;padding:0!important;justify-content:center}
+html.land .smallkeys .btn em{display:none}
+html.land .bottombar .undoslide{flex:1;min-width:0;height:38px}
+html.land .undoslide .ustxt{padding-left:92px;font-size:11px} html.land .uknob{width:80px}
+html.land .schedhead .label{overflow:hidden;text-overflow:ellipsis;min-width:0;letter-spacing:.1em}
+html.land .schedhead .linkbtn{font-size:11px}
+html.land .seg button,html.land body.style-lux .seg button{font-size:10.5px;letter-spacing:.04em;padding:7px 2px}
+html.land #p-score .scorehead .note{display:none}
+html.land #p-score .goalbar.big{height:6px;margin-top:2px}
+html.land #p-history table{table-layout:fixed;font-size:11.5px} html.land #p-history th{font-size:8.5px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.land .sched .srow b{min-width:56px}
+@media (max-height:420px){
+  html.land .alltime b,html.land body.style-lux .alltime b{font-size:14px} html.land .alltime span{font-size:7.5px;letter-spacing:.06em} html.land #p-knock .alltime{padding:2px 2px}
+  html.land #p-knock .clock{padding:0 0 4px} html.land #p-knock .clock .t,html.land body.style-lux #p-knock .clock .t{font-size:18px}
+  html.land #p-knock .nearby{padding:4px 8px;font-size:11.5px;margin-top:4px}
+  html.land #p-score .kpis{gap:6px;margin-top:6px} html.land #p-score .kpis>div{padding:4px 6px} html.land #p-score .kpis .v,html.land body.style-lux #p-score .kpis .v{font-size:17px}
+  html.land #p-score .goaltop{font-size:12.5px} html.land #p-score .goaltop b{font-size:13px} html.land #p-score .seg{padding:3px}
+  html.land #p-today .strip .v,html.land body.style-lux #p-today .strip .v{font-size:22px} html.land #p-today .strip>div{padding:5px 8px} html.land #p-today .goalbar{margin-top:3px}
+  html.land .goalnote{font-size:11.5px;margin-top:4px}
+  html.land .page{padding-bottom:4px}
+}
+html.land #p-map{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media (max-height:600px){ #p-map .spot{min-height:50px;padding:6px 10px} #p-map .legend{gap:4px 10px;font-size:12px;margin-top:6px} #p-map #mapNote{margin-top:4px} }
+/* tiny outside screens (flip phones) */
+@media (max-height:480px){
+  html:not(.land) #p-map .map.grow,html:not(.land) #p-picks #recMap{min-height:70px}
+  html:not(.land) #p-map .seg button,html:not(.land) #p-score .seg button{padding:6px 2px;font-size:10.5px}
+  html:not(.land) #p-map .spot{min-height:0}
+  #p-picks .rec.zone{padding:4px 0} #p-picks .rec.zone h3{font-size:14px!important} #p-picks .rec.zone p{display:none} #p-picks .rec.zone .btn{padding:6px 8px;margin-bottom:3px}
+  .areaside{margin-top:6px} .areatools .btn{padding:7px 8px!important} .areatools .search input{padding:7px 8px}
+  html:not(.land) #p-score .kpis{grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px} html:not(.land) #p-score .kpis>div{padding:4px 6px;display:block;min-height:0}
+  html:not(.land) #p-score .kpis .v,html:not(.land) body.style-lux #p-score .kpis .v{font-size:17px} html:not(.land) #p-score .kpis .label{font-size:7.5px;letter-spacing:.03em}
+  html:not(.land) #p-score .scorehead .note{display:none} html:not(.land) #p-score .scorehead{gap:2px;margin-top:4px}
+}
+@media (max-height:360px){ html:not(.land) #p-map .legend{display:none} html:not(.land) #p-map #mapNote{display:none} html:not(.land) #p-map .seg{margin-top:4px} }
+
+/* one-line header, compact knock page on small phones */
+.brand{white-space:nowrap} .gps{white-space:nowrap}
+@media (max-width:380px){ body.style-lux .brand{font-size:30px} .edition,body.style-lux .edition{font-size:10px;letter-spacing:.2em;padding:2px 3px 2px 5px;vertical-align:5px} button.gps{font-size:12px;gap:4px;padding:4px 2px} .topright{gap:4px} .gear{width:36px;height:36px} }
+#p-knock .clock .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:700px){
+  #p-knock .phead{margin:2px 0 4px;padding-top:4px} #p-knock .phead h2,body.style-lux #p-knock .phead h2{font-size:22px}
+  #p-knock .clock{padding:0 0 6px} #p-knock .clock .t,body.style-lux #p-knock .clock .t{font-size:22px}
+  #p-knock .nearby{margin-top:6px;padding:5px 10px;font-size:12.5px} #p-knock .nearby small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+  #p-knock .knocks{gap:9px;margin-top:8px}
+  .smallkeys .btn{font-size:12.5px;white-space:nowrap;gap:5px} .smallkeys .nosym{font-size:16px}
+  .undoslide{height:40px} .bottombar{margin-top:9px}
+}
+@media (max-height:600px){ #p-knock .phead{display:none} #p-knock .alltime{margin-top:6px} }
+/* sideways: rates in the header (only while the Knock pages show) */
+html.land .top .alltime{flex:1;max-width:340px;margin:0 auto;padding:2px 4px;background:transparent;box-shadow:none}
+html.land .top .alltime b,html.land body.style-lux .top .alltime b{font-size:16px}
+html.land:not([data-spread="p-knock+p-today"]) .top .alltime{visibility:hidden}
+html.land #p-knock .clock{grid-template-columns:auto minmax(0,1fr);}
+html.land #p-knock .clock>div:first-child{display:flex;align-items:baseline;gap:8px;min-width:0}
+html.land #p-knock .clockbtns{justify-content:flex-end}
+@media (max-height:420px){ html.land #p-knock .clock .label{display:none} }
+.sheet textarea{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--fg);margin-top:6px;resize:vertical;box-shadow:inset 0 3px 0 rgba(0,0,0,.10)}
+.apnotes{grid-column:2;font-size:12.5px;opacity:.9;font-style:italic;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-height:700px){ #p-picks #recMap{min-height:80px} #p-picks #recOut .empty{padding:8px 10px;font-size:12px;margin-top:6px} }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -590,13 +808,17 @@ html.darkbg .tabs button[aria-selected="true"],html.darkbg body.style-lux .tabs 
 
   <header class="top">
     <div class="brand">Door<span>step</span> <em class="edition">JAX</em></div>
-    <div class="gps" id="gps" aria-live="polite"><span class="dot" id="gpsDot"></span><span id="gpsTxt">GPS off</span></div>
+    <div class="topright">
+      <button class="gps" id="gps" aria-live="polite" aria-label="GPS status. Tap for GPS settings"><span class="dot" id="gpsDot"></span><span id="gpsTxt">GPS off</span></button>
+      <button class="gear" id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6c0 .3.2.5.5.5h4c.3 0 .5-.2.5-.4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg></button>
+    </div>
   </header>
 
   <main class="deck" id="deck">
 
   <!-- KNOCK 1 -->
   <section class="page" id="p-knock" data-cat="knock" data-title="Knock">
+    <div class="alltime" id="allTime" aria-label="All-time rates"></div>
     <div class="clock">
       <div>
         <div class="label" id="clockLabel">Off the clock</div>
@@ -604,18 +826,22 @@ html.darkbg .tabs button[aria-selected="true"],html.darkbg body.style-lux .tabs 
       </div>
       <div class="clockbtns"><button class="btn" id="breakBtn" hidden>Break</button><button class="clockbtn" id="clockBtn">Clock in</button></div>
     </div>
-    <button class="btn daychip" id="dayChip" hidden></button>
     <div class="nearby" id="nearby" hidden></div>
     <div class="knocks">
       <button class="knock k-none" data-type="n"><b>No answer</b><span>Nobody came to the door</span></button>
       <button class="knock k-conv" data-type="c"><b>Conversation</b><span>Talked, no appointment</span></button>
       <button class="knock k-appt" data-type="a"><b>Appointment set</b><span>Booked for the closer</span></button>
-      <button class="btn signkey" id="signKey"><span class="nosym" aria-hidden="true">⊘</span> No-soliciting sign <small>skip this house</small></button>
+    </div>
+    <div class="bottombar">
+    <div class="smallkeys">
+      <button class="btn signkey" id="signKey" aria-label="No-soliciting sign"><span class="nosym" aria-hidden="true">⊘</span><em> No soliciting</em></button>
+      <button class="btn rentkey" id="rentKey" aria-label="Rental"><span class="nosym" aria-hidden="true">⌂</span><em> Rental</em></button>
     </div>
     <div class="undoslide" id="undoSlide">
       <span class="ustxt" id="undoInfo">Nothing to undo yet</span>
       <div class="ufill" id="undoFill"><span class="ustxt" id="undoInfo2"></span></div>
       <button class="btn solid uknob" id="undoLast" aria-label="Undo last tap: slide right">Undo <b aria-hidden="true">›</b></button>
+    </div>
     </div>
   </section>
 
@@ -639,39 +865,29 @@ html.darkbg .tabs button[aria-selected="true"],html.darkbg body.style-lux .tabs 
   <!-- MAP -->
   <section class="page" id="p-map" data-cat="map" data-title="Where you win" hidden>
     <div class="seg" role="group" aria-label="Map mode">
-      <button id="mDots" aria-pressed="true">Every door</button>
-      <button id="mHeat" aria-pressed="false">Best blocks</button>
-      <button id="mHomes" aria-pressed="false">Homes</button>
+      <button id="mDots" aria-pressed="true">DataMap</button>
+      <button id="mHeat" aria-pressed="false">DeepDive</button>
+      <button id="mHomes" aria-pressed="false">Ownership%</button>
     </div>
     <div class="map grow" id="map"></div>
+    <div class="mapside">
     <div class="legend" id="legend"></div>
     <div class="spot" id="spotBox"><div class="label">This spot</div><p class="note" id="spotTxt">Tap a door, block or circle on the map to see its stats here.</p></div>
     <p class="note" id="mapNote"></p>
+    </div>
   </section>
 
   <!-- PLAN -->
-  <section class="page" id="p-area" data-cat="next" data-title="Plan today" hidden>
-    <div class="day" id="day" hidden></div>
-    <div id="dayOff" class="empty">Clock in on the Knock page to start today's plan.</div>
-    <div class="ctl">
-      <div class="row"><span class="label">How far you'll drive</span><span class="val num" id="distVal">25 miles</span></div>
-      <input type="range" id="dist" min="0" max="25" step="1" value="13" aria-label="How far you'll drive">
-    </div>
-    <div class="ctl">
-      <div class="row"><span class="label">Wait before re-knocking a house</span><span class="val num" id="coolVal">14 days</span></div>
-      <input type="range" id="cool" min="1" max="90" step="1" value="14" aria-label="Revisit wait in days">
-    </div>
-    <div class="btnrow"><button class="btn solid" id="areasBtn">Find areas ›</button></div>
-  </section>
-
   <section class="page" id="p-picks" data-cat="next" data-title="Areas" hidden>
-    <div class="areatools">
-      <button class="btn solid" id="recBtn">Suggest areas</button>
-      <div class="search"><input id="placeQ" type="search" placeholder="Or search a place" aria-label="Search for an area"><button class="btn" id="placeBtn">Go</button></div>
+    <div class="map grow" id="recMap"></div>
+    <div class="areaside">
+      <div class="areatools">
+        <button class="btn solid" id="recBtn">Suggest areas</button>
+        <div class="search"><input id="placeQ" type="search" placeholder="Search a place" aria-label="Search for an area"><button class="btn" id="placeBtn">Go</button></div>
+      </div>
+      <div id="placeOut"></div>
+      <div id="recOut"></div>
     </div>
-    <div id="placeOut"></div>
-    <div class="map" id="recMap"></div>
-    <div id="recOut"><div class="empty">Tap <b>Suggest areas</b> for your best 3 nearby, search a place, or tap anywhere on the map. Areas are ranked by homeownership, home age (older is better) and your own results.</div></div>
     <textarea id="copyBox" hidden readonly></textarea>
   </section>
 
@@ -696,72 +912,9 @@ html.darkbg .tabs button[aria-selected="true"],html.darkbg body.style-lux .tabs 
     <div class="pager" id="shiftPager"></div>
   </section>
 
-  <section class="page" id="p-ask" data-cat="stats" data-title="Ask" hidden>
-    <div id="aiSetup" class="aisetup">
-      <p class="note big">Ask questions about your doors, hours, areas and results. Doorstep's assistant runs on Google Gemini, which is free with your own key.</p>
-      <ol class="aisteps">
-        <li>Tap <b>Get a free key</b> and sign in with Google.</li>
-        <li>Tap <b>Create API key</b>, then copy it.</li>
-        <li>Paste it below and tap <b>Connect</b>.</li>
-      </ol>
-      <div class="btnrow"><a class="btn" id="aiGetKey" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a></div>
-      <div class="search"><input id="aiKey" type="password" autocomplete="off" placeholder="Paste your Gemini key" aria-label="Gemini API key"><button class="btn solid" id="aiConnect">Connect</button></div>
-      <p class="note">Your key stays on this phone only and is never put in backups. Customer names, addresses and phone numbers are never sent.</p>
-    </div>
-    <div id="aiChat" class="aichat" hidden>
-      <div class="chatlog" id="chatLog"></div>
-      <div class="chips" id="aiChips"></div>
-      <div class="search askrow"><input id="aiQ" type="text" placeholder="Ask about your knocking…" aria-label="Your question"><button class="btn solid" id="aiSend">Ask</button></div>
-      <p class="aiprivacy" id="aiPrivacy">Customers' private information isn't shared with or stored by the AI.</p>
-      <div class="aifoot"><span id="aiModel"></span><button class="linkbtn" id="aiClear">Clear chat</button><button class="linkbtn" id="aiOff">Disconnect</button></div>
-    </div>
-  </section>
-
-  <!-- SETTINGS -->
-  <section class="page" id="p-look" data-cat="settings" data-title="Colors" hidden>
-    <div class="lookrow" hidden>
-      <div class="wheelbox">
-        <button class="btn wheelarrow" id="wheelPrev" aria-label="Previous style">‹</button>
-        <div class="wheel" id="styleWheel" role="listbox" aria-label="App style" tabindex="0">
-          <div class="wheelring" id="wheelRing"></div>
-          <div class="wheelhub"><span class="wheelnum" id="wheelNum">1</span><span class="wheelname" id="wheelName">Swiss design</span></div>
-          <div class="wheelpointer" aria-hidden="true"></div>
-        </div>
-        <button class="btn wheelarrow" id="wheelNext" aria-label="Next style">›</button>
-      </div>
-    </div>
-    <p class="note">Pick any four colors. Text adjusts on its own so it stays readable.</p>
-    <div class="swatches">
-      <label class="swatch">Background<input type="color" id="c1"></label>
-      <label class="swatch">Panels<input type="color" id="c2"></label>
-      <label class="swatch">Main<input type="color" id="c3"></label>
-      <label class="swatch">Accent<input type="color" id="c4"></label>
-    </div>
-    <div class="btnrow"><button class="btn solid" id="saveColors">Save colors</button></div>
-    <div class="presets" id="presets"></div>
-  </section>
-
-  <section class="page" id="p-rules" data-cat="settings" data-title="Rules &amp; backup" hidden>
-    <div class="label">Same house</div>
-    <p class="note" id="gapInfo"></p>
-    <div class="rulescard">
-      <div class="label">Knocking rules</div>
-      <ul>
-        <li><b>Florida law (s. 501.062):</b> skip any home with the state "no commercial solicitation" sign. First time is a fine; repeats are a misdemeanor.</li>
-        <li><b>Jacksonville:</b> 9 am–9 pm, no Sundays or holidays, city permit required.</li>
-        <li><b>HOAs:</b> private or gated roads: get permission first.</li>
-      </ul>
-    </div>
-    <div class="label backlab">Backup <span class="labnote">· save to Google Drive · <span id="backupInfo"></span></span></div>
-    <div class="btnrow">
-      <button class="btn solid" id="exportBtn">Back up now</button>
-      <button class="btn" id="restoreBtn">Restore backup</button>
-      <input type="file" id="importFile" accept="application/json,.json" hidden>
-      <button class="btn danger" id="wipeBtn">Erase all</button>
-    </div>
-    <div id="safetyBox" class="safetybox" hidden></div>
-    <div id="wipeConfirm" class="empty" hidden>Erase every knock and shift on this phone? This can't be undone.
-      <div class="btnrow"><button class="btn danger" id="wipeYes">Yes, erase</button><button class="btn" id="wipeNo">Cancel</button></div></div>
+  <section class="page" id="p-cal" data-cat="stats" data-title="Calendar" hidden>
+    <div class="calhead"><button class="btn calnav" id="calPrev" aria-label="Previous month">‹</button><div class="calmonth"><b id="calTitle"></b><span id="calTotals"></span></div><button class="btn calnav" id="calNext" aria-label="Next month">›</button></div>
+    <div class="calgrid grow" id="calGrid"></div>
   </section>
 
   <div class="dots" id="dots" aria-hidden="true"></div>
@@ -772,10 +925,64 @@ html.darkbg .tabs button[aria-selected="true"],html.darkbg body.style-lux .tabs 
     <button role="tab" data-view="map" aria-selected="false">Map</button>
     <button role="tab" data-view="next" aria-selected="false">Plan</button>
     <button role="tab" data-view="stats" aria-selected="false">Stats</button>
-    <button role="tab" data-view="settings" aria-selected="false">Settings</button>
   </nav>
 </div>
 
+<div class="settings" id="settings" hidden role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="sethead"><h2>Settings</h2><button class="sheetx setx" id="setX" aria-label="Close settings">✕</button></div>
+  <div class="setbody" id="setBody">
+    <section class="setsec" id="setColors">
+      <div class="label">Colors</div>
+      <div class="presets" id="presets"></div>
+      <p class="note">Or pick any four colors. Text adjusts on its own so it stays readable.</p>
+      <div class="swatches">
+        <label class="swatch">Background<input type="color" id="c1"></label>
+        <label class="swatch">Panels<input type="color" id="c2"></label>
+        <label class="swatch">Main<input type="color" id="c3"></label>
+        <label class="swatch">Accent<input type="color" id="c4"></label>
+      </div>
+      <div class="btnrow"><button class="btn solid" id="saveColors">Save colors</button></div>
+    </section>
+    <section class="setsec" id="setGps">
+      <div class="label">GPS</div>
+      <div class="setrow"><span><b>Use GPS</b><small id="gpsState">Places each door on the map and spots repeat houses.</small></span>
+        <button class="switch" id="gpsSwitch" role="switch" aria-checked="true" aria-label="Use GPS"><i></i></button></div>
+      <div class="btnrow"><button class="btn" id="gpsRecal">Recalibrate GPS</button></div>
+      <p class="note">Recalibrate if the location looks off: it restarts the GPS and takes a fresh fix. Stand outside for a few seconds.</p>
+    </section>
+    <section class="setsec">
+      <div class="label">Knocking</div>
+      <div class="ctl">
+        <div class="row"><span class="label">Wait before re-knocking a house</span><span class="val num" id="coolVal">14 days</span></div>
+        <input type="range" id="cool" min="1" max="90" step="1" value="14" aria-label="Revisit wait in days">
+      </div>
+      <p class="note">GPS decides when you're back at the same house, so there's nothing to measure.</p>
+    </section>
+    <section class="setsec">
+      <div class="rulescard">
+        <div class="label">Knocking rules</div>
+        <ul>
+          <li><b>Florida law (s. 501.062):</b> skip any home with the state "no commercial solicitation" sign. First time is a fine; repeats are a misdemeanor.</li>
+          <li><b>Jacksonville:</b> 9 am–9 pm, no Sundays or holidays, city permit required.</li>
+          <li><b>HOAs:</b> private or gated roads: get permission first.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="setsec" id="setBackup">
+      <div class="label">Backup</div>
+      <p class="note" id="backupInfo"></p>
+      <div class="btnrow">
+        <button class="btn solid" id="exportBtn">Back up now</button>
+        <button class="btn" id="restoreBtn">Restore backup</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <button class="btn danger" id="wipeBtn">Erase all</button>
+      </div>
+      <div id="safetyBox" class="safetybox" hidden></div>
+      <div id="wipeConfirm" class="empty" hidden>Erase every knock and shift on this phone? This can't be undone.
+        <div class="btnrow"><button class="btn danger" id="wipeYes">Yes, erase</button><button class="btn" id="wipeNo">Cancel</button></div></div>
+    </section>
+  </div>
+</div>
 <div class="sheetbg" id="sheetBg" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><button class="sheetx" id="sheetX" aria-label="Close">✕</button><h3 id="sheetTitle"></h3><div id="sheetBody"></div></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span></div>
@@ -794,12 +1001,13 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 // knocks: [t(ms), type, lat*1e6, lng*1e6, accuracy m]
 const START_GOALS = { talks: 15, appts: 3 };   // where the daily goal popup starts; goals never carry over
 const DEFAULT_COLORS = ["#E5C9B9","#78394D","#A49AB5","#383735"];
-const blank = () => ({ knocks: [], shifts: [], signs: [], noAreas: [], day: null, settings: { style: "lux", distMi: 25, coolDays: 14, matchFt: 40, colors: DEFAULT_COLORS.slice() } });
+// knocks[5] (appointments): { at, names, addr, phone, notified, cal, sold: { amt, t } }  · rentals/signs: [t, lat*1e6, lng*1e6, acc]
+const blank = () => ({ knocks: [], shifts: [], signs: [], rentals: [], noAreas: [], day: null, settings: { style: "lux", distMi: 25, coolDays: 14, matchFt: 40, gpsOff: false, colors: DEFAULT_COLORS.slice() } });
 let S;
 // ---- update safety ----
 // APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
-// exactly as the previous version left it, so an update can always be undone from Rules & backup.
-const APP_VERSION = 16, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
+// exactly as the previous version left it, so an update can always be undone from Settings.
+const APP_VERSION = 17, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
@@ -816,25 +1024,33 @@ function load(){
   S.settings = S.settings || {}; S.settings.style = "lux";   // Luxury typography is the only style for now
   S.settings = Object.assign(blank().settings, S.settings || {});
   if (!Array.isArray(S.settings.colors) || S.settings.colors.length !== 4) S.settings.colors = DEFAULT_COLORS.slice();
-  S.knocks = S.knocks || []; S.shifts = S.shifts || []; S.signs = S.signs || []; S.noAreas = S.noAreas || []; S.day = S.day || null; S.goalLog = S.goalLog || {};
+  S.knocks = S.knocks || []; S.shifts = S.shifts || []; S.signs = S.signs || []; S.rentals = S.rentals || []; S.noAreas = S.noAreas || []; S.day = S.day || null; S.goalLog = S.goalLog || {};
+  // GPS decides "same house" now (the "next house?" picker is gone); retired settings are dropped
+  S.settings.matchFt = 40; delete S.settings.gapFt; delete S.settings.aiCustomers;
   if (S.day && S.day.goals && !S.goalLog[S.day.date]) S.goalLog[S.day.date] = S.day.goals;   // goals set before scorecards existed
 }
 // customer details (names, address, phone) are erased a week after the appointment; the appointment still counts in stats
 const KEEP_CUSTOMER_MS = 7*86400000;
 function purgeCustomerInfo(){
   const cut = Date.now() - KEEP_CUSTOMER_MS; let n = 0;
-  for (const k of (S.knocks || [])){ const a = k[5]; if (a && typeof a === "object" && Math.max(a.at || 0, k[0]) < cut && (a.names || a.addr || a.phone)){ k[5] = { at: a.at, notified: true, erased: true }; n++; } }
+  for (const k of (S.knocks || [])){ const a = k[5]; if (a && typeof a === "object" && Math.max(a.at || 0, k[0]) < cut && (a.names || a.addr || a.phone || a.notes)){ k[5] = { at: a.at, notified: true, erased: true }; if (a.sold) k[5].sold = a.sold; n++; } }
   return n;
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast("Couldn't save. Phone storage may be full."); } }
 load();
+try { localStorage.removeItem("doorstep.ai"); } catch(e){}   // the Ask (Gemini) page was removed: its saved key goes too
 purgeCustomerInfo(); save();   // records this version right away (so the before-update copy is only made once)
 setInterval(() => { if (purgeCustomerInfo()) save(); }, 3600000);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 
 // ---------- colors ----------
 const PRESETS = [["Parisian Affair", DEFAULT_COLORS], ["Seafoam", ["#93C9B5","#B5A18C","#36594C","#78394D"]], ["Swiss", ["#FFFFFF","#E8E8E6","#111111","#E2231A"]],
-  ["Harbor", ["#DCE6F0","#B9C7D6","#1F3B5C","#C8962E"]], ["Night", ["#15171C","#2A2F38","#5B8CFF","#FF5A6E"]], ["Sage", ["#E7EDE4","#9DB39A","#3E5A48","#C0703F"]]];
+  ["Harbor", ["#DCE6F0","#B9C7D6","#1F3B5C","#C8962E"]], ["Night", ["#15171C","#2A2F38","#5B8CFF","#FF5A6E"]], ["Sage", ["#E7EDE4","#9DB39A","#3E5A48","#C0703F"]],
+  // [background, panels, main, accent]
+  ["Imperial Deco", ["#F2E8D5","#175C50","#C6A15B","#171717"]], ["Venetian Noir", ["#EDE0D4","#702F45","#C49A6C","#191719"]],
+  ["Emerald & Copper", ["#E5D5BD","#28594B","#BD7955","#1C2321"]], ["Black Orchid", ["#D8C5CE","#58405F","#B99A68","#19151D"]],
+  ["Gatsby Green", ["#F5EFDF","#397B65","#D8BC7A","#101C19"]], ["Champagne Noir", ["#F0E8DC","#6E7165","#BBA17B","#191919"]],
+  ["Jade Dynasty", ["#E8E6D9","#548C7B","#C7B27C","#172B2A"]], ["Art Deco Rose", ["#D7BB83","#275E55","#C78E91","#202523"]]];
 const hex2rgb = h => { h = h.replace("#",""); return [0,2,4].map(i => parseInt(h.slice(i,i+2),16)); };
 const rgb2hex = c => "#" + c.map(v => Math.round(clampN(v,0,255)).toString(16).padStart(2,"0")).join("");
 function clampN(x,a,b){ return Math.max(a, Math.min(b, x)); }
@@ -874,6 +1090,7 @@ const ago = ms => { const d = Math.floor(ms/86400000); if (d>=1) return d+(d===1
 // ---------- GPS ----------
 let fix = null, watchId = null, fixBuf = [];
 function startGPS(){
+  if (S.settings.gpsOff){ setGPS("", "GPS off"); return; }
   if (!("geolocation" in navigator)) { setGPS("bad","No GPS"); return; }
   if (watchId !== null) return;
   setGPS("", "Finding GPS…");
@@ -889,6 +1106,12 @@ function startGPS(){
   }, { enableHighAccuracy:true, maximumAge:0, timeout:20000 });
 }
 function setGPS(cls, txt){ $("gpsDot").className = "dot "+cls; $("gpsTxt").textContent = txt; }
+function stopGPS(){ if (watchId !== null){ try { navigator.geolocation.clearWatch(watchId); } catch(e){} } watchId = null; fix = null; fixBuf = []; checkNearby(); }
+function recalibrateGPS(){
+  if (S.settings.gpsOff){ toast("Turn GPS on first."); return; }
+  stopGPS(); setGPS("", "Recalibrating…"); startGPS();
+  toast("Recalibrating GPS. Stand outside for a few seconds.");
+}
 
 // Best position: blend the sharpest readings from the last ~10 seconds (weighted by accuracy).
 function bestFix(){
@@ -900,8 +1123,10 @@ function bestFix(){
   return { lat: la/w, lng: ln/w, acc: Math.max(minAcc*0.8, 1/Math.sqrt(w)), t: now };
 }
 // Recent knock at this spot?
-function recentNear(lat, lng){
-  const cutoff = Date.now() - S.settings.coolDays*86400000, rad = S.settings.matchFt*FT;
+// "same house" range: about 40 ft, stretched a little when the GPS reading is fuzzy (never past 65 ft)
+const houseR = acc => Math.max(S.settings.matchFt*FT, Math.min((acc || 0)*0.7, 20));
+function recentNear(lat, lng, acc){
+  const cutoff = Date.now() - S.settings.coolDays*86400000, rad = houseR(acc);
   let best = null;
   for (let i=S.knocks.length-1;i>=0;i--){
     const k = S.knocks[i]; if (k[0] < cutoff) break;
@@ -910,10 +1135,10 @@ function recentNear(lat, lng){
   }
   return best;
 }
-function signNear(lat, lng, acc){
+function signNear(lat, lng, acc, list){
   const lim = Math.max(S.settings.matchFt*FT, Math.min(acc || 0, 25));
   let best = null;
-  for (const g of S.signs){ if (!g[1]) continue; const d = distM(lat, lng, g[1]/1e6, g[2]/1e6); if (d <= lim && (!best || d < best.d)) best = { g, d }; }
+  for (const g of (list || S.signs)){ if (!g[1]) continue; const d = distM(lat, lng, g[1]/1e6, g[2]/1e6); if (d <= lim && (!best || d < best.d)) best = { g, d }; }
   return best;
 }
 function noAreaAt(lat, lng){ return S.noAreas.find(a => distM(lat, lng, a.lat, a.lng) <= a.r) || null; }
@@ -929,13 +1154,13 @@ function checkNearby(){
     el.append(sm); return;
   }
   el.classList.remove("stop");
-  const hit = recentNear(fix.lat, fix.lng);
-  if (!hit) { el.hidden = true; return; }
+  const hit = recentNear(fix.lat, fix.lng, fix.acc), rent = signNear(fix.lat, fix.lng, fix.acc, S.rentals);
+  if (!hit && !rent) { el.hidden = true; return; }
   el.hidden = false;
   el.textContent = "";
-  el.append("Already knocked here " + ago(Date.now()-hit.k.t));
+  el.append(hit ? "Already knocked here " + ago(Date.now()-hit.k.t) : "Rental at this house");
   const s = document.createElement("small");
-  s.textContent = TYPES[hit.k.type] + " · " + Math.round(hit.d/FT) + " ft away. Your revisit wait is " + S.settings.coolDays + " days.";
+  s.textContent = hit ? TYPES[hit.k.type] + (rent ? " · rental" : "") + " · " + Math.round(hit.d/FT) + " ft away. Your revisit wait is " + S.settings.coolDays + " days." : `You marked it ${ago(Date.now()-rent.g[0])}. Renters usually can't buy windows.`;
   el.append(s);
 }
 
@@ -943,8 +1168,21 @@ function checkNearby(){
 const openShift = () => S.shifts.find(s => !s.end);
 // a day plan (area, goals) only lives for the calendar day it was made
 function freshDay(){ if (S.day && S.day.date !== dayStart()){ S.day = null; save(); } return S.day; }
-function clockIn(){ S.shifts.push({ start: Date.now(), breaks: [] }); if (!S.day || S.day.date !== dayStart()) S.day = { date: dayStart(), zone: null, arrivedAt: null, knockMi: 0.5 }; save(); startGPS(); renderClock(); requestWake(); renderDay(); if (!S.day.goals) goalSheet(); else { const law = lawCheck(Date.now()); if (law) toast(law.long); } }
-function clockOut(){ const s = openShift(); const goals = S.day && S.day.goals, area = S.day && S.day.zone && S.day.zone.name; if (s){ endBreak(s); s.end = Date.now(); } save(); releaseWake(); renderClock(); renderDay(); renderToday(); if (s) recapSheet(s, goals, area); }
+function clockIn(){ S.shifts.push({ start: Date.now(), breaks: [] }); if (!S.day || S.day.date !== dayStart()) S.day = { date: dayStart(), zone: null }; save(); startGPS(); renderClock(); requestWake(); if (!S.day.goals) goalSheet(); else { const law = lawCheck(Date.now()); if (law) toast(law.long); } }
+function clockOut(){ const s = openShift(); const goals = S.day && S.day.goals, area = S.day && S.day.zone && S.day.zone.name; if (s){ endBreak(s); s.end = Date.now(); } save(); releaseWake(); renderClock(); renderToday(); if (s) recapSheet(s, goals, area); }
+// forgot to clock out? the shift ends by itself at 9 pm (Jacksonville's soliciting window closes then)
+function autoClockOut(){
+  const s = openShift(); if (!s) return;
+  const c = new Date(s.start); c.setHours(21, 0, 0, 0);
+  let cut = c.getTime(); if (s.start >= cut) cut = startOf(s.start) + 86400000 - 1;   // started after 9 pm: ends at midnight
+  if (Date.now() < cut) return;
+  const b = onBreak(s); if (b) b[1] = Math.max(b[0], cut);
+  s.end = cut; s.auto = true; save(); releaseWake(); renderClock(); renderToday();
+  const t = new Date(cut).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+  notify("Clocked out automatically", `Your shift ended at ${t}.`);
+  toast(`You were clocked out automatically at ${t}.`);
+  if (document.visibilityState === "visible") recapSheet(s, S.day && S.day.goals, S.day && S.day.zone && S.day.zone.name);
+}
 $("clockBtn").onclick = () => openShift() ? clockOut() : clockIn();
 function shiftKnocks(s){ const end = s.end || Date.now(); return S.knocks.filter(k => k[0]>=s.start && k[0]<=end); }
 function shiftSummary(s){ if(!s) return ""; const ks = shiftKnocks(s); return ks.length+" doors, "+ks.filter(k=>k[1]==="a").length+" appts"; }
@@ -955,10 +1193,11 @@ function renderClock(){
   $("clockBtn").classList.toggle("out", !!s);
   const br = s && onBreak(s);
   $("breakBtn").hidden = !s; $("breakBtn").textContent = br ? "End break" : "Break";
-  $("clockLabel").textContent = !s ? "Off the clock" : br ? "On break since " + new Date(br[0]).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) : "On the clock since " + new Date(s.start).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  const hmT = ms => new Date(ms).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  $("clockLabel").textContent = !s ? "Off the clock" : br ? "On break since " + hmT(br[0]) : "On the clock since " + hmT(s.start);
   $("clockTime").textContent = br ? hm(Date.now()-br[0]) : s ? hm(workedMs(s, 0)) : hm(todayClockedMs());
 }
-setInterval(() => { renderClock(); renderToday(); checkAppts(); }, 30000);
+setInterval(() => { autoClockOut(); renderClock(); renderToday(); checkAppts(); }, 30000);
 
 let wake = null;
 async function requestWake(){ try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch(e){} }
@@ -973,25 +1212,25 @@ function logKnock(type){
   if (!openShift()) { clockIn(); }
   const f = bestFix();
   if (!f) {
-    toast("No GPS fix yet. Logged without a location.");
+    toast(S.settings.gpsOff ? TYPES[type] + " logged · GPS is off, so no map location." : "No GPS fix yet. Logged without a location.");
     S.knocks.push([Date.now(), type, 0, 0, 9999]);
   } else {
-    const hit = recentNear(f.lat, f.lng);
+    const hit = recentNear(f.lat, f.lng, f.acc);
     S.knocks.push([Date.now(), type, Math.round(f.lat*1e6), Math.round(f.lng*1e6), Math.round(f.acc)]);
     const stop = noAreaAt(f.lat, f.lng) ? " · No-solicit area!" : signNear(f.lat, f.lng, f.acc) ? " · No-soliciting sign here!" : "";
     const warn = stop || (hit ? " · Repeat house" : f.acc>25 ? " · GPS weak" : "");
     const law = lawCheck(Date.now());
-    toast(TYPES[type] + " logged" + warn + (law ? " · " + law.short : ""), type !== "a" ? gapRow() : null);
+    toast(TYPES[type] + " logged" + warn + (law ? " · " + law.short : ""));
   }
   lastIdx = S.knocks.length-1;
-  save(); renderToday(); checkNearby(); renderUndo();
+  save(); renderToday(); checkNearby(); renderUndo(); if (map && mode === "dots") renderMap();
   if (navigator.vibrate) navigator.vibrate(type==="a"?[40,60,40]:30);
   if (type === "a") apptSheet(lastIdx);
 }
 function lastAction(){
-  const k = S.knocks[S.knocks.length-1], g = S.signs[S.signs.length-1];
-  if (g && (!k || g[0] > k[0])) return g[0] >= dayStart() ? { sign: true, t: g[0], label: "No-soliciting sign" } : null;
-  return k && k[0] >= dayStart() ? { sign: false, t: k[0], label: TYPES[k[1]] } : null;
+  const k = S.knocks[S.knocks.length-1], g = S.signs[S.signs.length-1], rn = S.rentals[S.rentals.length-1];
+  const c = [k && { list: "knocks", t: k[0], label: TYPES[k[1]] }, g && { list: "signs", t: g[0], label: "No-soliciting sign" }, rn && { list: "rentals", t: rn[0], label: "Rental" }].filter(Boolean).sort((a,b) => b.t - a.t)[0];
+  return c && c.t >= dayStart() ? c : null;
 }
 function renderUndo(){
   const L0 = lastAction(), b = $("undoLast"), can = !!L0, k = L0 && [L0.t, null];
@@ -1001,19 +1240,22 @@ function renderUndo(){
 }
 function undoLast(){
   const L0 = lastAction(); if (!L0) return;
-  if (L0.sign) S.signs.pop(); else S.knocks.pop();
-  save(); renderToday(); checkNearby(); renderUndo(); renderApptLine(); hideToast();
+  S[L0.list].pop();
+  save(); renderToday(); checkNearby(); renderUndo(); renderApptLine(); hideToast(); if (map) renderMap();
   toast(`Removed: ${L0.label} from ${new Date(L0.t).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`);
 }
-// No-soliciting sign: marks the house (not counted as a door) so the app warns you there
-$("signKey").onclick = () => {
+// No-soliciting sign and Rental: mark the house (not counted as a door) so the app remembers it
+function markHouse(list, msg){
+  if (S.settings.gpsOff){ toast("Turn GPS on in Settings to mark houses."); return; }
   const f = bestFix();
   if (!f){ startGPS(); toast("Waiting for GPS. Try again in a few seconds outside."); return; }
-  S.signs.push([Date.now(), Math.round(f.lat*1e6), Math.round(f.lng*1e6), Math.round(f.acc)]);
-  save(); checkNearby(); renderUndo();
+  S[list].push([Date.now(), Math.round(f.lat*1e6), Math.round(f.lng*1e6), Math.round(f.acc)]);
+  save(); checkNearby(); renderUndo(); if (map) renderMap();
   if (navigator.vibrate) navigator.vibrate([20,40,20]);
-  toast("No-soliciting sign marked. The app will warn you here.");
-};
+  toast(msg);
+}
+$("signKey").onclick = () => markHouse("signs", "No-soliciting sign marked. The app will warn you here.");
+$("rentKey").onclick = () => markHouse("rentals", "Marked as a rental. It shows on your DataMap.");
 // water-droplet sound for the three knock keys (made on the fly; silent when the phone is on mute)
 let AC = null;
 function drip(){
@@ -1085,12 +1327,9 @@ function lawCheck(ts){
   window.addEventListener("resize", () => place(0));
   place(0);
 })();
-function toast(msg, extra, ms){
+function toast(msg, ms){
   $("toastTxt").textContent = msg; $("toast").hidden = false;
-  const old = $("toast").querySelector(".gaprow"); if (old) old.remove();
-  if (extra) $("toast").append(extra);
-  $("toast").classList.toggle("withgap", !!extra);
-  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms || (extra ? 8000 : 6000));
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms || 6000);
 }
 function hideToast(){ $("toast").hidden = true; }
 
@@ -1118,7 +1357,19 @@ $("breakBtn").onclick = () => {
   save(); renderClock(); renderToday();
 };
 const todayClockedMs = () => clockedMs(dayStart());
+// sales: an appointment marked sold, dated the day it sold
+const sold = k => k[5] && typeof k[5] === "object" && k[5].sold ? k[5].sold : null;
+function salesIn(from, to){ const out = []; for (const k of S.knocks){ const x = sold(k); if (x && x.t >= from && x.t < (to || Infinity)) out.push({ k, ...x }); } return out; }
+const money0 = v => "$" + (Math.round(v*100)/100).toLocaleString(undefined, { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+// all-time rates at the top of the Knock page: out of every door knocked
+function renderAllTime(){
+  const t = tally(S.knocks), n = t.n, sales = S.knocks.filter(k => sold(k)).length, box = $("allTime"); box.textContent = "";
+  const cell = (v, l) => { const d = el("div"); d.append(el("b","num",v), el("span",null,l)); return d; };
+  box.append(cell(pct(t.talks, n), "Talks"), cell(pct(t.a, n), "Appts"), cell(pct(sales, n), "Sales"), cell(n.toLocaleString(), "Doors"));
+  box.title = "All time, as a share of every door you've knocked";
+}
 function renderToday(){
+  renderAllTime();
   const t = tally(S.knocks.filter(k => k[0] >= dayStart()));
   $("tDoors").textContent = t.n; $("tTalks").textContent = t.talks; $("tAppts").textContent = t.a;
   const hrs = todayClockedMs()/3600000;
@@ -1163,13 +1414,14 @@ function renderStats(){
     w.append(top, track); return w;
   };
   sh.append(bar("Conversations", t.talks, gT), bar("Appointments", t.a, gA));
+  const sales = salesIn(from), earned = sales.reduce((a, x) => a + (+x.amt || 0), 0);
   if (range !== "all") sh.append(el("p","note", gDays ? (t.a >= gA ? "Appointment goal hit." : `${gA - t.a} appointment${gA - t.a === 1 ? "" : "s"} to reach the goal.`) + (range !== "day" ? ` Goals add up from ${gDays} day${gDays>1?"s":""} you set them.` : "") : "No goals set in this period yet. Goals are set when you clock in."));
   const hrs = clockedMs(from)/3600000;
   const items = [
     ["Doors", t.n], ["Appointments", t.a],
+    ["Sales", sales.length], ["Earned", money0(earned)],
     ["Talk rate", pct(t.talks, t.n)], ["Set rate (of talks)", pct(t.a, t.talks)],
-    ["Doors per appt", t.a ? Math.round(t.n/t.a) : "–"], ["Doors per hour", hrs>0.1 ? Math.round(t.n/hrs) : "–"],
-    ["Hours clocked", hrs.toFixed(1)], ["Appts per hour", hrs>0.1 ? (t.a/hrs).toFixed(2) : "–"]
+    ["Close rate (of appts)", pct(sales.length, t.a)], ["Doors per hour", hrs>0.1 ? Math.round(t.n/hrs) : "–"]
   ];
   const kp = $("kpis"); kp.textContent = "";
   for (const [l,v] of items){ const d=document.createElement("div"); const a=document.createElement("div"); a.className="label"; a.textContent=l; const b=document.createElement("div"); b.className="v num"; b.textContent=v; d.append(a,b); kp.append(d); }
@@ -1194,7 +1446,7 @@ function renderStats(){
   for (const [h,r] of [["Date",0],["Hours",1],["Doors",1],["Appts",1],["Doors/hr",1]]){ const th=document.createElement("th"); th.textContent=h; if(r) th.className="r"; head.append(th); }
   tb.append(head);
   const all = S.shifts.filter(s => (s.end||Date.now()) >= from).reverse();
-  const PER = 5, pages = Math.max(1, Math.ceil(all.length/PER)); shiftPage = Math.min(shiftPage, pages-1);
+  const PER = document.documentElement.classList.contains("land") && innerHeight < 470 ? 3 : 5, pages = Math.max(1, Math.ceil(all.length/PER)); shiftPage = Math.min(shiftPage, pages-1);
   const list = all.slice(shiftPage*PER, shiftPage*PER + PER);
   const pgr = $("shiftPager"); pgr.textContent = "";
   if (pages > 1){
@@ -1245,53 +1497,6 @@ $("saveColors").onclick = () => {
 renderPresets();
 function syncColors(){ applyColors(S.settings.colors); ["c1","c2","c3","c4"].forEach((id,i) => $(id).value = S.settings.colors[i]); if (map) renderMap(); }
 
-// settings
-// "How far is the next house?" — asked right after a door is logged; sets the same-house range
-const GAPS = [30, 50, 75, 100, 150], FAR = 200;
-const gapLabel = ft => ft > 150 ? "farther than 150 ft" : ft + " ft";
-function setGap(ft){
-  S.settings.gapFt = ft; S.settings.matchFt = Math.min(75, Math.max(15, Math.round(ft/2)));
-  const k = S.knocks[S.knocks.length-1]; if (k && Date.now() - k[0] < 10*60000) k[6] = ft;
-  save(); checkNearby(); renderGapInfo();
-}
-function gapRow(){
-  const row = el("div","gaprow");
-  const ask = () => {
-    row.textContent = ""; row.classList.remove("done");
-    const line = el("div","gapline"); line.append(el("span","gapq","Next house?"));
-    for (const ft of GAPS){
-      const b = el("button", "gapbtn" + (S.settings.gapFt === ft ? " on" : ""), String(ft));
-      b.setAttribute("aria-label", `Next house about ${ft} feet away`); b.onclick = e => pick(e, ft); line.append(b);
-    }
-    line.append(el("span","gapu","ft"));
-    const far = el("button", "gapbtn gapfar" + (S.settings.gapFt === FAR ? " on" : ""), "Farther than 150 ft");
-    far.onclick = e => pick(e, FAR);
-    row.append(line, far);
-  };
-  const pick = (e, ft) => {
-    e.stopPropagation();
-    const before = { gapFt: S.settings.gapFt, matchFt: S.settings.matchFt }, k = S.knocks[S.knocks.length-1], kBefore = k ? k[6] : undefined;
-    setGap(ft);
-    row.textContent = ""; row.classList.add("done");
-    const msg = el("span","gapdone", `Next house: ${gapLabel(ft)} · same house within ${S.settings.matchFt} ft`);
-    const undo = el("button","gapbtn gapundo","Undo");
-    undo.onclick = ev => {
-      ev.stopPropagation();
-      S.settings.gapFt = before.gapFt; S.settings.matchFt = before.matchFt;
-      if (k){ if (kBefore === undefined) k.length = Math.min(k.length, 6); else k[6] = kBefore; }
-      save(); checkNearby(); renderGapInfo();
-      clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 8000); ask();
-    };
-    row.append(msg, undo);
-    clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 5000);
-  };
-  ask();
-  return row;
-}
-function renderGapInfo(){
-  const g = S.settings.gapFt;
-  $("gapInfo").textContent = g ? `Houses were ${g > 150 ? "more than 150" : "about " + g} ft apart, so knocks within ${S.settings.matchFt} ft count as the same house.` : `Knocks within ${S.settings.matchFt} ft count as the same house. Pick "Next house?" after a door and this adjusts.`;
-}
 // ---------- Backups ----------
 // One file called "DoorStep backup". With Google Drive connected, every backup updates that same file in the
 // user's Drive. Without it, the phone's share menu (pick Google Drive) or a download is used.
@@ -1379,7 +1584,7 @@ function shareBackupNow(after){
   row.append(go);
   openSheet("Save it to Google Drive", [
     el("p",null,"Your phone's share menu opens next. Pick Google Drive, then tap Upload (or Save)."),
-    el("p","note","Saving to Google Drive keeps your data safe if you lose or replace your phone, and you can restore it on any phone from Rules & backup. Saving to the phone alone won't protect you if the phone is lost."),
+    el("p","note","Saving to Google Drive keeps your data safe if you lose or replace your phone, and you can restore it on any phone from Settings. Saving to the phone alone won't protect you if the phone is lost."),
     row]);
 }
 async function saveBackup(){
@@ -1403,7 +1608,7 @@ function renderBackupInfo(){
   const d = daysSinceBackup(), el2 = $("backupInfo"); if (!el2) return;
   el2.textContent = (d === null ? "No backup saved yet." : d === 0 ? "Last backup: today." : `Last backup: ${d} day${d === 1 ? "" : "s"} ago.`) + (driveOn() && S.settings.driveLinked ? " Google Drive connected." : "");
 }
-// "Undo the last update" and unreadable-data rescue, shown on Rules & backup only when there's something to restore
+// "Undo the last update" and unreadable-data rescue, shown in Settings only when there's something to restore
 function renderSafety(){
   const box = $("safetyBox"); box.textContent = ""; let any = false;
   let safe = null; try { safe = JSON.parse(localStorage.getItem(SAFETY_KEY)); } catch(e){}
@@ -1427,16 +1632,8 @@ function renderSafety(){
   }
   box.hidden = !any;
 }
-// Sideways is only for big screens (an open folding phone or a tablet).
-function orientationCheck(){
-  const sw = screen.width || innerWidth, sh = screen.height || innerHeight, small = Math.min(sw, sh) < 600;
-  document.documentElement.classList.toggle("bigscreen", !small);
-  // phones and folded screens stay upright (the app's install settings say portrait); open folds and tablets may turn
-  if (screen.orientation && screen.orientation.lock) screen.orientation.lock(small ? "portrait" : "any").catch(() => {});
-}
-try { screen.orientation && screen.orientation.addEventListener("change", orientationCheck); } catch(e){}
-window.addEventListener("orientationchange", orientationCheck); window.addEventListener("resize", orientationCheck);
-orientationCheck();
+// Phones may turn either way; sideways shows two pages at a time (see layoutCheck).
+try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch(e){}
 // ask the phone to keep the app's data even when storage runs low
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(()=>{}); } catch(e){}
 function restoreFromText(text){
@@ -1561,7 +1758,7 @@ function spot(html, buttons){
 function spotReset(){
   if (tapCircle){ tapCircle.remove(); tapCircle = null; }
   if (mode === "heat") return spot(longTermSummary());
-  spot(mode === "dots" ? "Tap a door to see that house. Tap anywhere else to see the 200 m around that spot." : "Tap a circle for its homeowner details, or anywhere else for the ½ mile around that spot.");
+  spot(mode === "dots" ? "Every house you've knocked, colored by how it went. Tap one to see its history." : "Tap a circle for its homeowner details.");
 }
 function knocksNear(lat, lng, rM){ return S.knocks.filter(k => k[2] && distM(lat, lng, k[2]/1e6, k[3]/1e6) <= rM); }
 // the long-run picture for a set of knocks: totals, rates, how many days, first/last visit, best hour
@@ -1588,24 +1785,69 @@ function myDoorsNear(lat, lng, rM){
   return { n, talks, a };
 }
 const yrTxt = y => !y ? "unknown" : y <= 1939 ? "before 1940" : String(y);
+// DeepDive only: tap anywhere for the ½ mile around it
 function areaSpot(lat, lng){
-  const R0 = mode === "dots" ? 200 : 0.5*MI, label = mode === "dots" ? "200 m (about 650 ft)" : "½ mile";
+  if (mode !== "heat") return;
+  const R0 = 0.5*MI, label = "½ mile";
   if (tapCircle) tapCircle.remove();
   tapCircle = L.circle([lat, lng], { radius: R0, color: "#d32f2f", weight: 2, fillColor: "#e53935", fillOpacity: .2, interactive: false }).addTo(map);
   const inside = noAreaAt(lat, lng), ks = knocksNear(lat, lng, R0), L0 = longTerm(ks);
   let h = homesNear(lat, lng, Math.max(R0, 400)), near = "";
   if (!h){ const nb = nearestBG(lat, lng); if (nb && nb.d <= 3000){ h = homesNear(BG[nb.id][0], BG[nb.id][1], Math.max(R0, 400)); near = ` (nearest data, ${fmtDist(nb.d)} away)`; } }
   let html = `<b>Within ${label} of this spot</b>${near}<br>`;
-  html += h ? `${Math.round(h.ownPct*100)}% homeowners · built around ${yrTxt(h.yr)}${h.val ? " · median value " + money(h.val) : ""}` : "No Census data near this spot yet. Search it on Areas to research it.";
+  html += h ? `${Math.round(h.ownPct*100)}% homeowners · built around ${yrTxt(h.yr)}${h.val ? " · median value " + money(h.val) : ""}` : "No Census data near this spot yet. Search it on the Areas page to research it.";
   if (!ks.length) html += "<br>You haven't knocked here yet.";
-  else if (mode === "heat") html += `<br>All time here: ${L0.t.n} doors over ${L0.days} day${L0.days===1?"":"s"} · ${L0.t.talks} talks (${pct(L0.t.talks,L0.t.n)}) · ${L0.t.a} appts (${pct(L0.t.a,L0.t.talks)} of talks) · first ${L0.first}, last ${L0.last}` + (L0.best ? ` · best hour ${L0.best}` : "");
-  else { const recent = ks.filter(k => k[0] >= Date.now() - S.settings.coolDays*86400000).length;
-    html += `<br>You: ${L0.t.n} doors · ${L0.t.talks} talks · ${L0.t.a} appts · last knocked ${L0.last}` + (recent ? ` · ${recent} within your ${S.settings.coolDays}-day wait` : ""); }
+  else html += `<br>All time here: ${L0.t.n} doors over ${L0.days} day${L0.days===1?"":"s"} · ${L0.t.talks} talks (${pct(L0.t.talks,L0.t.n)}) · ${L0.t.a} appts (${pct(L0.t.a,L0.t.talks)} of talks) · first ${L0.first}, last ${L0.last}` + (L0.best ? ` · best hour ${L0.best}` : "");
   if (inside){ spot(html + `<br><b>Inside a no-solicitation area you marked.</b>`, [removeAreaBtn(inside)]); return; }
-  const mk = r => { const b = el("button","btn", `No-solicit area: ${r===0.25*MI?"¼":"½"} mi`); b.onclick = () => { S.noAreas.push({ lat, lng, r, t: Date.now() }); save(); renderMap(); checkNearby(); toast("Marked as a no-solicitation area. Suggestions will skip it."); spot("<b>No-solicitation area marked.</b> Suggestions and best blocks will skip it, and the Knock page warns you inside it.", [removeAreaBtn(S.noAreas[S.noAreas.length-1])]); }; return b; };
+  const mk = r => { const b = el("button","btn", `No-solicit area: ${r===0.25*MI?"¼":"½"} mi`); b.onclick = () => { S.noAreas.push({ lat, lng, r, t: Date.now() }); save(); renderMap(); checkNearby(); toast("Marked as a no-solicitation area. Suggestions will skip it."); spot("<b>No-solicitation area marked.</b> Suggestions and DeepDive will skip it, and the Knock page warns you inside it.", [removeAreaBtn(S.noAreas[S.noAreas.length-1])]); }; return b; };
   spot(html, [mk(0.25*MI), mk(0.5*MI)]);
 }
 function removeAreaBtn(a){ const b = el("button","btn danger","Remove this area"); b.onclick = () => { S.noAreas = S.noAreas.filter(x => x !== a); save(); renderMap(); checkNearby(); spotReset(); toast("No-solicitation area removed."); }; return b; }
+// ---------- DataMap: one marker per house ----------
+// knocks within ~40 ft of each other are the same house; rentals and no-soliciting signs join the house they sit on
+function buildHouses(){
+  const H = [], B = new Map(), cellD = 0.0004, R = S.settings.matchFt*FT;
+  const find = (lat, lng) => { const gy = Math.floor(lat/cellD), gx = Math.floor(lng/cellD); let best = null, bd = R;
+    for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) for (const h of (B.get((gy+dy)+":"+(gx+dx)) || [])){ const d = distM(lat, lng, h.lat, h.lng); if (d <= bd){ bd = d; best = h; } }
+    if (!best){ best = { lat, lng, knocks: [], signs: [], rentals: [] }; H.push(best); const k = gy+":"+gx; if (!B.has(k)) B.set(k, []); B.get(k).push(best); }
+    return best; };
+  S.knocks.forEach((k, idx) => { if (k[2] && k[4] <= 80) find(k[2]/1e6, k[3]/1e6).knocks.push(idx); });
+  for (const g of S.signs) if (g[1]) find(g[1]/1e6, g[2]/1e6).signs.push(g);
+  for (const g of S.rentals) if (g[1]) find(g[1]/1e6, g[2]/1e6).rentals.push(g);
+  for (const h of H) h.status = houseStatus(h);
+  return H;
+}
+// what happened at this house, best result first
+function houseStatus(h){
+  const ks = h.knocks.map(i => S.knocks[i]), now = Date.now();
+  if (ks.some(k => sold(k))) return { key: "sold", label: "Sold" };
+  const ap = ks.filter(k => k[1] === "a");
+  if (ap.some(k => !k[5] || !k[5].at || k[5].at > now - 3*3600000)) return { key: "a", label: "Appointment set" };
+  if (ap.length) return { key: "lost", label: "Appointment, didn't close" };
+  if (h.signs.length) return { key: "sign", label: "No-soliciting sign" };
+  if (ks.some(k => k[1] === "c")) return { key: "c", label: "Conversation, no appointment" };
+  if (ks.length) return { key: "n", label: "No answer" };
+  if (h.rentals.length) return { key: "rent", label: "Rental" };
+  return { key: "n", label: "No answer" };
+}
+function houseSpot(h){
+  const ks = h.knocks.map(i => S.knocks[i]).sort((a,b) => b[0]-a[0]), fmtD = ms => new Date(ms).toLocaleDateString([], {month:"short", day:"numeric", year: new Date(ms).getFullYear() === new Date().getFullYear() ? undefined : "numeric"});
+  let html = `<b>${h.status.label}</b>` + (h.rentals.length ? " · <b>Rental</b>" : "") + (h.signs.length && h.status.key !== "sign" ? " · <b>No-soliciting sign</b>" : "");
+  const lines = ks.slice(0, 4).map(k => { const x = sold(k), a = k[5];
+    return `${fmtD(k[0])}: ${TYPES[k[1]]}` + (k[1] === "a" && a && a.at ? ` for ${fmtD(a.at)}` : "") + (x ? ` · sold ${money0(+x.amt || 0)}` : k[1] === "a" && a && a.at && a.at < Date.now() - 3*3600000 ? " · didn't close" : ""); });
+  if (ks.length > 4) lines.push(`…and ${ks.length - 4} earlier visit${ks.length - 4 === 1 ? "" : "s"}`);
+  if (h.rentals.length) lines.push(`Marked rental ${fmtD(h.rentals[h.rentals.length-1][0])}`);
+  if (h.signs.length) lines.push(`No-soliciting sign marked ${fmtD(h.signs[h.signs.length-1][0])}`);
+  html += "<br>" + lines.join("<br>");
+  const btns = [];
+  const lastAppt = ks.find(k => k[1] === "a");
+  if (lastAppt) btns.push(soldButton(S.knocks.indexOf(lastAppt)));
+  for (const g of h.signs){ const b = el("button","btn danger","Remove sign"); b.onclick = () => { S.signs = S.signs.filter(x => x !== g); save(); renderMap(); checkNearby(); renderUndo(); spotReset(); }; btns.push(b); break; }
+  for (const g of h.rentals){ const b = el("button","btn","Not a rental"); b.onclick = () => { S.rentals = S.rentals.filter(x => x !== g); save(); renderMap(); checkNearby(); renderUndo(); spotReset(); }; btns.push(b); break; }
+  spot(html, btns);
+}
+const HOUSE_COL = () => ({ n: css("--taupe"), c: css("--forest"), a: css("--burg"), lost: "#8d8d8d", sold: "#1f9d55", sign: "#ffffff", rent: "#2f6fd6" });
+const HOUSE_LEGEND = [["n","No answer"],["c","Conversation"],["a","Appointment"],["lost","Didn't close"],["sold","Sold"],["rent","Rental"],["sign","No soliciting"]];
 const OWN_BANDS = [ { c:"#bfe2a0", label:"50–59%" }, { c:"#8fd0b8", label:"60–69%" }, { c:"#3fa8c0", label:"70–79%" }, { c:"#2167a8", label:"80–89%" }, { c:"#1b2a78", label:"90%+" } ];
 const HOMES_R = 1040;   // each Homes circle covers ~1 km (4× the old 260 m) and its % is worked out over that whole circle
 function renderMap(){
@@ -1613,7 +1855,7 @@ function renderMap(){
   if (!map){
     map = L.map("map", { zoomControl:true }).setView(center(), 16); tiles(map); layer = L.layerGroup().addTo(map); canvasR = L.canvas({ padding: 0.3 });
     map.on("moveend", () => { if (mode==="homes") renderMap(); });
-    map.on("click", e => areaSpot(e.latlng.lat, e.latlng.lng));
+    map.on("click", e => { if (mode === "heat") areaSpot(e.latlng.lat, e.latlng.lng); });
     spotReset();
   }
   setTimeout(() => map.invalidateSize(), 50);
@@ -1624,24 +1866,17 @@ function renderMap(){
   // no-solicitation areas show in every view
   for (const a of S.noAreas){
     L.circle([a.lat, a.lng], { ...noBubble, radius: a.r, color:"#b3261e", weight:2, dashArray:"6 5", fillColor:"#b3261e", fillOpacity:.12 })
-      .on("click", () => spot(`<b>No-solicitation area</b> · ${fmtMi(a.r/MI)} around this point · marked ${new Date(a.t).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"})}<br>Suggestions and best blocks skip it.`, [removeAreaBtn(a)])).addTo(layer);
+      .on("click", () => spot(`<b>No-solicitation area</b> · ${fmtMi(a.r/MI)} around this point · marked ${new Date(a.t).toLocaleDateString([], {month:"short", day:"numeric", year:"numeric"})}<br>Suggestions and DeepDive skip it.`, [removeAreaBtn(a)])).addTo(layer);
   }
   if (mode === "dots"){
-    let shown = 0;
-    for (const k of S.knocks){ if (!k[2]) continue; shown++;
-      const lat = k[2]/1e6, lng = k[3]/1e6;
-      L.circleMarker([lat, lng], { ...noBubble, radius: k[1]==="a"?9:7, color:"#fff", weight:1.5, fillColor: col[k[1]], fillOpacity:.95 })
-        .on("click", () => { const here = S.knocks.filter(x => x[2] && distM(lat, lng, x[2]/1e6, x[3]/1e6) <= S.settings.matchFt*FT);
-          spot(`<b>${TYPES[k[1]]}</b> · ${new Date(k[0]).toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})}<br>This house: ${here.length} visit${here.length===1?"":"s"} (${here.map(x => TYPES[x[1]]).join(", ")}).`); }).addTo(layer);
+    const H = buildHouses(), C = HOUSE_COL();
+    for (const h of H){
+      const st = h.status.key, big = st === "sold" || st === "a";
+      const opt = { ...noBubble, radius: big ? 9 : 7, color: st === "sign" ? "#b3261e" : h.rentals.length ? C.rent : "#fff", weight: st === "sign" || (h.rentals.length && st !== "rent") ? 3 : 1.5, fillColor: C[st], fillOpacity: .95 };
+      L.circleMarker([h.lat, h.lng], opt).on("click", () => houseSpot(h)).addTo(layer);
     }
-    for (const g of S.signs){ if (!g[1]) continue;
-      L.circleMarker([g[1]/1e6, g[2]/1e6], { ...noBubble, radius: 8, color:"#b3261e", weight:3, fillColor:"#fff", fillOpacity:1 })
-        .on("click", () => { const b = el("button","btn danger","Remove this sign"); b.onclick = () => { S.signs = S.signs.filter(x => x !== g); save(); renderMap(); checkNearby(); renderUndo(); spotReset(); };
-          spot(`<b>No-soliciting sign</b> · marked ${new Date(g[0]).toLocaleDateString([], {month:"short", day:"numeric"})}<br>Don't knock this house.`, [b]); }).addTo(layer);
-    }
-    for (const [t,l] of [["n","No answer"],["c","Conversation"],["a","Appointment"]]){ const sp=document.createElement("span"); const i=document.createElement("i"); i.style.background=col[t]; sp.append(i, l); lg.append(sp); }
-    { const sp=document.createElement("span"); const i=document.createElement("i"); i.className="signdot"; sp.append(i, "No-soliciting sign"); lg.append(sp); }
-    $("mapNote").textContent = shown ? `${shown} doors with GPS.` : "Your knocks will show up here as you log them.";
+    for (const [t,l] of HOUSE_LEGEND){ const sp = document.createElement("span"), i = document.createElement("i"); i.style.background = C[t]; if (t === "sign") i.className = "signdot"; sp.append(i, l); lg.append(sp); }
+    $("mapNote").textContent = H.length ? `${H.length} house${H.length === 1 ? "" : "s"} on your DataMap.` : "Houses show up here after you tap a key on the Knock page.";
   } else if (mode === "homes") {
     if (!BG){ $("mapNote").textContent = "Loading neighborhood data…"; return; }
     // spread circles ~1.5 km apart, then work out each one's homeowner rate over its whole ~1 km radius
@@ -1685,7 +1920,7 @@ for (const [id,m] of [["mDots","dots"],["mHeat","heat"],["mHomes","homes"]]) $(i
 };
 
 function emptyBox(t){ const d = document.createElement("div"); d.className = "empty"; d.textContent = t; return d; }
-// ---------- day plan: clock in → pick an area → drive → arrived → knock ----------
+// ---------- day plan: pick an area → knock ----------
 const JAX = [30.2442, -81.6002];                       // JTB & Philips Hwy, the JAX edition's center
 const COVER_MI = 200;                                  // neighborhood data covers this radius around JAX
 const DIST_STEPS = [0.25,0.5,0.75,1,1.5,2,3,4,5,7.5,10,15,20,25,30,40,50,60,75,100,125,150,175,200];
@@ -1696,10 +1931,9 @@ const nearestIdx = (arr, v) => { let b = 0; arr.forEach((x,i) => { if (Math.abs(
 const distIdx = mi => nearestIdx(DIST_STEPS, mi);
 const fmtMi = v => (v < 1 ? ({0.25:"¼",0.5:"½",0.75:"¾"})[v] : v) + (v <= 1 ? " mile" : " miles");
 const areaMi = v => (v < 1 ? ({0.25:"¼",0.5:"½",0.75:"¾"})[v] : v) + "-mile area";
-const dist = $("dist"), cool = $("cool");
-dist.max = DIST_STEPS.length-1; dist.value = distIdx(S.settings.distMi); cool.value = S.settings.coolDays;
-function showSliders(){ $("distVal").textContent = fmtMi(DIST_STEPS[+dist.value]); $("coolVal").textContent = cool.value + (cool.value==1?" day":" days"); }
-dist.oninput = () => { S.settings.distMi = DIST_STEPS[+dist.value]; showSliders(); save(); };
+const cool = $("cool");
+cool.value = S.settings.coolDays;
+function showSliders(){ $("coolVal").textContent = cool.value + (cool.value==1?" day":" days"); }
 cool.oninput = () => { S.settings.coolDays = +cool.value; showSliders(); save(); checkNearby(); };
 showSliders();
 
@@ -1746,12 +1980,12 @@ function origin(){ const f = bestFix(); return f ? { lat:f.lat, lng:f.lng, gps:t
 
 function suggestZones(){
   const out = $("recOut"); out.textContent = "";
-  if (PAGES[pageIdx].id !== "p-picks") goPage("p-picks");
+  if (!onPage("p-picks")) goPage("p-picks");
   if (!BG){ out.append(emptyBox("Neighborhood data is still loading. Check your connection and tap again.")); return; }
   const o = origin(), R = S.settings.distMi*MI;
   if (!o.gps) out.append(emptyBox("No GPS yet, so distances are measured from JTB & Philips Hwy."));
   const picks = rankZones(o, R, 3, []);
-  if (!picks.length){ out.append(emptyBox(distM(o.lat,o.lng,JAX[0],JAX[1]) > COVER_MI*MI ? `You're outside the JAX edition's ${COVER_MI}-mile coverage. Search for an area on Find an area or tap the map, and the app will research a 5-mile radius there.` : "No good areas within this distance. Try a bigger distance.")); return; }
+  if (!picks.length){ out.append(emptyBox(distM(o.lat,o.lng,JAX[0],JAX[1]) > COVER_MI*MI ? `You're outside the JAX edition's ${COVER_MI}-mile coverage. Search for an area or tap the map, and the app will research a 5-mile radius there.` : "No good areas found nearby. Search a place or tap the map instead.")); return; }
   const wrap = document.createElement("div"); wrap.className = "recs";
   picks.forEach((z,i) => { z.name = `Area ${i+1}`; wrap.append(zoneCard(z, i+1, o)); });
   out.append(wrap);
@@ -1791,9 +2025,8 @@ function zoneCard(z, n, o){
   const h = document.createElement("h3"); h.textContent = z.name;
   z.titleEl = h; z.origin = o;
   const why = document.createElement("p"); why.textContent = (o ? `${fmtDist(distM(o.lat,o.lng,z.lat,z.lng))} ${bearing(o.lat,o.lng,z.lat,z.lng)} · ` : "") + zoneText(z);
-  const go = document.createElement("button"); go.className = "btn solid"; go.textContent = "Knock here";
-  go.onclick = () => chooseZone(z);
-  body.append(h, why); r.append(num, body, go);
+  r.onclick = () => { if (recMap) recMap.setView([z.lat, z.lng], 13); };
+  body.append(h, why); r.append(num, body);
   return r;
 }
 async function nameZones(zs){
@@ -1828,7 +2061,7 @@ function drawPlanMap(o, zs, R){
 }
 async function customZone(lat, lng, label){
   const out = $("recOut"); out.textContent = "";
-  if (PAGES[pageIdx].id !== "p-picks") goPage("p-picks");
+  if (!onPage("p-picks")) goPage("p-picks");
   if (!BG){ out.append(emptyBox("Neighborhood data is still loading. Try again in a moment.")); return; }
   if (!hasDataNear(lat, lng)){
     out.append(emptyBox(distM(lat,lng,JAX[0],JAX[1]) > COVER_MI*MI ? `Outside the ${COVER_MI}-mile JAX coverage. Researching homes within 5 miles of this spot…` : "Researching homes within 5 miles of this spot…"));
@@ -1869,246 +2102,13 @@ $("placeBtn").onclick = async () => {
 };
 $("placeQ").addEventListener("keydown", e => { if (e.key === "Enter") $("placeBtn").click(); });
 
-function chooseZone(z){
-  if (!openShift()) clockIn();
-  const prev = (S.day && S.day.date === dayStart()) ? S.day : {};
-  S.day = Object.assign({ knockMi: 0.5 }, prev, { date: dayStart(), zone: { lat:z.lat, lng:z.lng, r:z.r, name:z.name }, arrivedAt: null });
-  save(); renderDay(); goPage("p-area"); toast("Today's area: " + z.name);
-}
 
-// ---------- the day card on the Knock tab ----------
-function dirLinks(lat, lng, drive){
-  const ll = lat.toFixed(6)+","+lng.toFixed(6), links = document.createElement("div"); links.className = "links";
-  for (const [txt,url] of [["Apple Maps","https://maps.apple.com/?daddr="+ll+"&dirflg="+(drive?"d":"w")],["Google Maps","https://www.google.com/maps/dir/?api=1&destination="+ll+"&travelmode="+(drive?"driving":"walking")]]){
-    const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = txt; links.append(a);
-  }
-  return links;
-}
 function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-function renderDay(){
-  const box = $("day"); box.textContent = "";
-  freshDay();      // a new day starts fresh
-  renderDayChip();
-  if (!openShift()){ box.hidden = true; $("dayOff").hidden = false; return; }
-  box.hidden = false; $("dayOff").hidden = true;
-  const z = S.day && S.day.zone;
-  if (!z){
-    box.append(el("div","label","Step 1 of 3"), el("h3",null,"Where are you knocking today?"),
-      el("p",null,"Get area suggestions based on homeownership, home age and your results, or pick your own."));
-    box.lastChild.textContent = "Set how far you'll drive below, then tap Find areas to pick today's area.";
-    return;
-  }
-  const f = bestFix(), away = f ? distM(f.lat,f.lng,z.lat,z.lng) : null;
-  if (!S.day.arrivedAt){
-    box.append(el("div","label","Step 2 of 3 · Drive there"), el("h3",null,z.name),
-      el("p",null, areaMi(z.r) + (away !== null ? ` · ${fmtDist(away)} away` : "") + "."), dirLinks(z.lat, z.lng, true));
-    const row = el("div","btnrow"), arr = el("button","btn solid","Arrived"), ch = el("button","btn","Change area");
-    arr.onclick = () => { S.day.arrivedAt = Date.now(); save(); renderDay(); };
-    ch.onclick = () => goPage("p-picks");
-    row.append(arr, ch); box.append(row); return;
-  }
-  box.append(el("div","label","Step 3 of 3 · Knocking"), el("h3",null,z.name));
-  if (away !== null && away > (z.r+0.25)*MI) box.append(el("p","warnline",`You're ${fmtDist(away)} from today's area.`));
-  const ctl = el("div","ctl"), row1 = el("div","row");
-  const lab = el("span","label","Knock within"), val = el("span","val num",fmtMi(S.day.knockMi));
-  row1.append(lab, val);
-  const rng = document.createElement("input"); rng.type = "range"; rng.id = "knockR"; rng.min = 0; rng.max = KNOCK_STEPS.length-1; rng.step = 1; rng.value = nearestIdx(KNOCK_STEPS, S.day.knockMi);
-  rng.setAttribute("aria-label","Knocking radius");
-  const facts = el("p","facts");
-  const showFacts = () => {
-    const c = bestFix() || z, h = homesNear(c.lat, c.lng, S.day.knockMi*MI);
-    facts.textContent = !h ? "No Census data for this radius yet." :
-      `In this radius: ${h.own.toLocaleString()} owner homes (${Math.round(h.ownPct*100)}% owners)` + (h.val ? ` · median value about ${money(h.val)}` : "") + (h.yr ? ` · built around ${h.yr <= 1939 ? "pre-1940" : h.yr}` : "") + ".";
-  };
-  rng.oninput = () => { S.day.knockMi = KNOCK_STEPS[+rng.value]; val.textContent = fmtMi(S.day.knockMi); save(); showFacts(); renderDayChip(); };
-  showFacts();
-  ctl.append(row1, rng, facts);
-  const row = el("div","btnrow"), bb = el("button","btn solid","Best blocks near me"), ch = el("button","btn","Change area");
-  bb.onclick = () => { const outB = el("div"); outB.id = "blockOut"; openSheet("Best blocks near you", [outB]); blockPicks(outB); };
-  ch.onclick = () => goPage("p-picks");
-  row.append(bb, ch);
-  box.append(ctl, row);
-}
-// one-line reminder of today's plan on the Knock page; tap it to open Today's area
-function renderDayChip(){
-  const c = $("dayChip"), z = S.day && S.day.date === dayStart() && S.day.zone;
-  if (!openShift()){ c.hidden = true; return; }
-  c.hidden = false;
-  c.textContent = !z ? "Step 1 · Pick today's area  ›" : !S.day.arrivedAt ? `Step 2 · Drive to ${z.name}  ›` : `Knocking ${z.name} · ${fmtMi(S.day.knockMi)}  ›`;
-}
-$("dayChip").onclick = () => goPage("p-area");
-async function blockPicks(out){
-  out.textContent = "";
-  const f = bestFix(), z = S.day && S.day.zone;
-  if (!f){ startGPS(); out.append(emptyBox("Waiting for GPS. Wait a few seconds outside, then tap again.")); return; }
-  if (!BG){ out.append(emptyBox("Neighborhood data is still loading. Tap again in a moment.")); return; }
-  if (!hasDataNear(f.lat, f.lng)){
-    out.append(emptyBox("Researching homes within 5 miles of you…"));
-    try { await researchArea(f.lat, f.lng); } catch(e){}
-    out.textContent = "";
-  }
-  const usable = S.knocks.filter(k => k[2] && k[4] <= 60), cells = buildCells();
-  const all = tally(usable), prior = (all.a+1)/(all.n+20), K0 = 15, trust = clamp(usable.length/150, 0, 1);
-  const R = S.day.knockMi*MI, here = cellOf(f.lat, f.lng), span = Math.ceil(R/CELL)+1, cands = [];
-  for (let dy=-span; dy<=span; dy++) for (let dx=-span; dx<=span; dx++){
-    const cy = here.cy+dy, cx = here.cx+dx, bb = cellBounds(cy,cx,here.dLat,here.dLng);
-    const lat = (bb[0][0]+bb[1][0])/2, lng = (bb[0][1]+bb[1][1])/2, d = distM(f.lat,f.lng,lat,lng);
-    if (d > R) continue;
-    if (z && distM(z.lat,z.lng,lat,lng) > (z.r+0.25)*MI) continue;   // stay inside today's area
-    const nb = nearestBG(lat, lng);
-    if (!nb || nb.d > 900 || nb.own < 0.35) continue;
-    if (noAreaAt(lat, lng)) continue;   // marked no-solicitation
-    const o = cells.get(cy+":"+cx);
-    let perf = 1, fresh = 1, mine = "";
-    if (o){
-      perf = clamp(((o.a + K0*prior)/(o.n + K0))/prior, 0.3, 2.5);
-      fresh = Math.max(0.05, 1 - o.recent/15);
-      mine = ` You: ${o.n} doors, ${o.a} appt${o.a===1?"":"s"} here.` + (o.recent ? ` ${o.recent} knocked in the last ${S.settings.coolDays} days.` : "");
-    }
-    cands.push({ cy, cx, lat, lng, d, bg: nb.id, fresh: !o, why: homeText(nb) + mine,
-      score: (0.1 + 0.9*homeFit(nb)) * Math.pow(perf, trust) * fresh / (1 + d/(R*2)) });
-  }
-  cands.sort((a,b) => b.score-a.score);
-  const picks = [];
-  for (const c of cands){ if (picks.every(p => p.bg !== c.bg && (Math.abs(p.cy-c.cy)>2 || Math.abs(p.cx-c.cx)>2))) picks.push(c); if (picks.length===3) break; }
-  if (!picks.length){ out.append(emptyBox(z ? "No good blocks within this radius inside today's area. Widen the radius or move closer to the area." : "No good blocks within this radius. Try a wider radius.")); return; }
-  const wrap = el("div","recs");
-  picks.forEach((p,i) => {
-    const r = el("div","rec"), n = el("div","n num", i+1), body = el("div");
-    body.append(el("h3",null,`${fmtDist(p.d)} ${bearing(f.lat,f.lng,p.lat,p.lng)}` + (p.fresh ? " · untried" : "")), el("p",null,p.why), dirLinks(p.lat, p.lng, p.d > 1.5*MI));
-    r.append(n, body); wrap.append(r);
-  });
-  out.append(wrap);
-}
 $("recBtn").onclick = () => { $("placeOut").textContent = ""; suggestZones(); };
-$("areasBtn").onclick = () => goPage("p-picks");
 
 
-// ---------- Ask: built-in assistant (Google Gemini, the user's own free key) ----------
-// The key lives in its own storage slot on this phone only: it is never part of S, so it never goes into a backup.
-const AI_KEY = "doorstep.ai";
-const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
-function aiGet(){ try { return JSON.parse(localStorage.getItem(AI_KEY)) || {}; } catch(e){ return {}; } }
-function aiSet(o){ try { localStorage.setItem(AI_KEY, JSON.stringify(o)); } catch(e){} }
-let chat = [];   // this session's conversation: [{role:"user"|"model", text}]
-// what the assistant gets to see: stats, hours, blocks and areas; never names, addresses or phone numbers
-function aiContext(){
-  const now = Date.now(), fmt = ms => new Date(ms).toLocaleString([], { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
-  const per = r => { const from = periodStart(r), ks = S.knocks.filter(k => k[0] >= from), t = tally(ks), h = clockedMs(from)/3600000;
-    return `${t.n} doors, ${t.talks} conversations, ${t.a} appointments, ${h.toFixed(1)} hours clocked` + (t.n ? `, talk rate ${pct(t.talks,t.n)}, set rate ${pct(t.a,t.talks)}` : ""); };
-  const L = [];
-  L.push(`Now: ${fmt(now)}. ${openShift() ? "Clocked in." : "Not clocked in."}`);
-  const g = S.day && S.day.date === dayStart() && S.day.goals; if (g) L.push(`Today's goals: ${g.talks} conversations, ${g.appts} appointments.`);
-  for (const [r,n] of [["day","Today"],["week","This week (since Sunday)"],["month","This month"],["all","All time"]]) L.push(`${n}: ${per(r)}.`);
-  const byH = {}; for (const k of S.knocks){ const h = new Date(k[0]).getHours(); const b = byH[h] = byH[h] || {n:0,talks:0,a:0}; b.n++; if (k[1] !== "n") b.talks++; if (k[1] === "a") b.a++; }
-  const hrs = Object.keys(byH).sort((a,b) => a-b).map(h => `${(+h)%12||12}${+h<12?"am":"pm"}: ${byH[h].n} doors/${byH[h].talks} talks/${byH[h].a} appts`);
-  if (hrs.length) L.push("By hour of day (all time): " + hrs.join("; ") + ".");
-  const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], byD = {}; for (const k of S.knocks){ const d = days[new Date(k[0]).getDay()]; const b = byD[d] = byD[d] || {n:0,a:0}; b.n++; if (k[1]==="a") b.a++; }
-  if (Object.keys(byD).length) L.push("By weekday (all time): " + days.filter(d => byD[d]).map(d => `${d} ${byD[d].n} doors/${byD[d].a} appts`).join("; ") + ".");
-  const cells = [...buildCells().values()].sort((a,b) => b.n-a.n).slice(0, 20);
-  if (cells.length) L.push("Blocks knocked (center lat,lng: doors/talks/appts, knocked within revisit wait): " + cells.map(c => `${((c.cy+.5)*c.dLat).toFixed(4)},${((c.cx+.5)*c.dLng).toFixed(4)}: ${c.n}/${c.talks}/${c.a}, ${c.recent} recent`).join("; ") + ".");
-  const z = S.day && S.day.date === dayStart() && S.day.zone; if (z) L.push(`Today's area: ${z.name} (${z.lat.toFixed(4)},${z.lng.toFixed(4)}), ${S.day.arrivedAt ? "arrived, knocking within " + fmtMi(S.day.knockMi) : "not arrived yet"}.`);
-  const f = bestFix(); if (f) L.push(`Current location: ${f.lat.toFixed(4)},${f.lng.toFixed(4)}.`);
-  L.push(`Settings: drives up to ${S.settings.distMi} miles; waits ${S.settings.coolDays} days before re-knocking a house; same house within ${S.settings.matchFt} ft.`);
-  const sh = S.shifts.slice(-10).map(x => { const ks = shiftKnocks(x); return `${new Date(x.start).toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"})}: ${(((x.end||now)-x.start)/3600000).toFixed(1)} h, ${ks.length} doors, ${ks.filter(k=>k[1]==="a").length} appts`; });
-  if (sh.length) L.push("Recent shifts: " + sh.join("; ") + ".");
-  const up = upcoming(); if (up.length) L.push(`Upcoming appointments: ${up.length} (${up.map(k => fmt(k[5].at)).join(", ")}).`);
-  if (S.signs.length || S.noAreas.length) L.push(`Marked ${S.signs.length} no-soliciting houses and ${S.noAreas.length} no-solicitation areas.`);
-  return L.join("\n");
-}
-const AI_SYSTEM = "You are the assistant inside Doorstep, a door-knocking app used by an appointment setter for a window company in Jacksonville, Florida. " +
-  "They knock doors, have conversations and set appointments for a closer; they don't make offers. Answer their questions using the app data below plus general knowledge of Jacksonville-area neighborhoods. " +
-  "Be brief, practical and in plain language (short paragraphs or a few bullets, no tables). Use their real numbers. If the data can't answer something, say so and suggest what to log. " +
-  "Locations are given as lat,lng; name the neighborhood or nearby streets when you can. You never get customers' names, addresses or phone numbers; if asked, say those stay private on the phone.";
-async function pickModel(key, skip){
-  const r = await fetch(`${GEMINI}/models?pageSize=200`, { headers: { "x-goog-api-key": key } });
-  if (!r.ok) throw Object.assign(new Error("models " + r.status), { status: r.status, body: await r.text().catch(()=>"") });
-  const j = await r.json();
-  const ok = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent") && /gemini/i.test(m.name) && !/image|tts|audio|live|embed|vision|exp|preview|robot|computer|decision|omni/i.test(m.name) && !(skip||[]).includes(m.name));
-  const rank = m => /flash-lite/i.test(m.name) ? 0 : /flash/i.test(m.name) ? 1 : 2;
-  const ver = m => (m.name.match(/(\d+(?:\.\d+)?)/) || [0,0])[1] * 1;
-  ok.sort((a,b) => rank(a) - rank(b) || ver(b) - ver(a));
-  if (!ok.length) throw Object.assign(new Error("no model"), { status: 404 });
-  return ok[0].name;   // e.g. "models/gemini-…"
-}
-async function askGemini(question){
-  const ai = aiGet(); if (!ai.key) throw Object.assign(new Error("no key"), { status: 401 });
-  const tried = [];
-  for (let attempt = 0; attempt < 3; attempt++){
-    if (!ai.model){ ai.model = await pickModel(ai.key, tried); aiSet(ai); }
-    const body = {
-      systemInstruction: { parts: [{ text: AI_SYSTEM + "\n\nAPP DATA:\n" + aiContext() }] },
-      contents: [...chat.slice(0, -1).filter(m => !m.err && !m.failed).slice(-10).map(m => ({ role: m.role, parts: [{ text: m.text }] })), { role: "user", parts: [{ text: question }] }],
-      generationConfig: { maxOutputTokens: 900, temperature: 0.4 }
-    };
-    const r = await fetch(`${GEMINI}/${ai.model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": ai.key }, body: JSON.stringify(body) });
-    if (r.ok){
-      const j = await r.json(), parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
-      const text = parts.filter(p => p.text && !p.thought).map(p => p.text).join("").trim();
-      if (!text) throw Object.assign(new Error("empty"), { status: 204 });
-      return text;
-    }
-    const err = await r.text().catch(()=> "");
-    // this model isn't available on this key (or on the free tier): try the next one
-    if (r.status === 404 || (r.status === 403 && !/API_KEY|PERMISSION_DENIED.*key/i.test(err)) || (r.status === 429 && /limit: 0|free_tier/i.test(err) && tried.length < 2)){ tried.push(ai.model); ai.model = null; aiSet(ai); continue; }
-    throw Object.assign(new Error("gemini " + r.status), { status: r.status, body: err });
-  }
-  throw Object.assign(new Error("no working model"), { status: 404 });
-}
-function aiErrorText(e){
-  const s = e && e.status, b = (e && e.body) || "";
-  if (s === 400 && /API_KEY_INVALID|API key not valid/i.test(b) || s === 401 || s === 403 && /API_KEY/i.test(b)) return "Gemini didn't accept that key. Copy it again from Google AI Studio and reconnect.";
-  if (s === 429) return "You've hit Gemini's free limit for now. Try again in a minute (daily limits reset at midnight Pacific).";
-  if (s === 204) return "Gemini didn't send an answer. Try asking a different way.";
-  if (!navigator.onLine || e instanceof TypeError) return "No internet connection. Ask again when you have signal.";
-  return "Something went wrong reaching Gemini. Try again in a moment.";
-}
-function renderAsk(){
-  const ai = aiGet();
-  $("aiSetup").hidden = !!ai.key; $("aiChat").hidden = !ai.key;
-  $("aiModel").textContent = ai.model ? "Gemini · " + ai.model.replace(/^models\//, "") : "Gemini";
-  const log = $("chatLog"); log.textContent = "";
-  if (!chat.length) log.append(el("p","note chathint","Ask anything about your knocking. For example:"));
-  for (const m of chat){ const b = el("div", "bubble " + (m.role === "user" ? "me" : m.err ? "bot err" : "bot")); if (m.role === "model" && !m.err) fillReply(b, m.text); else b.textContent = m.text; log.append(b); }
-  log.scrollTop = log.scrollHeight;
-  const chips = $("aiChips"); chips.textContent = "";
-  if (!chat.length) for (const q of ["How am I doing this week?", "What time of day works best for me?", "Where should I knock next?"]){ const c = el("button","chip",q); c.onclick = () => { $("aiQ").value = q; sendAsk(); }; chips.append(c); }
-}
-// show Gemini's reply as plain text: **bold** becomes bold, "* " / "- " lines become bullets (never treated as page code)
-function fillReply(box, text){
-  const lines = text.replace(/\r/g, "").split("\n");
-  lines.forEach((line, i) => {
-    let t = line.replace(/^\s*#{1,6}\s+/, "");
-    t = t.replace(/^(\s*)[*-]\s+/, (m, sp) => sp + "• ");
-    const parts = t.split(/\*\*(.+?)\*\*/g);
-    parts.forEach((p, k) => { if (!p) return; if (k % 2){ const b = document.createElement("b"); b.textContent = p; box.append(b); } else box.append(document.createTextNode(p.replace(/(^|\s)\*(\S[^*]*?)\*(?=\s|$|[.,!?])/g, "$1$2"))); });
-    if (i < lines.length - 1) box.append(document.createTextNode("\n"));
-  });
-}
-let asking = false;
-async function sendAsk(){
-  const q = $("aiQ").value.trim(); if (!q || asking) return;
-  asking = true; $("aiSend").disabled = true; $("aiQ").value = "";
-  chat.push({ role: "user", text: q }); renderAsk();
-  const wait = el("div","bubble bot typing","Thinking…"); $("chatLog").append(wait); $("chatLog").scrollTop = 1e9;
-  try { chat.push({ role: "model", text: await askGemini(q) }); }
-  catch(e){ chat[chat.length-1].failed = true; chat.push({ role: "model", text: aiErrorText(e), err: true }); }
-  asking = false; $("aiSend").disabled = false; renderAsk();
-}
-$("aiConnect").onclick = async () => {
-  const key = $("aiKey").value.trim();
-  if (!/^[A-Za-z0-9_\-]{20,}$/.test(key)){ toast("That doesn't look like a Gemini key. Copy it again from Google AI Studio."); return; }
-  $("aiConnect").disabled = true; $("aiConnect").textContent = "Checking…";
-  try { const model = await pickModel(key); aiSet({ key, model }); $("aiKey").value = ""; chat = []; renderAsk(); toast("Gemini connected."); }
-  catch(e){ toast(aiErrorText(e.status === 400 || e.status === 403 ? Object.assign(e, { body: e.body || "API_KEY_INVALID" }) : e)); }
-  $("aiConnect").disabled = false; $("aiConnect").textContent = "Connect";
-};
+
 $("allAppts").onclick = () => goPage("p-appts");
-$("aiSend").onclick = sendAsk;
-$("aiQ").addEventListener("keydown", e => { if (e.key === "Enter") sendAsk(); });
-$("aiClear").onclick = () => { chat = []; renderAsk(); };
-$("aiOff").onclick = () => { try { localStorage.removeItem(AI_KEY); } catch(e){} chat = []; renderAsk(); toast("Gemini disconnected. Your key was removed from this phone."); };
-renderAsk();
 
 // ---------- bottom sheets ----------
 function openSheet(title, nodes){
@@ -2140,7 +2140,7 @@ function goalSheet(){
 function apptWhen(day, time){ const d = typeof day === "number" ? new Date(day) : new Date(); d.setHours(0,0,0,0); if (day === "tomorrow") d.setDate(d.getDate()+1); const [h,m] = (time || "17:00").split(":").map(Number); d.setHours(h, m, 0, 0); return d.getTime(); }
 function fmtWhen(ms){ return new Date(ms).toLocaleString([], { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit" }); }
 function closerText(a){
-  return ["New appointment", `When: ${fmtWhen(a.at)}`, `Customer: ${a.names || "(not given)"}`, `Address: ${a.addr || "(not given)"}`, a.phone ? `Phone: ${a.phone}` : null].filter(Boolean).join("\n");
+  return ["New appointment", `When: ${fmtWhen(a.at)}`, `Customer: ${a.names || "(not given)"}`, `Address: ${a.addr || "(not given)"}`, a.phone ? `Phone: ${a.phone}` : null, a.notes ? `Notes: ${a.notes}` : null].filter(Boolean).join("\n");
 }
 async function copyText(txt, okMsg){
   try { await navigator.clipboard.writeText(txt); toast(okMsg); }
@@ -2163,17 +2163,19 @@ function apptSheet(idx){
   const inp = (label, type, value, ph, id) => { const w = el("div"), l = el("label", null, label), i = document.createElement("input"); i.type = type; i.id = id; i.value = value || ""; if (ph) i.placeholder = ph; l.htmlFor = id; w.append(l, i); w.input = i; return w; };
   const defTime = (() => { const d = new Date(Date.now() + 2*3600000); d.setMinutes(d.getMinutes() < 30 ? 30 : 60, 0, 0); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); })();
   const time = inp("Time", "time", a.at ? new Date(a.at).toTimeString().slice(0,5) : defTime, "", "apTime");
-  const names = inp("Customer name(s)", "text", a.names, "e.g. John & Mary Smith", "apNames");
+  const names = inp("Name", "text", a.names, "e.g. John & Mary Smith", "apNames");
+  const phone = inp("Phone number", "tel", a.phone, "Contact number", "apPhone");
   const addr = inp("Address", "text", a.addr, "Street address", "apAddr");
-  const phone = inp("Phone (optional)", "tel", a.phone, "Contact number", "apPhone");
+  const notes = el("div"), nL = el("label", null, "Notes"), nT = document.createElement("textarea");
+  nT.id = "apNotes"; nT.rows = 3; nT.placeholder = "e.g. 12 windows, wants a quote, spouse home after 5"; nT.value = a.notes || ""; nL.htmlFor = "apNotes"; notes.append(nL, nT); notes.input = nT;
   if (!a.addr && k[2]){ // fill the address from where you're standing
     fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&lat=${k[2]/1e6}&lon=${k[3]/1e6}`, { headers: { "Accept-Language": "en" } })
       .then(r => r.json()).then(j => { const ad = j.address || {}; const line = [[ad.house_number, ad.road].filter(Boolean).join(" "), ad.city || ad.town || ad.village, ad.postcode].filter(Boolean).join(", "); if (line && !addr.input.value) addr.input.value = line; }).catch(() => {});
   }
   const row = el("div","btnrow"), saveB = el("button","btn solid","Save"), skip = el("button","btn","Skip for now");
-  const collect = () => ({ at: apptWhen(day, time.input.value), names: names.input.value.trim(), addr: addr.input.value.trim(), phone: phone.input.value.trim(), notified: false });
+  const collect = () => ({ at: apptWhen(day, time.input.value), names: names.input.value.trim(), phone: phone.input.value.trim(), addr: addr.input.value.trim(), notes: notes.input.value.trim(), notified: false });
   saveB.onclick = () => {
-    const ap = collect(); if (a.cal) ap.cal = true; k[5] = ap; if (k[1] !== "a") k[1] = "a"; save(); renderToday(); renderApptLine(); askNotify();
+    const ap = collect(); if (a.cal) ap.cal = true; if (a.sold) ap.sold = a.sold; k[5] = ap; if (k[1] !== "a") k[1] = "a"; save(); renderToday(); renderApptLine(); askNotify();
     const r2 = el("div","btnrow"), cp = el("button","btn solid","Copy for closer"), done = el("button","btn","Done");
     cp.onclick = () => copyText(closerText(ap), "Copied. Paste it to your closer.");
     done.onclick = closeSheet;
@@ -2191,7 +2193,7 @@ function apptSheet(idx){
   };
   skip.onclick = closeSheet;
   row.append(saveB, skip);
-  openSheet("Appointment details", [el("label", null, "Day"), dayRow, time, names, addr, phone, row]);
+  openSheet("Appointment details", [names, phone, addr, notes, el("label", null, "Appointment day"), dayRow, time, row]);
 }
 
 // reminders 30 minutes before each appointment
@@ -2242,16 +2244,103 @@ function renderAppts(){
       const who = el("div","who", x.a.names || (x.a.erased ? "Details erased" : "Customer"));
       if (nextUp && nextUp === x.k) who.append(el("span","aptag","Next"));
       c.append(tm, who, el("div","where", x.a.addr || "No address"), el("div","tel", x.a.phone || ""));
+      if (x.a.notes) c.append(el("div","apnotes", x.a.notes));
       const bs = el("div","apbtns");
       if (x.a.phone){ const call = el("a","btn","Call"); call.href = "tel:" + x.a.phone.replace(/[^0-9+]/g, ""); bs.append(call); }
       if (x.a.addr || x.k[2]){ const go = el("a","btn","Directions"); go.target = "_blank"; go.rel = "noopener";
         go.href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(x.a.addr || `${x.k[2]/1e6},${x.k[3]/1e6}`); bs.append(go); }
       if (x.at){ const cp = el("button","btn","Copy for closer"); cp.onclick = () => copyText(closerText(x.a), "Copied. Paste it to your closer."); bs.append(cp); }
       const ed = el("button","btn", x.at ? "Edit" : "Add details"); ed.onclick = () => apptSheet(x.idx); bs.append(ed);
+      bs.prepend(soldButton(x.idx));
+      if (sold(x.k)) c.classList.add("issold");
       c.append(bs); box.append(c);
     }
   }
 }
+// ---------- sales ----------
+// any appointment can be marked sold, today or any day after; the amount is what you earned from it
+function soldButton(idx){
+  const k = S.knocks[idx], x = sold(k);
+  const b = el("button", "btn soldbtn" + (x ? " solid" : ""), x ? `Sold · ${money0(+x.amt || 0)}` : "Mark sold");
+  b.onclick = () => saleSheet(idx); return b;
+}
+const isoDay = ms => { const d = new Date(ms), p = n => String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
+function saleSheet(idx){
+  const k = S.knocks[idx]; if (!k) return;
+  const x = sold(k), a = k[5] && typeof k[5] === "object" ? k[5] : null;
+  const amtW = el("div"), amtL = el("label", null, "What you earned ($)"), amt = document.createElement("input");
+  amt.type = "number"; amt.inputMode = "decimal"; amt.min = "0"; amt.step = "0.01"; amt.id = "saleAmt"; amt.placeholder = "e.g. 250"; amt.value = x ? x.amt : ""; amtL.htmlFor = "saleAmt"; amtW.append(amtL, amt);
+  const dW = el("div"), dL = el("label", null, "Day it sold"), day = document.createElement("input");
+  day.type = "date"; day.id = "saleDay"; day.value = isoDay(x ? x.t : Date.now()); day.max = isoDay(Date.now()); dL.htmlFor = "saleDay"; dW.append(dL, day);
+  const row = el("div","btnrow"), ok = el("button","btn solid", x ? "Save" : "Mark sold"), cancel = el("button","btn","Cancel");
+  ok.onclick = () => {
+    const v = parseFloat(amt.value);
+    if (!(v >= 0)){ amt.focus(); toast("Enter what you earned (0 is fine)."); return; }
+    const [Y, M, D] = (day.value || isoDay(Date.now())).split("-").map(Number), t = new Date(Y, M-1, D, 12).getTime();
+    if (!k[5] || typeof k[5] !== "object") k[5] = { at: null, notified: true };
+    k[5].sold = { amt: Math.round(v*100)/100, t }; save(); closeSheet(); renderSalesAll();
+    toast(`Sale saved: ${money0(v)} on ${new Date(t).toLocaleDateString([], { month:"short", day:"numeric" })}.`);
+  };
+  cancel.onclick = closeSheet; row.append(ok, cancel);
+  const nodes = [el("p","note", (a && a.names ? a.names + " · " : "") + (a && a.at ? "Appointment " + fmtWhen(a.at) : "Appointment set " + fmtWhen(k[0]))), amtW, dW, row];
+  if (x){ const un = el("button","btn danger","Not sold (remove sale)"); un.onclick = () => { delete k[5].sold; save(); closeSheet(); renderSalesAll(); toast("Sale removed."); }; const r2 = el("div","btnrow"); r2.append(un); nodes.push(r2); }
+  openSheet(x ? "Edit sale" : "Mark as sold", nodes);
+  setTimeout(() => amt.focus(), 80);
+}
+function renderSalesAll(){ renderToday(); renderAppts(); renderStats(); renderCal(); }
+
+// ---------- calendar: money earned day by day ----------
+let calMonth = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); })();
+function dayFacts(d0){
+  const d1 = d0 + 86400000, ks = S.knocks.filter(k => k[0] >= d0 && k[0] < d1), t = tally(ks), sales = salesIn(d0, d1);
+  let ms = 0; for (const sh of S.shifts){ if ((sh.end || Date.now()) <= d0 || sh.start >= d1) continue; ms += Math.max(0, workedMs(sh, d0) - workedMs(sh, d1)); }
+  const appts = S.knocks.map((k, idx) => ({ k, idx })).filter(x => x.k[1] === "a" && x.k[5] && x.k[5].at >= d0 && x.k[5].at < d1);
+  return { t, sales, earned: sales.reduce((a, x) => a + (+x.amt || 0), 0), hrs: ms/3600000, appts };
+}
+function renderCal(){
+  const g = $("calGrid"); if (!g) return; g.textContent = "";
+  const m0 = new Date(calMonth), Y = m0.getFullYear(), M = m0.getMonth(), days = new Date(Y, M+1, 0).getDate(), first = new Date(Y, M, 1).getDay();
+  $("calTitle").textContent = m0.toLocaleDateString([], { month:"long", year:"numeric" });
+  const mSales = salesIn(new Date(Y, M, 1).getTime(), new Date(Y, M+1, 1).getTime()), ySales = salesIn(new Date(Y, 0, 1).getTime(), new Date(Y+1, 0, 1).getTime());
+  const sum = a => a.reduce((s2, x) => s2 + (+x.amt || 0), 0);
+  $("calTotals").textContent = `Month ${money0(sum(mSales))} · ${mSales.length} sale${mSales.length===1?"":"s"} · ${Y} ${money0(sum(ySales))}`;
+  for (const w of ["S","M","T","W","T","F","S"]) g.append(el("div","calwd",w));
+  for (let i = 0; i < first; i++) g.append(el("div","calday empty0"));
+  const today = dayStart();
+  for (let d = 1; d <= days; d++){
+    const d0 = new Date(Y, M, d).getTime(), f = dayFacts(d0);
+    const b = el("button","calday" + (d0 === today ? " today" : "") + (f.earned ? " paid" : "") + (f.t.n || f.appts.length || f.sales.length ? " active" : ""));
+    b.append(el("span","cdn", d));
+    if (f.earned) b.append(el("b","cde num", f.earned >= 1000 ? "$" + (f.earned/1000).toFixed(f.earned >= 10000 ? 0 : 1) + "k" : "$" + Math.round(f.earned)));
+    else if (f.t.n) b.append(el("i","cdd", f.t.n + " doors"));
+    b.setAttribute("aria-label", new Date(d0).toLocaleDateString([], { weekday:"long", month:"long", day:"numeric" }) + (f.earned ? ", earned " + money0(f.earned) : "") + (f.t.n ? `, ${f.t.n} doors` : ""));
+    b.onclick = () => calDaySheet(d0);
+    g.append(b);
+  }
+  const cells = first + days; for (let i = cells; i < Math.ceil(cells/7)*7; i++) g.append(el("div","calday empty0"));
+  g.style.setProperty("--calrows", Math.ceil(cells/7));
+}
+function calDaySheet(d0){
+  const f = dayFacts(d0), grid = el("div","recap r3");
+  for (const [v,l] of [[money0(f.earned),"Earned"],[f.sales.length,"Sales"],[f.t.n,"Doors"],[f.t.talks,"Conversations"],[f.t.a,"Appointments set"],[f.hrs.toFixed(1),"Hours worked"]]){ const d = el("div"); d.append(el("b","num",v), el("span",null,l)); grid.append(d); }
+  const nodes = [grid];
+  if (f.sales.length){
+    nodes.push(el("div","label calsub","Sales this day"));
+    for (const x of f.sales){ const a = x.k[5], idx = S.knocks.indexOf(x.k), row = el("div","calrow");
+      row.append(el("span", null, `${money0(+x.amt || 0)} · ${a.names || (a.erased ? "customer (details erased)" : "customer")}` + (a.at ? ` · appt ${new Date(a.at).toLocaleDateString([], {month:"short", day:"numeric"})}` : "")));
+      const e = el("button","btn","Edit"); e.onclick = () => saleSheet(idx); row.append(e); nodes.push(row); }
+  }
+  if (f.appts.length){
+    nodes.push(el("div","label calsub","Appointments this day"));
+    for (const x of f.appts){ const a = x.k[5], row = el("div","calrow");
+      row.append(el("span", null, `${fmtT(a.at)} · ${a.names || (a.erased ? "details erased" : "customer")}`), soldButton(x.idx)); nodes.push(row); }
+  }
+  if (!f.t.n && !f.sales.length && !f.appts.length) nodes.push(el("p","note","Nothing logged this day."));
+  openSheet(new Date(d0).toLocaleDateString([], { weekday:"long", month:"long", day:"numeric", year:"numeric" }), nodes);
+}
+$("calPrev").onclick = () => { const d = new Date(calMonth); calMonth = new Date(d.getFullYear(), d.getMonth()-1, 1).getTime(); renderCal(); };
+$("calNext").onclick = () => { const d = new Date(calMonth); calMonth = new Date(d.getFullYear(), d.getMonth()+1, 1).getTime(); renderCal(); };
+
 async function askNotify(){ try { if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission(); } catch(e){} }
 async function notify(title, body){
   try {
@@ -2309,60 +2398,88 @@ $("sheetBg").onclick = closeSheet; $("sheetX").onclick = closeSheet;
 
 // ---------- pages ----------
 // Every page fits one screen. Swipe up for the next page, down for the previous one; the tabs jump to a category.
+// Turned sideways, pages pair up two at a time ("spreads") so more fits at once.
 const PAGES = [...document.querySelectorAll(".deck .page")];
-const CATS = { knock:"Knock", map:"Map", next:"Plan", stats:"Stats", settings:"Settings" };
-const FIRST = { knock:"p-knock", map:"p-map", next:"p-area", stats:"p-score", settings:"p-look" };
-let pageIdx = 0;
+const CATS = { knock:"Knock", map:"Map", next:"Plan", stats:"Stats" };
+const FIRST = { knock:"p-knock", map:"p-map", next:"p-picks", stats:"p-score" };
+const SPREADS = [["p-knock","p-today"], ["p-appts"], ["p-map"], ["p-picks"], ["p-score","p-history"], ["p-cal"]];
+let UNITS = [], unitIdx = 0, pageIdx = 0, focusPage = null;   // focusPage: the page you asked for (kept when the phone turns)
+const isLand = () => document.documentElement.classList.contains("land");
+function buildUnits(){
+  UNITS = isLand() ? SPREADS.map(ids => ids.map(id => $(id))) : PAGES.map(p => [p]);
+  const dots = $("dots"); dots.textContent = "";
+  UNITS.forEach((u,i) => { const d = document.createElement("i"); if (i && UNITS[i-1][0].dataset.cat !== u[0].dataset.cat) d.className = "gap"; dots.append(d); });
+}
+const onPage = id => (UNITS[unitIdx] || []).some(p => p.id === id);
 const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 // bouncy spring (overshoots a little, then settles)
 const SPRING = "cubic-bezier(.34,1.56,.64,1)";
-// titles and the dots on the side
+// titles
 PAGES.forEach(pg => {
   const cat = pg.dataset.cat, inCat = PAGES.filter(x => x.dataset.cat === cat), n = inCat.indexOf(pg) + 1;
   const head = el("div","phead"); head.append(el("h2",null,pg.dataset.title), el("span","label", inCat.length > 1 ? `${CATS[cat]} · ${n} of ${inCat.length}` : CATS[cat]));
   pg.prepend(head);
 });
 const dotsEl = $("dots");
-PAGES.forEach((pg,i) => { const d = document.createElement("i"); if (i && PAGES[i-1].dataset.cat !== pg.dataset.cat) d.className = "gap"; dotsEl.append(d); });
 function enterPage(pg){
   const id = pg.id;
   if (id === "p-map") renderMap();
   if (id === "p-score" || id === "p-history") renderStats();
-  if (id === "p-ask") renderAsk();
-  if (id === "p-area") renderDay();
-  if (id === "p-area" || id === "p-picks"){ if (fix === null) startGPS(); }
-  if (id === "p-picks") setTimeout(() => { if (!recMap) drawPlanMap(origin(), [], 0); else recMap.invalidateSize(); }, 60);
+  if (id === "p-cal") renderCal();
+  if (id === "p-appts") renderAppts();
+  if (id === "p-picks"){ if (fix === null) startGPS(); setTimeout(() => { if (!onPage("p-picks")) return; if (!recMap) drawPlanMap(origin(), [], 0); else recMap.invalidateSize(); if (!$("recOut").children.length && !$("placeOut").children.length) suggestZones(); }, 60); }
 }
+function slot(u){ u.forEach((p, k) => p.dataset.slot = u.length === 1 ? "solo" : k === 0 ? "left" : "right"); document.documentElement.dataset.spread = u.map(p => p.id).join("+"); }
 function goPage(target, opts){
   opts = opts || {};
-  const i = typeof target === "number" ? target : PAGES.findIndex(p => p.id === target);
-  if (i < 0 || i >= PAGES.length) return;
-  const prev = pageIdx, inEl = PAGES[i], outEl = PAGES[prev];
-  pageIdx = i;
-  inEl.style.transform = ""; outEl.style.transform = ""; inEl.style.zIndex = 2; outEl.style.zIndex = 1;
-  if (i !== prev){
+  let i = typeof target === "number" ? target : UNITS.findIndex(u => u.some(p => p.id === target));
+  if (i < 0 || i >= UNITS.length) return;
+  const prev = unitIdx, inU = UNITS[i], outU = UNITS[prev] || [];
+  unitIdx = i; pageIdx = PAGES.indexOf(inU[0]); slot(inU);
+  if (!opts.keepFocus) focusPage = typeof target === "string" && $(target) && inU.includes($(target)) ? $(target) : inU[0];
+  for (const p of PAGES){ p.style.transform = ""; p.style.opacity = ""; p.style.zIndex = inU.includes(p) ? 2 : 1; }
+  if (i !== prev || opts.force){
     hideToast();   // a pop-up message belongs to the page it appeared on
-    inEl.hidden = false; inEl.scrollTop = 0;
-    const sign = i > prev ? 1 : -1, H = $("deck").clientHeight;
-    if (!reduceMotion() && inEl.animate){
+    const gone = outU.filter(p => !inU.includes(p)), sign = i >= prev ? 1 : -1, H = $("deck").clientHeight;
+    for (const p of inU){ p.hidden = false; p.scrollTop = 0; }
+    if (!reduceMotion() && !opts.still && document.body.animate && i !== prev){
       const from = opts.fromY != null ? opts.fromY : sign * Math.min(140, H*0.25);
-      inEl.animate([{ transform:`translateY(${from}px)`, opacity:.25 }, { transform:"translateY(0)", opacity:1 }], { duration:620, easing:SPRING });
-      const a = outEl.animate([{ transform:`translateY(${opts.outFrom || 0}px)`, opacity:1 }, { transform:`translateY(${-sign*H*0.35}px)`, opacity:0 }], { duration:220, easing:"ease-in" });
-      a.onfinish = () => { if (PAGES[pageIdx] !== outEl) outEl.hidden = true; };
-    } else outEl.hidden = true;
+      for (const p of inU) p.animate([{ transform:`translateY(${from}px)`, opacity:.25 }, { transform:"translateY(0)", opacity:1 }], { duration:620, easing:SPRING });
+      for (const p of gone){ const a = p.animate([{ transform:`translateY(${opts.outFrom || 0}px)`, opacity:1 }, { transform:`translateY(${-sign*H*0.35}px)`, opacity:0 }], { duration:220, easing:"ease-in" });
+        a.onfinish = () => { if (!UNITS[unitIdx].includes(p)) p.hidden = true; }; }
+    } else gone.forEach(p => p.hidden = true);
+    for (const p of PAGES) if (!inU.includes(p) && !gone.includes(p)) p.hidden = true;
   }
-  const cat = inEl.dataset.cat;
+  const cat = inU[0].dataset.cat;
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.view === cat));
   [...dotsEl.children].forEach((d,k) => d.classList.toggle("on", k === i));
-  enterPage(inEl);
+  inU.forEach(enterPage);
 }
 // older code paths call show("<tab>")
 function show(v){ goPage(FIRST[v] || "p-knock"); }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(b.dataset.view));
-window.doorstepGo = goPage;   // used by the automated checks
+// sideways = two pages at a time; switching keeps you on the same page
+function layoutCheck(){
+  const land = innerWidth > innerHeight * 1.08 && innerWidth >= 560;   // tiny outside screens keep one page at a time
+  const was = isLand(), cur = focusPage || PAGES[pageIdx];
+  document.documentElement.classList.toggle("land", land);
+  // sideways, the all-time rates ride in the header so the keys keep their height
+  const at = $("allTime"); if (land && at.parentElement !== document.querySelector(".top")) document.querySelector(".topright").before(at);
+  if (!land && at.parentElement !== $("p-knock")) $("p-knock").querySelector(".clock").before(at);
+  if (land !== was || !UNITS.length){
+    buildUnits(); unitIdx = Math.max(0, UNITS.findIndex(u => u.includes(cur)));
+    goPage(unitIdx, { force: true, still: true, keepFocus: true });
+    if (map) setTimeout(() => map.invalidateSize(), 80); if (recMap) setTimeout(() => recMap.invalidateSize(), 80);
+    renderStats();
+  }
+}
+window.addEventListener("resize", layoutCheck);
+try { screen.orientation && screen.orientation.addEventListener("change", () => setTimeout(layoutCheck, 60)); } catch(e){}
+layoutCheck();
+window.doorstepGo = t => (t === "p-look" || t === "p-rules") ? openSettings(t === "p-rules" ? "setBackup" : "setColors") : goPage(t);   // used by the automated checks
 window.doorstepTest = { zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 3, []).map(z => [z.lat, z.lng]), inNoArea: (lat, lng) => !!noAreaAt(lat, lng),
-  centerOnHomesCircle: () => { let c = null; layer.eachLayer(l => { if (!c && l.getRadius && l.getRadius() === HOMES_R) c = l.getLatLng(); }); if (c) map.setView(c, 14, { animate:false }); return !!c; } };
-goPage(0);
+  centerOnHomesCircle: () => { let c = null; layer.eachLayer(l => { if (!c && l.getRadius && l.getRadius() === HOMES_R) c = l.getLatLng(); }); if (c) map.setView(c, 14, { animate:false }); return !!c; },
+  unit: () => UNITS[unitIdx].map(p => p.id) };
 
 // ---------- vertical page swiping ----------
 (function(){
@@ -2370,13 +2487,14 @@ goPage(0);
   let startY = 0, startX = 0, t0 = 0, mode = null, dy = 0, active = false, pg = null, swallowUntil = 0;
   // a finger that swiped the page never also counts as a tap on whatever it started on
   $("deck").addEventListener("click", e => { if (Date.now() < swallowUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
-  const blocked = t => t.closest && (t.closest(".map, .leaflet-container, input, textarea, select, .sheet, .wheel, .tabs, .undoslide, .chatlog") ||
-    (t.closest(".apptlist") && t.closest(".apptlist").scrollHeight > t.closest(".apptlist").clientHeight + 2));
+  const scrollsInside = (t, sel) => { const x = t.closest(sel); return x && x.scrollHeight > x.clientHeight + 2; };
+  const blocked = t => t.closest && (t.closest(".map, .leaflet-container, input, textarea, select, .sheet, .tabs, .undoslide") || scrollsInside(t, ".apptlist") || scrollsInside(t, "#recOut"));
   const atTop = el => el.scrollTop <= 0;
   const atBottom = el => el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+  const moving = () => UNITS[unitIdx];
   $("deck").addEventListener("touchstart", e => {
     if (e.touches.length !== 1 || !$("sheet").hidden || blocked(e.target)){ active = false; return; }
-    active = true; mode = null; dy = 0; pg = PAGES[pageIdx]; t0 = Date.now();
+    active = true; mode = null; dy = 0; pg = (e.target.closest && e.target.closest(".page")) || PAGES[pageIdx]; t0 = Date.now();
     startY = e.touches[0].clientY; startX = e.touches[0].clientX;
   }, { passive: true });
   $("deck").addEventListener("touchmove", e => {
@@ -2393,87 +2511,70 @@ goPage(0);
     dy = y - startY;
     if ((mode === "next" && dy > 0) || (mode === "prev" && dy < 0)) dy = 0;
     e.preventDefault();
-    const end = (mode === "next" && pageIdx === PAGES.length-1) || (mode === "prev" && pageIdx === 0);
+    const end = (mode === "next" && unitIdx === UNITS.length-1) || (mode === "prev" && unitIdx === 0);
     const pull = Math.sign(dy) * Math.min(end ? 60 : 180, Math.pow(Math.abs(dy), end ? 0.7 : 0.88));   // rubber band
-    pg.style.transform = `translateY(${pull}px)`;
-    pg.style.opacity = end ? 1 : String(1 - Math.min(0.35, Math.abs(pull)/500));
+    for (const p of moving()){ p.style.transform = `translateY(${pull}px)`; p.style.opacity = end ? 1 : String(1 - Math.min(0.35, Math.abs(pull)/500)); }
   }, { passive: false });
   const finish = () => {
     if (!active || !mode){ active = false; return; }
     active = false; swallowUntil = Date.now() + 450;
     document.querySelectorAll(".down").forEach(x => x.classList.remove("down"));
-    const el = pg, fast = Math.abs(dy) > 35 && Date.now() - t0 < 260;
-    const target = pageIdx + (mode === "next" ? 1 : -1);
-    const from = el.style.transform; el.style.opacity = "";
-    if ((Math.abs(dy) > TRIGGER || fast) && target >= 0 && target < PAGES.length){
+    const els = moving(), fast = Math.abs(dy) > 35 && Date.now() - t0 < 260;
+    const target = unitIdx + (mode === "next" ? 1 : -1);
+    const from = els[0].style.transform; els.forEach(p => p.style.opacity = "");
+    if ((Math.abs(dy) > TRIGGER || fast) && target >= 0 && target < UNITS.length){
       const m = /translateY\((-?[\d.]+)px\)/.exec(from);
       goPage(target, { fromY: mode === "next" ? 110 : -110, outFrom: m ? +m[1] : 0 });
       if (navigator.vibrate) navigator.vibrate(10);
-    } else if (el.animate && !reduceMotion() && from){
-      el.style.transform = "";
-      el.animate([{ transform: from }, { transform: "translateY(0)" }], { duration: 520, easing: SPRING });
-    } else el.style.transform = "";
+    } else if (els[0].animate && !reduceMotion() && from){
+      for (const p of els){ p.style.transform = ""; p.animate([{ transform: from }, { transform: "translateY(0)" }], { duration: 520, easing: SPRING }); }
+    } else els.forEach(p => p.style.transform = "");
     mode = null; dy = 0;
   };
   $("deck").addEventListener("touchend", finish); $("deck").addEventListener("touchcancel", finish);
 })();
 
-// ---------- style wheel ----------
-const STYLES = [ { id:"lux", name:"Luxury typography" } ];   // Swiss design retired for now; more styles can be added back here
-function applyStyle(){
-  const i = Math.max(0, STYLES.findIndex(x => x.id === S.settings.style));
-  document.body.classList.toggle("style-lux", STYLES[i].id === "lux");
-  return i;
+// ---------- settings screen (gear, top right) ----------
+function openSettings(section){
+  $("settings").hidden = false; document.documentElement.classList.add("setopen");
+  renderBackupInfo(); renderSafety(); renderGpsSetting(); showSliders();
+  const b = $("setBody"); b.scrollTop = 0;
+  if (section){ const t = $(section); if (t) setTimeout(() => b.scrollTo({ top: t.offsetTop - 8, behavior: "smooth" }), 30); }
 }
-function renderWheel(spin){
-  const i = applyStyle(), ring = $("wheelRing"), n = STYLES.length, step = 360/n;
-  if (!ring.children.length){
-    STYLES.forEach((st,k) => { const seg = el("div","wheelseg", k+1); seg.dataset.k = k; seg.setAttribute("role","option"); seg.title = st.name; ring.append(seg); });
-  }
-  [...ring.children].forEach((seg,k) => {
-    const a = k*step*Math.PI/180, r = 39.5;   // % of the wheel (middle of the ring)
-    seg.style.left = (50 + r*Math.sin(a)) + "%"; seg.style.top = (50 - r*Math.cos(a)) + "%";
-    seg.style.transform = `rotate(${wheelAngle === undefined ? -i*step : 0}deg)`;
-    seg.classList.toggle("on", k === i); seg.setAttribute("aria-selected", k === i);
-  });
-  if (wheelAngle === undefined) wheelAngle = -i*step;
-  if (spin) wheelAngle += spin;
-  ring.style.transform = `rotate(${wheelAngle}deg)`;
-  [...ring.children].forEach(seg => seg.style.transform = `rotate(${-wheelAngle}deg)`);
-  $("wheelNum").textContent = i+1; $("wheelName").textContent = STYLES[i].name;
+function closeSettings(){ $("settings").hidden = true; document.documentElement.classList.remove("setopen"); $("wipeConfirm").hidden = true; }
+$("gearBtn").onclick = () => openSettings();
+$("gps").onclick = () => openSettings("setGps");
+$("setX").onclick = closeSettings;
+function renderGpsSetting(){
+  const on = !S.settings.gpsOff; $("gpsSwitch").setAttribute("aria-checked", on); $("gpsRecal").disabled = !on;
+  $("gpsState").textContent = on ? "On: places each door on the map and spots repeat houses." : "Off: doors are still counted, but not placed on the map.";
 }
-let wheelAngle;
-function turnWheel(delta){
-  const n = STYLES.length, i = Math.max(0, STYLES.findIndex(x => x.id === S.settings.style));
-  const j = (i + delta + n) % n; S.settings.style = STYLES[j].id; save();
-  renderWheel(-delta * 360/n); if (map) renderMap(); toast(`Style ${j+1}: ${STYLES[j].name}`, null, 1500);
-}
-$("wheelPrev").onclick = () => turnWheel(-1); $("wheelNext").onclick = () => turnWheel(1);
-$("styleWheel").addEventListener("keydown", e => { if (e.key === "ArrowRight") turnWheel(1); if (e.key === "ArrowLeft") turnWheel(-1); });
+$("gpsSwitch").onclick = () => {
+  S.settings.gpsOff = !S.settings.gpsOff; save();
+  if (S.settings.gpsOff){ stopGPS(); setGPS("", "GPS off"); toast("GPS off. Doors still count, without map locations."); }
+  else { startGPS(); toast("GPS on."); }
+  renderGpsSetting();
+};
+$("gpsRecal").onclick = recalibrateGPS;
+// apply the Luxury typography style (the only style for now)
+function applyStyle(){ document.body.classList.add("style-lux"); }
+applyStyle();
 // 3D keys: show the pressed-down look the moment a finger lands (iPhone Safari is slow to show :active)
 {
-  const KEYS = ".knock,.clockbtn,.btn,.stepper button,.preset,.sheetx,.presetdel,.apptline button";
+  const KEYS = ".knock,.clockbtn,.btn,.stepper button,.preset,.sheetx,.presetdel,.calday";
   let downEl = null;
   const lift = () => { if (downEl){ downEl.classList.remove("down"); downEl = null; } };
   document.addEventListener("pointerdown", e => { lift(); const k = e.target.closest && e.target.closest(KEYS); if (k && !k.disabled){ downEl = k; k.classList.add("down"); } }, {passive:true});
   for (const t of ["pointerup","pointercancel","dragstart","blur"]) (t === "blur" ? window : document).addEventListener(t, () => setTimeout(lift, 60), {passive:true});
   document.addEventListener("scroll", lift, {passive:true, capture:true});
 }
-$("wheelRing").addEventListener("click", e => { const seg = e.target.closest(".wheelseg"); if (!seg) return; const i = Math.max(0, STYLES.findIndex(x => x.id === S.settings.style)); const k = +seg.dataset.k; if (k !== i) turnWheel(k - i); });
-(function(){ // drag the wheel to spin it
-  let sx = null; const w = $("styleWheel");
-  w.addEventListener("pointerdown", e => { sx = e.clientX; w.setPointerCapture && w.setPointerCapture(e.pointerId); });
-  w.addEventListener("pointerup", e => { if (sx === null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 30) turnWheel(d < 0 ? 1 : -1); });
-  w.addEventListener("pointercancel", () => sx = null);
-})();
-renderWheel();
-
 function renderAll(){
-  renderGapInfo(); renderBackupInfo(); renderSafety();
-  dist.value = distIdx(S.settings.distMi); cool.value = S.settings.coolDays; showSliders();
-  syncColors(); renderClock(); renderToday(); renderStats(); checkNearby(); renderDay(); renderUndo(); checkAppts();
+  renderBackupInfo(); renderSafety(); renderGpsSetting();
+  cool.value = S.settings.coolDays; showSliders();
+  syncColors(); renderClock(); renderToday(); renderStats(); checkNearby(); renderUndo(); checkAppts(); renderCal(); renderPresets();
 }
 renderAll();
+autoClockOut();
 if (openShift()) { startGPS(); requestWake(); }
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
