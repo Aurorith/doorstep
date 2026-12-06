@@ -1001,6 +1001,10 @@ html.land #insKey{flex:none;white-space:nowrap!important}
 /* v23: very short sideways screens: circle sizes in a row under + / −, so they stay on the map */
 @media (max-height:420px){ html.land .sizebar{flex-direction:row} html.land .sizebar button{border-bottom:0;border-right:1px solid color-mix(in srgb, var(--fg) 14%, transparent)} html.land .sizebar button:last-child{border-right:0} }
 @media (max-height:420px){ html.land #p-map #mapNote{display:none} html.land #p-map .legend, html.land #p-map .legend *{font-size:11px!important} html.land #p-map .legend{gap:2px 8px!important} html.land #p-map #spotTxt, html.land #p-map #spotTxt *{font-size:12.5px!important;line-height:1.3!important} html.land #p-map .spot .label{font-size:9.5px!important} html.land #p-map .mapside:not(.min){padding-top:6px!important;padding-bottom:6px!important} }
+/* v23: pop-up windows are see-through glass too: same solid ink + background-color halo so every line stays readable */
+.sheet{--glass-ink:#141414;--halo:var(--bg)} html.darkbg .sheet{--glass-ink:#FFFFFF}
+.sheet :is(h2,p,.note,small,label,.label,b,li,td,th){color:var(--glass-ink);text-shadow:0 0 1px var(--halo),0 0 2px var(--halo),0 0 4px var(--halo),0 0 8px var(--halo)}
+.sheet .note{font-weight:500}
 </style>
 </head>
 <body>
