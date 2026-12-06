@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 /* header */
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .brand{font-size:30px;font-weight:900;letter-spacing:-.04em;line-height:1}
-.brand span{color:var(--taupe)}
+.brand span{color:var(--brand,var(--taupe))}
 .edition{font-style:normal;font-size:14px;font-weight:900;letter-spacing:.12em;background:var(--ink);color:var(--on-ink);padding:4px 7px;vertical-align:6px;margin-left:4px}
 .day{margin-top:12px;padding:14px;background:var(--taupe);color:var(--on-taupe)}
 .day h3{font-size:22px;margin-top:4px} .day p{margin:6px 0} .day .label{color:inherit;opacity:.8}
@@ -303,7 +303,7 @@ body.style-lux .phead{border-top-width:1px} body.style-lux .phead h2{font-size:3
 .dots{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;z-index:5;pointer-events:none}
 .dots i{display:block;width:5px;height:5px;border-radius:3px;background:var(--fg);opacity:.22;transition:height .25s, opacity .25s}
 .dots i.gap{margin-top:6px} .dots i.on{height:15px;opacity:.85}
-.tabs{position:relative;left:auto;right:auto;bottom:auto;flex:none;grid-template-columns:repeat(5,1fr)}
+.tabs{position:relative;left:auto;right:auto;bottom:auto;flex:none;grid-template-columns:repeat(4,1fr)}
 .tabs button{font-size:11px;letter-spacing:.04em;padding:12px 1px 14px}
 body.style-lux .tabs button{letter-spacing:.1em;font-size:10.5px}
 .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 50px)}
@@ -833,7 +833,37 @@ html.darkbg #p-map .mapside{border-color:rgba(255,255,255,.18)}
 .briefsec{padding:0 2px}
 .brief .btnrow{margin-top:2px} .brief .btnrow .btn{padding:8px 10px;font-size:12px}
 .briefgoal{margin-top:8px;border-top:1px solid var(--rule);padding-top:12px}
+
+/* ===== v19 ===== */
+/* more see-through glass */
+.sheet{background:color-mix(in srgb, var(--bg) 40%, transparent)!important;backdrop-filter:blur(18px) saturate(1.8);-webkit-backdrop-filter:blur(18px) saturate(1.8)}
+.sheetbg{background:rgba(0,0,0,.10)!important}
+html:not(.land) #p-map .mapside{background:color-mix(in srgb, var(--bg) 32%, transparent)!important;backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8)}
+.glass{background:color-mix(in srgb, var(--bg) 34%, transparent);backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8);
+  border:1px solid rgba(255,255,255,.5);border-radius:18px;box-shadow:0 12px 30px -8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.6)}
+html.darkbg .glass{border-color:rgba(255,255,255,.18)}
+/* Smart Search: full-length map, tools floating at the top, the picked area's details at the bottom */
+.smart{position:relative;flex:1 1 0;min-height:0;margin-top:4px}
+.smart #recMap{position:absolute!important;inset:0;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important}
+.smart .areaside{position:absolute;left:10px;right:10px;top:10px;z-index:600;padding:8px;margin:0!important}
+.smart .areatools{display:flex;gap:8px}
+.smart #placeOut .recs{margin-top:6px;border-top:0} .smart #placeOut .placebtn{margin-top:6px;background:color-mix(in srgb, var(--bg) 55%, transparent)}
+.smart #placeOut .empty{margin-top:6px;padding:8px 10px;font-size:12.5px;background:color-mix(in srgb, var(--bg) 55%, transparent)}
+.smart #recOut{position:absolute;left:10px;right:10px;bottom:12px;z-index:600;padding:10px 14px 12px;max-height:48%;overflow:auto;margin:0}
+.smart .leaflet-top{top:72px} .smart .leaflet-bottom.leaflet-right{bottom:auto;top:0}
+.zhead{display:flex;align-items:center;gap:10px} .zhead h3{font-size:19px;line-height:1.15} body.style-lux .zhead h3{font-family:var(--display);font-size:23px}
+.zn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--burg);color:var(--on-burg);display:flex;align-items:center;justify-content:center;font-weight:900}
+.zdist{margin:4px 0 0;font-size:12.5px;font-weight:700;color:var(--muted)} .zwhy{margin:4px 0 0;font-size:13.5px;line-height:1.35}
+#recOut .btnrow{margin-top:8px} #recOut .btn{padding:8px 12px;font-size:12px}
+.smartmsg{margin:0;font-size:13.5px}
+.zmark div{width:34px;height:34px;border-radius:50%;background:var(--burg);color:var(--on-burg);font:900 15px/34px var(--font);text-align:center;border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+html.land #p-picks{display:flex!important} html.land #p-picks .areaside{grid-column:auto;grid-row:auto} html.land .smart .areaside{right:auto;width:min(420px,60%)} html.land .smart #recOut{left:auto;width:min(400px,48%);top:10px;bottom:10px;max-height:none}
+@media (max-height:700px){ .smart .areatools .btn{padding:8px 9px!important} .smart #recOut{padding:8px 12px 10px} .zwhy{font-size:12.5px} }
+/* ownership wash */
+.ownwash{image-rendering:auto}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.smart .areatools{flex-wrap:wrap} .smart .areatools>.btn{flex:1 1 100%}
+@media (max-height:800px){ #p-score .scorehead{margin-top:7px} #p-score .kpis{margin-top:8px} }
 </style>
 </head>
 <body>
@@ -911,15 +941,17 @@ html.darkbg #p-map .mapside{border-color:rgba(255,255,255,.18)}
   </section>
 
   <!-- PLAN -->
-  <section class="page" id="p-picks" data-cat="next" data-title="Areas" hidden>
-    <div class="map grow" id="recMap"></div>
-    <div class="areaside">
-      <div class="areatools">
-        <button class="btn solid" id="recBtn">Suggest areas</button>
-        <div class="search"><input id="placeQ" type="search" placeholder="Search a place" aria-label="Search for an area"><button class="btn" id="placeBtn">Go</button></div>
+  <section class="page" id="p-picks" data-cat="next" data-title="Smart Search" hidden>
+    <div class="smart grow">
+      <div class="map" id="recMap"></div>
+      <div class="areaside glass">
+        <div class="areatools">
+          <button class="btn solid" id="recBtn">Suggest areas</button>
+          <div class="search"><input id="placeQ" type="search" placeholder="Search a place" aria-label="Search for an area"><button class="btn" id="placeBtn">Go</button></div>
+        </div>
+        <div id="placeOut"></div>
       </div>
-      <div id="placeOut"></div>
-      <div id="recOut"></div>
+      <div id="recOut" class="glass" hidden></div>
     </div>
     <textarea id="copyBox" hidden readonly></textarea>
   </section>
@@ -983,11 +1015,6 @@ html.darkbg #p-map .mapside{border-color:rgba(255,255,255,.18)}
       <div class="btnrow"><button class="btn" id="gpsRecal">Recalibrate GPS</button></div>
       <p class="note">Recalibrate if the location looks off: it restarts the GPS and takes a fresh fix. Stand outside for a few seconds.</p>
     </section>
-    <section class="setsec" id="setScreen">
-      <div class="label">Screen</div>
-      <div class="setrow"><span><b>Turn sideways</b><small id="sideState">Hold the phone sideways to see two pages at once.</small></span>
-        <button class="switch" id="sideSwitch" role="switch" aria-checked="true" aria-label="Turn sideways"><i></i></button></div>
-    </section>
     <section class="setsec">
       <div class="label">Knocking</div>
       <div class="ctl">
@@ -1045,7 +1072,7 @@ let S;
 // ---- update safety ----
 // APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
 // exactly as the previous version left it, so an update can always be undone from Settings.
-const APP_VERSION = 18, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
+const APP_VERSION = 19, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
@@ -1101,7 +1128,8 @@ function applyColors(cs){
   if (!ink){ ink = c3; for (let t=0; t<=1.001 && contrast(ink,c1) < 7; t+=0.1) ink = mix(c3, toward, t); }
   const on = bg => [ink, "#ffffff", "#111111"].find(c => contrast(c,bg) >= 4.5) || (contrast("#ffffff",bg) > contrast("#111111",bg) ? "#ffffff" : "#111111");
   const rs = document.documentElement.style, [r,g,b] = hex2rgb(ink);
-  const set = { "--sea":c1, "--taupe":c2, "--forest":c3, "--burg":c4, "--ink":ink, "--on-forest":on(c3), "--on-burg":on(c4), "--on-taupe":on(c2),
+  const brand = [c2, c4, c3].find(c => contrast(c, c1) >= 3) || ink;
+  const set = { "--brand":brand, "--sea":c1, "--taupe":c2, "--forest":c3, "--burg":c4, "--ink":ink, "--on-forest":on(c3), "--on-burg":on(c4), "--on-taupe":on(c2),
     "--on-ink": contrast("#ffffff",ink) > contrast("#111111",ink) ? "#ffffff" : "#111111", "--muted":mix(ink,c1,0.2), "--rule":`rgba(${r},${g},${b},.28)` };
   for (const k in set) rs.setProperty(k, set[k]);
   document.documentElement.classList.toggle("darkbg", dark);
@@ -1701,9 +1729,17 @@ function renderSafety(){
 // An app installed to the home screen before v17 still carries an "upright only" setting inside the installed copy
 // (Android only refreshes that now and then), so the app asks the phone for rotation itself every time it opens.
 function applyOrientation(){
-  try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock(S.settings.sideways === false ? "portrait" : "any").catch(() => {}); } catch(e){}
+  try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("any").catch(() => {}); } catch(e){}
 }
 applyOrientation();
+// Full screen on phones: the system bars hide; a swipe from the bottom edge shows them for a few seconds.
+// Browsers only allow this after a tap, so it starts on the first touch (and again after the phone's back button leaves it).
+function goFull(){
+  const d = document.documentElement;
+  if (document.fullscreenElement || !d.requestFullscreen || !matchMedia("(pointer:coarse)").matches) return;
+  d.requestFullscreen({ navigationUI: "hide" }).then(() => setTimeout(applyOrientation, 200)).catch(() => {});
+}
+document.addEventListener("pointerup", goFull, { passive: true });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") applyOrientation(); });
 // ask the phone to keep the app's data even when storage runs low
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(()=>{}); } catch(e){}
@@ -1829,7 +1865,7 @@ function spot(html, buttons){
 function spotReset(){
   if (tapCircle){ tapCircle.remove(); tapCircle = null; }
   if (mode === "heat") return spot(longTermSummary());
-  spot(mode === "dots" ? "Every house you've knocked, colored by how it went. Tap one to see its history." : "Tap a circle for its homeowner details.");
+  spot(mode === "dots" ? "Every house you've knocked, colored by how it went. Tap one to see its history. Zoom in and press and hold a house to mark it no-soliciting." : "Tap anywhere for that area's homeowner numbers.");
 }
 function knocksNear(lat, lng, rM){ return S.knocks.filter(k => k[2] && distM(lat, lng, k[2]/1e6, k[3]/1e6) <= rM); }
 // the long-run picture for a set of knocks: totals, rates, how many days, first/last visit, best hour
@@ -1849,7 +1885,21 @@ function longTermSummary(){
   if (L0.best) h += ` · best hour: ${L0.best}`;
   return h + "<br>Tap any spot for the ½ mile around it.";
 }
-let tapCircle = null;
+let tapCircle = null, holdAt = 0, holdPin = null;
+const HOLD_ZOOM = 17;
+function holdMark(lat, lng){
+  if (map.getZoom() < HOLD_ZOOM){ toast("Zoom in on the houses, then press and hold one to mark it."); return; }
+  if (navigator.vibrate) navigator.vibrate(25);
+  if (holdPin) holdPin.remove();
+  holdPin = L.circleMarker([lat, lng], { radius: 10, color: "#b3261e", weight: 3, fillColor: "#fff", fillOpacity: .9, interactive: false }).addTo(map);
+  const yes = el("button","btn solid","No-soliciting house"), no = el("button","btn","Cancel"), row = el("div","btnrow");
+  const done = () => { if (holdPin){ holdPin.remove(); holdPin = null; } };
+  yes.onclick = () => { S.signs.push([Date.now(), Math.round(lat*1e6), Math.round(lng*1e6), 0]); save(); done(); closeSheet(); renderMap(); checkNearby(); renderUndo(); toast("Marked as a no-soliciting house."); };
+  no.onclick = () => { done(); closeSheet(); };
+  row.append(yes, no);
+  openSheet("Mark this house?", [el("p","note","It shows on your DataMap and the Knock page warns you when you're there. It doesn't count as a door."), row]);
+  const watch = setInterval(() => { if ($("sheet").hidden){ done(); clearInterval(watch); } }, 300);
+}
 function myDoorsNear(lat, lng, rM){
   let n = 0, talks = 0, a = 0;
   for (const k of S.knocks){ if (!k[2]) continue; if (distM(lat, lng, k[2]/1e6, k[3]/1e6) <= rM){ n++; if (k[1] !== "n") talks++; if (k[1] === "a") a++; } }
@@ -1866,12 +1916,11 @@ function areaSpot(lat, lng){
   let h = homesNear(lat, lng, Math.max(R0, 400)), near = "";
   if (!h){ const nb = nearestBG(lat, lng); if (nb && nb.d <= 3000){ h = homesNear(BG[nb.id][0], BG[nb.id][1], Math.max(R0, 400)); near = ` (nearest data, ${fmtDist(nb.d)} away)`; } }
   let html = `<b>Within ${label} of this spot</b>${near}<br>`;
-  html += h ? `${Math.round(h.ownPct*100)}% homeowners · built around ${yrTxt(h.yr)}${h.val ? " · median value " + money(h.val) : ""}` : "No Census data near this spot yet. Search it on the Areas page to research it.";
+  html += h ? `${Math.round(h.ownPct*100)}% homeowners · built around ${yrTxt(h.yr)}${h.val ? " · median value " + money(h.val) : ""}` : "No Census data near this spot yet. Look it up on the Smart Search page.";
   if (!ks.length) html += "<br>You haven't knocked here yet.";
   else html += `<br>All time here: ${L0.t.n} doors over ${L0.days} day${L0.days===1?"":"s"} · ${L0.t.talks} talks (${pct(L0.t.talks,L0.t.n)}) · ${L0.t.a} appts (${pct(L0.t.a,L0.t.talks)} of talks) · first ${L0.first}, last ${L0.last}` + (L0.best ? ` · best hour ${L0.best}` : "");
   if (inside){ spot(html + `<br><b>Inside a no-solicitation area you marked.</b>`, [removeAreaBtn(inside)]); return; }
-  const mk = r => { const b = el("button","btn", `No-solicit area: ${r===0.25*MI?"¼":"½"} mi`); b.onclick = () => { S.noAreas.push({ lat, lng, r, t: Date.now() }); save(); renderMap(); checkNearby(); toast("Marked as a no-solicitation area. Suggestions will skip it."); spot("<b>No-solicitation area marked.</b> Suggestions and DeepDive will skip it, and the Knock page warns you inside it.", [removeAreaBtn(S.noAreas[S.noAreas.length-1])]); }; return b; };
-  spot(html, [mk(0.25*MI), mk(0.5*MI)]);
+  spot(html);
 }
 function removeAreaBtn(a){ const b = el("button","btn danger","Remove this area"); b.onclick = () => { S.noAreas = S.noAreas.filter(x => x !== a); save(); renderMap(); checkNearby(); spotReset(); toast("No-solicitation area removed."); }; return b; }
 // ---------- DataMap: one marker per house ----------
@@ -1920,13 +1969,79 @@ function houseSpot(h){
 const HOUSE_COL = () => ({ n: css("--taupe"), c: css("--forest"), a: css("--burg"), lost: "#8d8d8d", sold: "#1f9d55", sign: "#ffffff", rent: "#2f6fd6" });
 const HOUSE_LEGEND = [["n","No answer"],["c","Conversation"],["a","Appointment"],["lost","Didn't close"],["sold","Sold"],["rent","Rental"],["sign","No soliciting"]];
 const OWN_BANDS = [ { c:"#bfe2a0", label:"50–59%" }, { c:"#8fd0b8", label:"60–69%" }, { c:"#3fa8c0", label:"70–79%" }, { c:"#2167a8", label:"80–89%" }, { c:"#1b2a78", label:"90%+" } ];
-const HOMES_R = 1040;   // each Homes circle covers ~1 km (4× the old 260 m) and its % is worked out over that whole circle
+const HOMES_R = 1040;
+const OWN_LOW = "#cfcfcf";
+// Ownership%: a soft color wash. The map is cut into small squares (bigger squares when zoomed out, so each one averages a
+// bigger area); each square gets the homeowner rate of the homes around it, then the squares are blended into one smooth image.
+function ownColor(p){
+  if (p < 0.5) return [207,207,207];
+  const stops = [[0.5,[191,226,160]],[0.6,[143,208,184]],[0.7,[63,168,192]],[0.8,[33,103,168]],[0.9,[27,42,120]]];
+  for (let k = stops.length-1; k >= 0; k--) if (p >= stops[k][0]){ const a = stops[k], b = stops[k+1] || a, t = b === a ? 0 : (p - a[0])/(b[0]-a[0]); return a[1].map((v,i) => Math.round(v + (b[1][i]-v)*t)); }
+  return stops[0][1];
+}
+// how far each neighborhood's center is from its closest neighbor: tells us how big that neighborhood is,
+// so we know where its homes stop (a river, the ocean) and the map should stay clear
+let NN = null, NN_N = 0;
+function bgSpacing(){
+  if (NN && NN_N === BG.length) return NN;
+  NN = new Float32Array(BG.length); NN_N = BG.length;
+  BG.forEach((r, i) => { const by = Math.floor(r[0]/BK), bx = Math.floor(r[1]/BK), cosL = Math.cos(r[0]*Math.PI/180); let bd = Infinity;
+    for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) for (const j of (BUCKETS.get((by+dy)+":"+(bx+dx)) || [])){ if (j === i) continue;
+      const q = BG[j], a = (q[0]-r[0])*111320, b = (q[1]-r[1])*111320*cosL, d2 = a*a+b*b; if (d2 < bd) bd = d2; }
+    NN[i] = Math.min(Math.sqrt(bd), 8000); });
+  return NN;
+}
+// homeowner share at one spot, blended smoothly from the neighborhoods around it (closer ones count more).
+// null = no homes here (water, swamp, empty land)
+function ownAt(lat, lng, cellM, nn){
+  const by = Math.floor(lat/BK), bx = Math.floor(lng/BK), cosL = Math.cos(lat*Math.PI/180);
+  const R = Math.max(1600, cellM*1.6), span = Math.ceil(R/(BK*111320*cosL))+1, s2 = Math.pow(Math.max(350, cellM*0.6), 2);
+  let wOwn = 0, wOcc = 0, nd = Infinity, ni = -1;
+  for (let dy=-span; dy<=span; dy++) for (let dx=-span; dx<=span; dx++){
+    const ids = BUCKETS.get((by+dy)+":"+(bx+dx)); if (!ids) continue;
+    for (const i of ids){ const r = BG[i], a = (r[0]-lat)*111320, b = (r[1]-lng)*111320*cosL, d2 = a*a+b*b;
+      if (d2 < nd){ nd = d2; ni = i; }
+      if (d2 > R*R) continue;
+      const w = 1/(d2 + s2); wOwn += w*r[3]; wOcc += w*r[2]; }
+  }
+  if (ni < 0 || !wOcc) return null;
+  // on land only if we're inside the reach of the nearest neighborhood (zoomed out, a square counts if any of it is)
+  if (Math.sqrt(nd) > Math.max(650, nn[ni]*0.7) + cellM*0.5) return null;
+  return wOwn/wOcc;
+}
+function drawOwnership(into){
+  if (!BG || !BG.length) return;
+  const size = map.getSize(), CELL = 10, cols = Math.ceil(size.x/CELL)+4, rows = Math.ceil(size.y/CELL)+4, nn = bgSpacing();
+  const nw = map.containerPointToLatLng([0, 0]), ne = map.containerPointToLatLng([size.x, 0]);
+  const cellM = distM(nw.lat, nw.lng, ne.lat, ne.lng) / size.x * CELL;
+  const cv = document.createElement("canvas"); cv.width = cols; cv.height = rows; const g = cv.getContext("2d"), img = g.createImageData(cols, rows);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++){
+    const ll = map.containerPointToLatLng([(x-2)*CELL + CELL/2, (y-2)*CELL + CELL/2]), p = ownAt(ll.lat, ll.lng, cellM, nn), o = (y*cols + x)*4;
+    if (p === null){ img.data[o+3] = 0; continue; }
+    const c = ownColor(p); img.data[o] = c[0]; img.data[o+1] = c[1]; img.data[o+2] = c[2]; img.data[o+3] = p < 0.5 ? 150 : 215;
+  }
+  g.putImageData(img, 0, 0);
+  // blow the small image up with smoothing so the squares melt into one soft wash
+  const big = document.createElement("canvas"); big.width = cols*CELL; big.height = rows*CELL; const bg2 = big.getContext("2d");
+  bg2.imageSmoothingEnabled = true; bg2.imageSmoothingQuality = "high"; bg2.filter = `blur(${CELL}px)`; bg2.drawImage(cv, 0, 0, big.width, big.height);
+  L.imageOverlay(big.toDataURL(), L.latLngBounds(map.containerPointToLatLng([-2*CELL, (rows-2)*CELL]), map.containerPointToLatLng([(cols-2)*CELL, -2*CELL])), { opacity: .75, interactive: false, className: "ownwash" }).addTo(into);
+}
+// tap Ownership%: the numbers for that spot
+function ownSpot(lat, lng){
+  let rM = HOMES_R, h = homesNear(lat, lng, rM);
+  if (!h){ rM = 2*MI; h = homesNear(lat, lng, rM); }   // few homes right here: widen to match what the shading blends from
+  if (!h){ spot("No homes on record right here. Tap closer to houses."); return; }
+  const me = myDoorsNear(lat, lng, rM);
+  spot(`<b>${Math.round(h.ownPct*100)}% homeowners</b> within ${(rM/MI).toFixed(2)} mi · ${h.own.toLocaleString()} of ${h.occ.toLocaleString()} homes owned<br>Built around ${yrTxt(h.yr)}${h.val ? " · median value " + money(h.val) : ""}<br>You: ${me.n} doors, ${me.talks} talks, ${me.a} appts here.`);
+}   // each Homes circle covers ~1 km (4× the old 260 m) and its % is worked out over that whole circle
 function renderMap(){
   if (!haveL()) { $("mapNote").textContent = "The map needs an internet connection. Your stats still work offline."; return; }
   if (!map){
     map = L.map("map", { zoomControl:true }).setView(center(), 16); tiles(map); layer = L.layerGroup().addTo(map); canvasR = L.canvas({ padding: 0.3 });
     map.on("moveend", () => { if (mode==="homes") renderMap(); });
-    map.on("click", e => { if (mode === "heat") areaSpot(e.latlng.lat, e.latlng.lng); });
+    map.on("click", e => { if (holdAt && Date.now() - holdAt < 700) return; if (mode === "heat") areaSpot(e.latlng.lat, e.latlng.lng); else if (mode === "homes") ownSpot(e.latlng.lat, e.latlng.lng); });
+    // press and hold a house (zoomed in) to mark it no-soliciting
+    map.on("contextmenu", e => { holdAt = Date.now(); holdMark(e.latlng.lat, e.latlng.lng); });
     spotReset();
   }
   setTimeout(() => map.invalidateSize(), 50);
@@ -1950,30 +2065,9 @@ function renderMap(){
     $("mapNote").textContent = H.length ? `${H.length} house${H.length === 1 ? "" : "s"} on your DataMap.` : "Houses show up here after you tap a key on the Knock page.";
   } else if (mode === "homes") {
     if (!BG){ $("mapNote").textContent = "Loading neighborhood data…"; return; }
-    // spread circles ~1.5 km apart, then work out each one's homeowner rate over its whole ~1 km radius
-    const vb = map.getBounds().pad(0.6), cand = [];
-    for (const r of BG){ if (r[2] && vb.contains([r[0], r[1]])) cand.push(r); }
-    cand.sort((x,y) => y[2]-x[2]);
-    const picked = [], G = new Map(), cell = 0.012;
-    for (const r of cand){
-      const gy = Math.floor(r[0]/cell), gx = Math.floor(r[1]/cell); let clash = false;
-      for (let dy=-1; dy<=1 && !clash; dy++) for (let dx=-1; dx<=1 && !clash; dx++) for (const q of (G.get((gy+dy)+":"+(gx+dx)) || [])) if (distM(r[0],r[1],q[0],q[1]) < 1500){ clash = true; break; }
-      if (clash) continue;
-      const k = gy+":"+gx; if (!G.has(k)) G.set(k, []); G.get(k).push(r); picked.push(r);
-      if (picked.length >= 600) break;
-    }
-    const pts = [];
-    for (const r of picked){ const h = homesNear(r[0], r[1], HOMES_R); if (h && h.ownPct >= 0.5) pts.push({ r, h }); }
-    const showNums = map.getZoom() >= 12 && pts.length <= 120;
-    for (const { r, h } of pts){
-      const p = Math.round(h.ownPct*100), band = OWN_BANDS[Math.min(4, Math.floor((h.ownPct - 0.5)*10))];
-      L.circle([r[0], r[1]], { ...noBubble, renderer: canvasR, radius: HOMES_R, color: band.c, weight: 1.5, opacity: .95, fillColor: band.c, fillOpacity: .5 })
-        .on("click", () => { const me = myDoorsNear(r[0], r[1], HOMES_R);
-          spot(`<b>${p}% homeowners</b> within ${(HOMES_R/MI).toFixed(2)} mi · ${h.own.toLocaleString()} of ${h.occ.toLocaleString()} homes owned<br>Built around ${yrTxt(h.yr)}${h.val ? " · median value " + money(h.val) : ""}<br>You: ${me.n} doors, ${me.talks} talks, ${me.a} appts here.`); }).addTo(layer);
-      if (showNums) L.marker([r[0], r[1]], { interactive:false, keyboard:false, icon: L.divIcon({ className:"pctlbl", html:`${p}%`, iconSize:[44,18], iconAnchor:[22,9] }) }).addTo(layer);
-    }
-    for (const b of OWN_BANDS){ const sp = document.createElement("span"), i = document.createElement("i"); i.style.background = b.c; i.className = "sq"; sp.append(i, b.label); lg.append(sp); }
-    $("mapNote").textContent = (pts.length ? "" : "No areas here with 50%+ homeowners. ") + "Each circle covers about 0.65 mi around its center; areas under 50% homeowners are hidden. US Census 2019–2023." + (showNums || !pts.length ? "" : " Zoom in to see the numbers.");
+    drawOwnership(layer);
+    for (const b of [{ c: OWN_LOW, label: "Under 50%" }, ...OWN_BANDS]){ const sp = document.createElement("span"), i = document.createElement("i"); i.style.background = b.c; i.className = "sq"; sp.append(i, b.label); lg.append(sp); }
+    $("mapNote").textContent = "Share of homes that are owner-occupied, blended across the map. Water and empty land stay clear. US Census 2019–2023. Tap anywhere for the numbers.";
   } else {
     const cells = [...buildCells().values()].filter(c => c.n >= 5);
     const rates = cells.map(c => c.a/c.n), top = Math.max(0.0001, ...rates);
@@ -2000,7 +2094,7 @@ const ZONE_STEPS = [1,1.25,1.5,1.75,2];                // area size in miles, sm
 const ZONE_HOMES = 1500;
 const nearestIdx = (arr, v) => { let b = 0; arr.forEach((x,i) => { if (Math.abs(x-v) < Math.abs(arr[b]-v)) b = i; }); return b; };
 const distIdx = mi => nearestIdx(DIST_STEPS, mi);
-const fmtMi = v => (v < 1 ? ({0.25:"¼",0.5:"½",0.75:"¾"})[v] : v) + (v <= 1 ? " mile" : " miles");
+const fmtMi = v => { v = Math.max(0.25, Math.round(v*4)/4); return (v < 1 ? ({0.25:"¼",0.5:"½",0.75:"¾"})[v] : v) + (v <= 1 ? " mile" : " miles"); };
 const areaMi = v => (v < 1 ? ({0.25:"¼",0.5:"½",0.75:"¾"})[v] : v) + "-mile area";
 const cool = $("cool");
 cool.value = S.settings.coolDays;
@@ -2049,19 +2143,34 @@ function zoneText(z){
 }
 function origin(){ const f = bestFix(); return f ? { lat:f.lat, lng:f.lng, gps:true } : { lat:JAX[0], lng:JAX[1], gps:false }; }
 
+// Smart Search: a full-length map. Suggestions and searched spots are drawn on it; tap one for its details.
+function smartMsg(text){ const c = $("recOut"); c.hidden = false; c.textContent = ""; c.append(el("p","smartmsg",text)); }
 function suggestZones(){
-  const out = $("recOut"); out.textContent = "";
+  $("placeOut").textContent = "";
   if (!onPage("p-picks")) goPage("p-picks");
-  if (!BG){ out.append(emptyBox("Neighborhood data is still loading. Check your connection and tap again.")); return; }
+  if (!BG){ smartMsg("Neighborhood data is still loading. Check your connection and tap again."); return; }
   const o = origin(), R = S.settings.distMi*MI;
-  if (!o.gps) out.append(emptyBox("No GPS yet, so distances are measured from JTB & Philips Hwy."));
   const picks = rankZones(o, R, 3, []);
-  if (!picks.length){ out.append(emptyBox(distM(o.lat,o.lng,JAX[0],JAX[1]) > COVER_MI*MI ? `You're outside the JAX edition's ${COVER_MI}-mile coverage. Search for an area or tap the map, and the app will research a 5-mile radius there.` : "No good areas found nearby. Search a place or tap the map instead.")); return; }
-  const wrap = document.createElement("div"); wrap.className = "recs";
-  picks.forEach((z,i) => { z.name = `Area ${i+1}`; wrap.append(zoneCard(z, i+1, o)); });
-  out.append(wrap);
-  setTimeout(() => drawPlanMap(o, picks, R), 80);
+  if (!picks.length){ smartMsg(distM(o.lat,o.lng,JAX[0],JAX[1]) > COVER_MI*MI ? `You're outside the JAX edition's ${COVER_MI}-mile coverage. Search for an area or tap the map, and the app will research a 5-mile radius there.` : "No good areas found nearby. Search a place or tap the map instead."); return; }
+  picks.forEach((z,i) => { z.name = `Area ${i+1}`; z.mark = i+1; z.origin = o; });
+  smartZones = picks;
+  setTimeout(() => { drawPlanMap(o, picks, R); showZone(picks[0]); }, 80);
   nameZones(picks);
+  if (!o.gps) toast("No GPS yet, so distances are measured from JTB & Philips Hwy.");
+}
+let smartZones = [], smartSel = null;
+function showZone(z){
+  smartSel = z; const c = $("recOut"); c.hidden = false; c.textContent = "";
+  const o = z.origin || origin(), head = el("div","zhead"), n = el("span","zn", String(z.mark || "★")), h = el("h3", null, z.name);
+  z.titleEl = h; head.append(n, h);
+  const dist = el("p","zdist", `${fmtDist(distM(o.lat,o.lng,z.lat,z.lng))} ${bearing(o.lat,o.lng,z.lat,z.lng)}` + (o.gps ? " of you" : " of JTB & Philips Hwy"));
+  const why = el("p","zwhy", zoneText(z));
+  const row = el("div","btnrow"), go = el("a","btn solid","Directions"); go.target = "_blank"; go.rel = "noopener";
+  go.href = "https://www.google.com/maps/dir/?api=1&destination=" + z.lat.toFixed(6) + "," + z.lng.toFixed(6); row.append(go);
+  if (smartZones.length > 1){ const nx = el("button","btn","Next ›"); nx.onclick = () => { const k = smartZones.indexOf(z); const z2 = smartZones[(k+1) % smartZones.length]; showZone(z2); if (recMap) recMap.panTo([z2.lat, z2.lng]); }; row.append(nx); }
+  if (noAreaAt(z.lat, z.lng)) c.append(el("p","warnline","Heads up: inside a no-solicitation area you marked."));
+  c.append(head, dist, why, row);
+  if (recLayer) recLayer.eachLayer(l => { if (l._zone) l.setStyle && l.setStyle({ weight: l._zone === z ? 4 : 2, fillOpacity: l._zone === z ? .22 : .1 }); });
 }
 // best areas within R of o (homeownership, home age, your results, freshness); skips marked no-solicitation spots and any "avoid" areas
 function rankZones(o, R, count, avoid){
@@ -2089,17 +2198,6 @@ function rankZones(o, R, count, avoid){
   for (const z of zones){ if (picks.every(p => distM(p.lat,p.lng,z.lat,z.lng) >= Math.max((p.r+z.r)*MI, sep))) picks.push(z); if (picks.length === avoid.length + count) break; }
   return picks.slice(avoid.length);
 }
-function zoneCard(z, n, o){
-  const r = document.createElement("div"); r.className = "rec zone";
-  const num = document.createElement("div"); num.className = "n num"; num.textContent = n;
-  const body = document.createElement("div");
-  const h = document.createElement("h3"); h.textContent = z.name;
-  z.titleEl = h; z.origin = o;
-  const why = document.createElement("p"); why.textContent = (o ? `${fmtDist(distM(o.lat,o.lng,z.lat,z.lng))} ${bearing(o.lat,o.lng,z.lat,z.lng)} · ` : "") + zoneText(z);
-  r.onclick = () => { if (recMap) recMap.setView([z.lat, z.lng], 13); };
-  body.append(h, why); r.append(num, body);
-  return r;
-}
 async function nameZones(zs){
   for (const z of zs){
     try {
@@ -2107,7 +2205,7 @@ async function nameZones(zs){
       const j = await (await fetch(u, { headers: { "Accept-Language": "en" } })).json(), a = j.address || {};
       const place = a.suburb || a.neighbourhood || a.quarter || a.village || a.town || a.city_district || a.hamlet;
       const city = a.city || a.town || a.county;
-      if (place || city){ z.name = [place, city].filter((v,i,arr) => v && arr.indexOf(v)===i).join(", "); if (z.titleEl) z.titleEl.textContent = z.name; }
+      if (place || city){ z.name = [place, city].filter((v,i,arr) => v && arr.indexOf(v)===i).join(", "); if (z.titleEl && smartSel === z) z.titleEl.textContent = z.name; }
     } catch(e){}
     await new Promise(res => setTimeout(res, 1100));   // OpenStreetMap asks for at most one lookup per second
   }
@@ -2116,7 +2214,8 @@ function drawPlanMap(o, zs, R){
   if (!haveL()) return;
   $("recMap").hidden = false;
   if (!recMap){
-    recMap = L.map("recMap").setView([o.lat,o.lng], 11); tiles(recMap); recLayer = L.layerGroup().addTo(recMap);
+    recMap = L.map("recMap").setView([o.lat,o.lng], 11); tiles(recMap); recLayer = L.layerGroup().addTo(recMap); { const tl = recMap.getContainer().querySelector(".leaflet-top.leaflet-left"), side = document.querySelector("#p-picks .areaside");   // keep + / − below the search panel
+      const fit = () => { tl.style.top = (side.offsetTop + side.offsetHeight + 4) + "px"; }; fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(side); }
     recMap.on("click", e => customZone(e.latlng.lat, e.latlng.lng, "Spot you picked"));
   }
   setTimeout(() => recMap.invalidateSize(), 50);
@@ -2124,39 +2223,35 @@ function drawPlanMap(o, zs, R){
   if (R) L.circle([o.lat,o.lng], { radius:R, color:css("--ink"), weight:1, fill:false, dashArray:"4 6" }).addTo(recLayer);
   L.circleMarker([o.lat,o.lng], { radius:7, color:"#fff", weight:2, fillColor:css("--forest"), fillOpacity:1 }).bindPopup(o.gps ? "You" : "JTB & Philips Hwy").addTo(recLayer);
   zs.forEach((z,i) => {
-    L.circle([z.lat,z.lng], { radius:z.r*MI, color:css("--burg"), weight:3, fillColor:css("--burg"), fillOpacity:.15 }).addTo(recLayer);
-    L.marker([z.lat,z.lng], { icon: L.divIcon({ className:"", html:`<div style="background:${css("--burg")};color:${css("--on-burg")};font:900 15px/26px var(--font);width:26px;text-align:center">${z.mark || (zs.length>1 ? i+1 : "★")}</div>`, iconSize:[26,26] }) }).addTo(recLayer);
+    const c = L.circle([z.lat,z.lng], { radius:z.r*MI, color:css("--burg"), weight:2, fillColor:css("--burg"), fillOpacity:.1, bubblingMouseEvents:false }).on("click", () => showZone(z)).addTo(recLayer); c._zone = z;
+    L.marker([z.lat,z.lng], { icon: L.divIcon({ className:"zmark", html:`<div>${z.mark || (zs.length>1 ? i+1 : "★")}</div>`, iconSize:[34,34], iconAnchor:[17,17] }) }).on("click", () => showZone(z)).addTo(recLayer);
   });
   const pts = [[o.lat,o.lng], ...zs.map(z => [z.lat,z.lng])];
-  if (zs.length) recMap.fitBounds(L.latLngBounds(pts).pad(0.35)); else recMap.setView([o.lat,o.lng], 11);
+  if (zs.length) recMap.fitBounds(L.latLngBounds(pts), { paddingTopLeft:[20, 90], paddingBottomRight:[20, Math.min(240, recMap.getSize().y*0.45)] }); else recMap.setView([o.lat,o.lng], 11);
 }
 async function customZone(lat, lng, label){
-  const out = $("recOut"); out.textContent = "";
+  $("placeOut").textContent = "";
   if (!onPage("p-picks")) goPage("p-picks");
-  if (!BG){ out.append(emptyBox("Neighborhood data is still loading. Try again in a moment.")); return; }
+  if (!BG){ smartMsg("Neighborhood data is still loading. Try again in a moment."); return; }
   if (!hasDataNear(lat, lng)){
-    out.append(emptyBox(distM(lat,lng,JAX[0],JAX[1]) > COVER_MI*MI ? `Outside the ${COVER_MI}-mile JAX coverage. Researching homes within 5 miles of this spot…` : "Researching homes within 5 miles of this spot…"));
-    try { const r = await researchArea(lat, lng); out.textContent = ""; if (r.found) toast(`Researched ${r.found} neighborhoods around this spot. Saved on this phone.`); }
-    catch(e){ out.textContent = ""; out.append(emptyBox("Couldn't research this area. Check your connection and try again.")); return; }
+    smartMsg(distM(lat,lng,JAX[0],JAX[1]) > COVER_MI*MI ? `Outside the ${COVER_MI}-mile JAX coverage. Researching homes within 5 miles of this spot…` : "Researching homes within 5 miles of this spot…");
+    try { const r = await researchArea(lat, lng); if (r.found) toast(`Researched ${r.found} neighborhoods around this spot. Saved on this phone.`); }
+    catch(e){ smartMsg("Couldn't research this area. Check your connection and try again."); return; }
   }
   const z = sizeZone(lat, lng);
-  if (!z.h){ out.append(emptyBox("No homes on record around that spot. Try a spot closer to houses.")); return; }
-  const zone = { lat, lng, r:z.r, h:z.h, mine: myStatsIn(lat, lng, z.r*MI, buildCells()), name: label };
+  if (!z.h){ smartMsg("No homes on record around that spot. Try a spot closer to houses."); return; }
   const o = origin();
+  const zone = { lat, lng, r:z.r, h:z.h, mine: myStatsIn(lat, lng, z.r*MI, buildCells()), name: label, mark: "★", origin: o };
   // 3 suggestions total: your spot plus the 2 best areas near it (within 8 miles)
   const near = rankZones({ lat, lng }, 8*MI, 2, [zone]);
-  zone.mark = "★"; near.forEach((z,i) => { z.name = `Nearby ${i+1}`; z.mark = i+2; });
-  const wrap = document.createElement("div"); wrap.className = "recs";
-  wrap.append(zoneCard(zone, "★", o)); near.forEach((z,i) => wrap.append(zoneCard(z, i+2, o)));
-  if (noAreaAt(lat, lng)) out.append(emptyBox("Heads up: this spot is inside a no-solicitation area you marked."));
-  out.append(wrap);
-  setTimeout(() => drawPlanMap(o, [zone, ...near], 0), 80);
-  nameZones([zone, ...near]);
+  near.forEach((z,i) => { z.name = `Nearby ${i+1}`; z.mark = i+2; z.origin = o; });
+  smartZones = [zone, ...near];
+  setTimeout(() => { drawPlanMap(o, smartZones, 0); showZone(zone); }, 80);
+  nameZones(smartZones);
 }
 $("placeBtn").onclick = async () => {
   const q = $("placeQ").value.trim(), out = $("placeOut"); out.textContent = "";
   if (!q) return;
-  $("recOut").textContent = "";   // the search results take the list's place until one is picked
   try {
     const vb = `${JAX[1]-6},${JAX[0]+5},${JAX[1]+6},${JAX[0]-5}`;
     const res = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=us&viewbox=${vb}&q=${encodeURIComponent(q)}`, { headers: { "Accept-Language": "en" } })).json();
@@ -2571,7 +2666,7 @@ function enterPage(pg){
   if (id === "p-score" || id === "p-history") renderStats();
   if (id === "p-cal") renderCal();
   if (id === "p-appts") renderAppts();
-  if (id === "p-picks"){ if (fix === null) startGPS(); setTimeout(() => { if (!onPage("p-picks")) return; if (!recMap) drawPlanMap(origin(), [], 0); else recMap.invalidateSize(); if (!$("recOut").children.length && !$("placeOut").children.length) suggestZones(); }, 60); }
+  if (id === "p-picks"){ if (fix === null) startGPS(); setTimeout(() => { if (!onPage("p-picks")) return; if (!recMap) drawPlanMap(origin(), [], 0); else recMap.invalidateSize(); if ($("recOut").hidden && !$("placeOut").children.length) suggestZones(); }, 60); }
 }
 function slot(u){ u.forEach((p, k) => p.dataset.slot = u.length === 1 ? "solo" : k === 0 ? "left" : "right"); document.documentElement.dataset.spread = u.map(p => p.id).join("+"); }
 function goPage(target, opts){
@@ -2623,7 +2718,7 @@ layoutCheck();
 window.doorstepGo = t => (t === "p-look" || t === "p-rules") ? openSettings(t === "p-rules" ? "setBackup" : "setColors") : goPage(t);   // used by the automated checks
 window.doorstepTest = { zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 3, []).map(z => [z.lat, z.lng]), inNoArea: (lat, lng) => !!noAreaAt(lat, lng),
   centerOnHomesCircle: () => { let c = null; layer.eachLayer(l => { if (!c && l.getRadius && l.getRadius() === HOMES_R) c = l.getLatLng(); }); if (c){ map.setView(c, 14, { animate:false }); map.panBy([0, map.getSize().y*0.22], { animate:false }); } return !!c; },
-  unit: () => UNITS[unitIdx].map(p => p.id) };
+  unit: () => UNITS[unitIdx].map(p => p.id), map: () => map };
 
 // ---------- vertical page swiping ----------
 (function(){
@@ -2681,7 +2776,7 @@ window.doorstepTest = { zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 
 // ---------- settings screen (gear, top right) ----------
 function openSettings(section){
   $("settings").hidden = false; document.documentElement.classList.add("setopen");
-  renderBackupInfo(); renderSafety(); renderGpsSetting(); renderSideSetting(); showSliders();
+  renderBackupInfo(); renderSafety(); renderGpsSetting(); showSliders();
   const b = $("setBody"); b.scrollTop = 0;
   if (section){ const t = $(section); if (t) setTimeout(() => b.scrollTo({ top: t.offsetTop - 8, behavior: "smooth" }), 30); }
 }
@@ -2700,10 +2795,7 @@ $("gpsSwitch").onclick = () => {
   renderGpsSetting();
 };
 $("gpsRecal").onclick = recalibrateGPS;
-function renderSideSetting(){ const on = S.settings.sideways !== false; $("sideSwitch").setAttribute("aria-checked", on);
-  $("sideState").textContent = on ? "On: hold the phone sideways to see two pages at once." : "Off: the app stays upright."; }
-$("sideSwitch").onclick = () => { S.settings.sideways = S.settings.sideways === false; save(); applyOrientation(); renderSideSetting();
-  toast(S.settings.sideways ? "Sideways on. Turn the phone to see two pages at once." : "The app stays upright now."); };
+
 // apply the Luxury typography style (the only style for now)
 function applyStyle(){ document.body.classList.add("style-lux"); }
 applyStyle();
