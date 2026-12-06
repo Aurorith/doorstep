@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Doorstep</title>
-<meta name="theme-color" content="#E5C9B9">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -18,7 +18,7 @@
 <style>
 /* Swiss grid, Clay palette: seafoam ground 40%, taupe panels 30%, forest ink 20%, burgundy accent 10%. */
 :root{
-  --sea:#E5C9B9; --taupe:#78394D; --forest:#A49AB5; --burg:#383735; --ink:#383735;
+  --sea:#FFFFFF; --taupe:#E8E8E6; --forest:#111111; --burg:#E2231A; --ink:#111111;
   --on-forest:#111111; --on-burg:#ffffff; --on-taupe:#ffffff; --on-ink:#ffffff;
   --bg:var(--sea); --fg:var(--ink); --muted:#5a5552; --rule:rgba(56,55,53,.28); --panel:var(--taupe);
   --red:var(--burg); --blue:var(--forest); --gray:var(--taupe); --ok:var(--forest); --warn:#8a5a12; --bad:var(--burg);
@@ -608,7 +608,7 @@ body.style-lux #p-knock .knock b{font-size:40px!important}
 body.style-lux #p-knock .knock span{font-size:11px!important;letter-spacing:.14em}
 #p-knock .knocks{grid-template-rows:1fr 1fr 1.1fr auto}
 /* small keys: no soliciting + rental side by side */
-.smallkeys{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.smallkeys{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .smallkeys .btn{min-height:42px;justify-content:center!important;text-align:center}
 .rentkey{--key:var(--bg);display:flex;align-items:center;gap:8px;justify-content:center;width:100%;padding:8px 12px!important;text-transform:none;letter-spacing:0;font-size:14px;color:#2f6fd6;border-color:#2f6fd6;background-color:color-mix(in srgb, #2f6fd6 8%, var(--bg))}
 .rentkey .nosym{font-size:20px;font-weight:900;line-height:1}
@@ -735,8 +735,8 @@ html.land .calgrid{gap:3px;margin-top:6px} html.land .calnav{width:36px;height:3
 @media (max-height:700px){ #p-knock .alltime{padding:4px} #p-knock .alltime b{font-size:16px} body.style-lux #p-knock .alltime b{font-size:19px} .smallkeys .btn{min-height:34px} .bottombar{gap:8px;margin-top:8px} #p-map .spot{min-height:60px} }
 .seg button{font-size:12px}
 /* sideways */
-html.land[data-spread="p-knock+p-today"] .page[data-slot="left"]{right:43%}
-html.land[data-spread="p-knock+p-today"] .page[data-slot="right"]{left:57%}
+html.land #p-knock[data-slot="left"]{right:43%}
+html.land #p-today[data-slot="right"]{left:57%}
 html.land #p-knock .clockbtns{gap:6px} html.land #p-knock .clockbtns .btn,html.land #p-knock .clockbtn{padding:7px 9px!important;font-size:11px!important;letter-spacing:.06em!important;min-width:0}
 html.land #p-knock .clock .label{font-size:8.5px;letter-spacing:.06em}
 html.land #p-knock .nearby small{display:none}
@@ -836,10 +836,10 @@ html.darkbg #p-map .mapside{border-color:rgba(255,255,255,.18)}
 
 /* ===== v19 ===== */
 /* more see-through glass */
-.sheet{background:color-mix(in srgb, var(--bg) 40%, transparent)!important;backdrop-filter:blur(18px) saturate(1.8);-webkit-backdrop-filter:blur(18px) saturate(1.8)}
+.sheet{background:color-mix(in srgb, var(--bg) 20%, transparent)!important;backdrop-filter:blur(18px) saturate(1.8);-webkit-backdrop-filter:blur(18px) saturate(1.8)}
 .sheetbg{background:rgba(0,0,0,.10)!important}
-html:not(.land) #p-map .mapside{background:color-mix(in srgb, var(--bg) 32%, transparent)!important;backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8)}
-.glass{background:color-mix(in srgb, var(--bg) 34%, transparent);backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8);
+html:not(.land) #p-map .mapside{background:color-mix(in srgb, var(--bg) 16%, transparent)!important;backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8)}
+.glass{background:color-mix(in srgb, var(--bg) 17%, transparent);backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8);
   border:1px solid rgba(255,255,255,.5);border-radius:18px;box-shadow:0 12px 30px -8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.6)}
 html.darkbg .glass{border-color:rgba(255,255,255,.18)}
 /* Smart Search: full-length map, tools floating at the top, the picked area's details at the bottom */
@@ -864,6 +864,46 @@ html.land #p-picks{display:flex!important} html.land #p-picks .areaside{grid-col
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 .smart .areatools{flex-wrap:wrap} .smart .areatools>.btn{flex:1 1 100%}
 @media (max-height:800px){ #p-score .scorehead{margin-top:7px} #p-score .kpis{margin-top:8px} }
+/* v20: attached paging, edge swipe strips, touchable dots, Today's appointments button */
+.edgeswipe{position:absolute;top:0;bottom:0;width:16px;z-index:4;touch-action:none}
+.edgeswipe.l{left:0} .edgeswipe.r{right:0}
+html.land .edgeswipe.l{display:none}
+.dots{pointer-events:auto;right:0;padding:14px 8px 14px 14px;touch-action:none;z-index:6;cursor:pointer}
+html.land .dots{right:0}
+.sched .apptsbtn{display:flex;justify-content:center;width:100%;margin-top:8px;padding:8px 10px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheetappts{max-height:62vh;overflow-y:auto}
+.subseg{margin:0 0 8px} .subseg button{font-size:10px;padding:7px 2px;letter-spacing:.06em}
+body.style-lux .subseg button{letter-spacing:.08em;font-size:9.5px}
+/* v20: minimize the map info box; Smart Search close button */
+#p-map .mapside{position:relative}
+.minbtn{position:absolute;top:6px;right:8px;z-index:3;width:30px;height:30px;border-radius:50%;border:1px solid color-mix(in srgb, var(--fg) 30%, transparent);background:color-mix(in srgb, var(--bg) 55%, transparent);color:var(--fg);font:700 18px/1 var(--font);display:grid;place-items:center;padding:0}
+.mapside > .subseg{margin-right:36px} .mapside > .legend{padding-right:36px} .mapside > .subseg:not([hidden]) ~ .legend{padding-right:0}
+.mapside.min > :not(.minbtn):not(#smSeg){display:none!important}
+.mapside.min{padding-top:6px!important;padding-bottom:6px!important;min-height:42px}
+.mapside.min #smSeg{margin:0;margin-right:38px}
+html:not(.land) #p-map .mapside.min{left:auto;right:28px;width:46px;height:46px;min-height:0;padding:0!important;border-radius:50%}
+html:not(.land) #p-map .mapside.min .minbtn{top:7px;right:7px}
+html:not(.land) #p-map .mapside.min:has(#smSeg:not([hidden])){left:24px;width:auto;height:auto;padding:6px 12px!important;border-radius:18px}
+html:not(.land) #p-map .mapside.min:has(#smSeg:not([hidden])) .minbtn{top:50%;transform:translateY(-50%);right:8px}
+html.land #p-map .mapside.min{align-self:start}
+.zhead{position:relative;padding-right:38px}
+.zclose{position:absolute;top:-2px;right:-4px;width:34px;height:34px;border-radius:50%;border:1px solid color-mix(in srgb, var(--fg) 30%, transparent);background:color-mix(in srgb, var(--bg) 55%, transparent);color:var(--fg);font:400 24px/1 var(--font);display:grid;place-items:center;padding:0}
+.boughtkey{color:#b06f00;border-color:#d98a00;background-color:color-mix(in srgb, #d98a00 9%, var(--bg))}
+html.darkbg .boughtkey{color:#ffc35c;border-color:#ffc35c}
+.smallkeys{grid-template-columns:repeat(3,minmax(0,1fr))}
+.smallkeys .btn{padding:6px 6px!important;font-size:12.5px;gap:5px;line-height:1.1;min-width:0;white-space:normal!important}
+@media (max-width:400px){ .smallkeys .btn{font-size:11.5px;gap:4px;padding:5px 4px!important} .smallkeys .btn .nosym{font-size:15px} }
+.smallkeys .btn .nosym{font-size:17px}
+.smallkeys .btn em{font-style:normal}
+/* v20: palettes */
+.presetwrap{position:relative} .presetwrap.on .preset{outline:3px solid var(--fg);outline-offset:2px}
+.preset.custom{display:grid;place-items:center;font:300 30px/1 var(--font);color:var(--fg);background:repeating-linear-gradient(45deg, color-mix(in srgb, var(--fg) 6%, transparent) 0 6px, transparent 6px 12px)}
+.restoreall{grid-column:1 / -1;justify-self:start;margin-top:4px}
+.custombox{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
+.namefield{margin-top:10px;display:flex;flex-direction:column;gap:4px} .namefield input{padding:10px 12px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--fg);font:inherit}
+#driveRow{margin-top:4px}
+.subseg .sh{display:none}
+@media (max-width:400px){ .subseg .lg{display:none} .subseg .sh{display:inline} }
 </style>
 </head>
 <body>
@@ -899,6 +939,7 @@ html.land #p-picks{display:flex!important} html.land #p-picks .areaside{grid-col
     <div class="smallkeys">
       <button class="btn signkey" id="signKey" aria-label="No-soliciting sign"><span class="nosym" aria-hidden="true">⊘</span><em> No soliciting</em></button>
       <button class="btn rentkey" id="rentKey" aria-label="Rental"><span class="nosym" aria-hidden="true">⌂</span><em> Rental</em></button>
+      <button class="btn rentkey boughtkey" id="boughtKey" aria-label="Recently purchased product"><span class="nosym" aria-hidden="true">✓</span><em> Recently bought</em></button>
     </div>
     <div class="undoslide" id="undoSlide">
       <span class="ustxt" id="undoInfo">Nothing to undo yet</span>
@@ -910,7 +951,7 @@ html.land #p-picks{display:flex!important} html.land #p-picks .areaside{grid-col
 
   <!-- KNOCK 2 -->
   <section class="page" id="p-today" data-cat="knock" data-title="Today" hidden>
-    <div class="sched" id="sched"><div class="schedhead"><span class="label">Today's schedule</span><button class="linkbtn" id="allAppts">All appointments ›</button></div><div id="schedList"></div></div>
+    <div class="sched" id="sched"><div class="schedhead"><span class="label">Today's schedule</span></div><div id="schedList"></div><button class="btn apptsbtn" id="allAppts">Today's appointments</button></div>
     <div class="strip">
       <div><div class="label">Doors</div><div class="v num" id="tDoors">0</div></div>
       <div><div class="label">Talks</div><div class="v num" id="tTalks">0</div><div class="goalbar"><i id="gTalks"></i></div></div>
@@ -920,20 +961,23 @@ html.land #p-picks{display:flex!important} html.land #p-picks .areaside{grid-col
     <p class="note goalnote" id="goalNote" role="button" tabindex="0"></p>
   </section>
 
-  <section class="page" id="p-appts" data-cat="knock" data-title="Appointments" hidden>
-    <div class="apptlist grow" id="apptList"></div>
-    <p class="note">Today's appointments. Earlier days are in the Calendar. Customer details are erased after 7 days.</p>
-  </section>
 
   <!-- MAP -->
   <section class="page" id="p-map" data-cat="map" data-title="Where you win" hidden>
     <div class="seg" role="group" aria-label="Map mode">
       <button id="mDots" aria-pressed="true">DataMap</button>
       <button id="mHeat" aria-pressed="false">DeepDive</button>
-      <button id="mHomes" aria-pressed="false">Ownership%</button>
+      <button id="mHomes" aria-pressed="false">Smart Map</button>
     </div>
     <div class="map grow" id="map"></div>
-    <div class="mapside">
+    <div class="mapside" id="mapSide">
+    <button class="minbtn" id="sideMin" aria-label="Minimize info" aria-expanded="true"><span aria-hidden="true">–</span></button>
+    <div class="seg subseg" id="ddSeg" role="group" aria-label="DeepDive area size" hidden>
+      <button data-mi="0.25" aria-pressed="false">¼ mi</button><button data-mi="0.5" aria-pressed="true">½ mi</button><button data-mi="1" aria-pressed="false">1 mi</button><button data-mi="2" aria-pressed="false">2 mi</button>
+    </div>
+    <div class="seg subseg" id="smSeg" role="group" aria-label="Smart Map layer" hidden>
+      <button data-sm="own" aria-pressed="true"><span class="lg">Ownership%</span><span class="sh">Own%</span></button><button data-sm="age" aria-pressed="false"><span class="lg">Home Age</span><span class="sh">Age</span></button><button data-sm="dens" aria-pressed="false">Density</button><button data-sm="all" aria-pressed="false">All</button>
+    </div>
     <div class="legend" id="legend"></div>
     <div class="spot" id="spotBox"><div class="label">This spot</div><p class="note" id="spotTxt">Tap a door, block or circle on the map to see its stats here.</p></div>
     <p class="note" id="mapNote"></p>
@@ -982,7 +1026,7 @@ html.land #p-picks{display:flex!important} html.land #p-picks .areaside{grid-col
     <div class="calgrid grow" id="calGrid"></div>
   </section>
 
-  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="edgeswipe l" aria-hidden="true"></div><div class="edgeswipe r" aria-hidden="true"></div><div class="dots" id="dots" aria-label="Pages: slide along to jump"></div>
   </main>
 
   <nav class="tabs" role="tablist">
@@ -999,14 +1043,19 @@ html.land #p-picks{display:flex!important} html.land #p-picks .areaside{grid-col
     <section class="setsec" id="setColors">
       <div class="label">Colors</div>
       <div class="presets" id="presets"></div>
-      <p class="note">Or pick any four colors. Text adjusts on its own so it stays readable.</p>
+      <p class="note">Tap a palette to use it. Tap ✕ to delete one (Swiss, the main palette, stays). Tap Custom to make your own.</p>
+      <div class="custombox" id="customBox" hidden>
+      <div class="label">Custom palette</div>
+      <p class="note">Pick four colors. The app changes as you pick; text adjusts on its own so it stays readable.</p>
       <div class="swatches">
         <label class="swatch">Background<input type="color" id="c1"></label>
         <label class="swatch">Panels<input type="color" id="c2"></label>
         <label class="swatch">Main<input type="color" id="c3"></label>
         <label class="swatch">Accent<input type="color" id="c4"></label>
       </div>
-      <div class="btnrow"><button class="btn solid" id="saveColors">Save colors</button></div>
+      <label class="swatch namefield">Name<input type="text" id="customName" maxlength="24" placeholder="My colors"></label>
+      <div class="btnrow"><button class="btn solid" id="saveColors">Save palette</button><button class="btn" id="cancelColors">Cancel</button></div>
+      </div>
     </section>
     <section class="setsec" id="setGps">
       <div class="label">GPS</div>
@@ -1036,15 +1085,15 @@ html.land #p-picks{display:flex!important} html.land #p-picks .areaside{grid-col
     <section class="setsec" id="setBackup">
       <div class="label">Backup</div>
       <p class="note" id="backupInfo"></p>
+      <div class="btnrow" id="driveRow"><button class="btn solid drivebtn" id="driveBtn">Connect Google Drive</button></div>
       <div class="btnrow">
-        <button class="btn solid" id="exportBtn">Back up now</button>
-        <button class="btn" id="restoreBtn">Restore backup</button>
+        <button class="btn solid" id="exportBtn">Save</button>
+        <button class="btn" id="restoreBtn">Restore</button>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
         <button class="btn danger" id="wipeBtn">Erase all</button>
       </div>
       <div id="safetyBox" class="safetybox" hidden></div>
-      <div id="wipeConfirm" class="empty" hidden>Erase every knock and shift on this phone? This can't be undone.
-        <div class="btnrow"><button class="btn danger" id="wipeYes">Yes, erase</button><button class="btn" id="wipeNo">Cancel</button></div></div>
+      <div id="wipeConfirm" hidden></div>
     </section>
   </div>
 </div>
@@ -1065,14 +1114,14 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 // ---------- storage ----------
 // knocks: [t(ms), type, lat*1e6, lng*1e6, accuracy m]
 const START_GOALS = { talks: 15, appts: 3 };   // where the daily goal popup starts; goals never carry over
-const DEFAULT_COLORS = ["#E5C9B9","#78394D","#A49AB5","#383735"];
-// knocks[5] (appointments): { at, names, addr, phone, notified, cal, sold: { amt, t } }  · rentals/signs: [t, lat*1e6, lng*1e6, acc]
-const blank = () => ({ knocks: [], shifts: [], signs: [], rentals: [], noAreas: [], day: null, settings: { style: "lux", distMi: 25, coolDays: 14, matchFt: 40, gpsOff: false, colors: DEFAULT_COLORS.slice() } });
+const DEFAULT_COLORS = ["#FFFFFF","#E8E8E6","#111111","#E2231A"];   // Swiss, the main palette
+// knocks[5] (appointments): { at, names, addr, phone, notified, cal, sold: { amt, t } }  · rentals/signs/bought: [t, lat*1e6, lng*1e6, acc]
+const blank = () => ({ knocks: [], shifts: [], signs: [], rentals: [], bought: [], noAreas: [], day: null, settings: { style: "lux", distMi: 25, coolDays: 14, matchFt: 40, gpsOff: false, colors: DEFAULT_COLORS.slice() } });
 let S;
 // ---- update safety ----
 // APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
 // exactly as the previous version left it, so an update can always be undone from Settings.
-const APP_VERSION = 19, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
+const APP_VERSION = 20, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
@@ -1089,7 +1138,7 @@ function load(){
   S.settings = S.settings || {}; S.settings.style = "lux";   // Luxury typography is the only style for now
   S.settings = Object.assign(blank().settings, S.settings || {});
   if (!Array.isArray(S.settings.colors) || S.settings.colors.length !== 4) S.settings.colors = DEFAULT_COLORS.slice();
-  S.knocks = S.knocks || []; S.shifts = S.shifts || []; S.signs = S.signs || []; S.rentals = S.rentals || []; S.noAreas = S.noAreas || []; S.day = S.day || null; S.goalLog = S.goalLog || {};
+  S.knocks = S.knocks || []; S.shifts = S.shifts || []; S.signs = S.signs || []; S.rentals = S.rentals || []; S.bought = S.bought || []; S.noAreas = S.noAreas || []; S.day = S.day || null; S.goalLog = S.goalLog || {};
   // GPS decides "same house" now (the "next house?" picker is gone); retired settings are dropped
   S.settings.matchFt = 40; delete S.settings.gapFt; delete S.settings.aiCustomers;
   if (S.day && S.day.goals && !S.goalLog[S.day.date]) S.goalLog[S.day.date] = S.day.goals;   // goals set before scorecards existed
@@ -1101,7 +1150,10 @@ function purgeCustomerInfo(){
   for (const k of (S.knocks || [])){ const a = k[5]; if (a && typeof a === "object" && Math.max(a.at || 0, k[0]) < cut && (a.names || a.addr || a.phone || a.notes)){ k[5] = { at: a.at, notified: true, erased: true }; if (a.sold) k[5].sold = a.sold; n++; } }
   return n;
 }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast("Couldn't save. Phone storage may be full."); } }
+function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast("Couldn't save. Phone storage may be full."); } }
+// everything saves on the phone right away; with Google Drive connected, the Drive save file follows a few seconds later
+let dirty = false, autoT = null;
+function save(){ saveLocal(); dirty = true; if (typeof autoDrive === "function"){ clearTimeout(autoT); autoT = setTimeout(autoDrive, 20000); } }
 load();
 try { localStorage.removeItem("doorstep.ai"); } catch(e){}   // the Ask (Gemini) page was removed: its saved key goes too
 purgeCustomerInfo(); save();   // records this version right away (so the before-update copy is only made once)
@@ -1109,7 +1161,8 @@ setInterval(() => { if (purgeCustomerInfo()) save(); }, 3600000);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 
 // ---------- colors ----------
-const PRESETS = [["Parisian Affair", DEFAULT_COLORS], ["Seafoam", ["#93C9B5","#B5A18C","#36594C","#78394D"]], ["Swiss", ["#FFFFFF","#E8E8E6","#111111","#E2231A"]],
+const MAIN_PALETTE = "Swiss";
+const PRESETS = [["Swiss", DEFAULT_COLORS], ["Parisian Affair", ["#E5C9B9","#78394D","#A49AB5","#383735"]], ["Seafoam", ["#93C9B5","#B5A18C","#36594C","#78394D"]],
   ["Harbor", ["#DCE6F0","#B9C7D6","#1F3B5C","#C8962E"]], ["Night", ["#15171C","#2A2F38","#5B8CFF","#FF5A6E"]], ["Sage", ["#E7EDE4","#9DB39A","#3E5A48","#C0703F"]],
   // [background, panels, main, accent]
   ["Imperial Deco", ["#F2E8D5","#175C50","#C6A15B","#171717"]], ["Venetian Noir", ["#EDE0D4","#702F45","#C49A6C","#191719"]],
@@ -1244,13 +1297,14 @@ function checkNearby(){
     el.append(sm); return;
   }
   el.classList.remove("stop");
-  const hit = recentNear(fix.lat, fix.lng, fix.acc), rent = signNear(fix.lat, fix.lng, fix.acc, S.rentals);
-  if (!hit && !rent) { el.hidden = true; return; }
+  const hit = recentNear(fix.lat, fix.lng, fix.acc), rent = signNear(fix.lat, fix.lng, fix.acc, S.rentals), got = signNear(fix.lat, fix.lng, fix.acc, S.bought);
+  if (!hit && !rent && !got) { el.hidden = true; return; }
   el.hidden = false;
   el.textContent = "";
-  el.append(hit ? "Already knocked here " + ago(Date.now()-hit.k.t) : "Rental at this house");
+  el.append(hit ? "Already knocked here " + ago(Date.now()-hit.k.t) : got ? "Recently bought at this house" : "Rental at this house");
   const s = document.createElement("small");
-  s.textContent = hit ? TYPES[hit.k.type] + (rent ? " · rental" : "") + " · " + Math.round(hit.d/FT) + " ft away. Your revisit wait is " + S.settings.coolDays + " days." : `You marked it ${ago(Date.now()-rent.g[0])}. Renters usually can't buy windows.`;
+  s.textContent = hit ? TYPES[hit.k.type] + (got ? " · recently bought" : rent ? " · rental" : "") + " · " + Math.round(hit.d/FT) + " ft away. Your revisit wait is " + S.settings.coolDays + " days."
+    : got ? `You marked it ${ago(Date.now()-got.g[0])}. They recently bought the product, so skip it for now.` : `You marked it ${ago(Date.now()-rent.g[0])}. Renters usually can't buy windows.`;
   el.append(s);
 }
 
@@ -1320,8 +1374,8 @@ function logKnock(type){
   if (type === "a") apptSheet(lastIdx);
 }
 function lastAction(){
-  const k = S.knocks[S.knocks.length-1], g = S.signs[S.signs.length-1], rn = S.rentals[S.rentals.length-1];
-  const c = [k && { list: "knocks", t: k[0], label: TYPES[k[1]] }, g && { list: "signs", t: g[0], label: "No-soliciting sign" }, rn && { list: "rentals", t: rn[0], label: "Rental" }].filter(Boolean).sort((a,b) => b.t - a.t)[0];
+  const k = S.knocks[S.knocks.length-1], g = S.signs[S.signs.length-1], rn = S.rentals[S.rentals.length-1], bo = S.bought[S.bought.length-1];
+  const c = [k && { list: "knocks", t: k[0], label: TYPES[k[1]] }, g && { list: "signs", t: g[0], label: "No-soliciting sign" }, rn && { list: "rentals", t: rn[0], label: "Rental" }, bo && { list: "bought", t: bo[0], label: "Recently bought" }].filter(Boolean).sort((a,b) => b.t - a.t)[0];
   return c && c.t >= dayStart() ? c : null;
 }
 function renderUndo(){
@@ -1348,6 +1402,7 @@ function markHouse(list, msg){
 }
 $("signKey").onclick = () => markHouse("signs", "No-soliciting sign marked. The app will warn you here.");
 $("rentKey").onclick = () => markHouse("rentals", "Marked as a rental. It shows on your DataMap.");
+$("boughtKey").onclick = () => markHouse("bought", "Marked: recently bought the product. It shows on your DataMap.");
 // water-droplet sound for the three knock keys (made on the fly; silent when the phone is on mute)
 let AC = null;
 function drip(){
@@ -1564,28 +1619,47 @@ function renderStats(){
   const pick = () => { S.settings.colors[i] = $(id).value; applyColors(S.settings.colors); save(); };
   $(id).addEventListener("input", pick); $(id).addEventListener("change", pick);
 });
-function presetButton(name, cs, mine, idx){
+function presetButton(name, cs, del){
   const wrap = el("div","presetwrap");
   const b = document.createElement("button"); b.className = "preset"; b.title = name; b.setAttribute("aria-label", "Use " + name + " colors");
   for (const c of cs){ const i = document.createElement("i"); i.style.background = c; b.append(i); }
-  b.onclick = () => { S.settings.colors = cs.slice(); save(); syncColors(); toast(name + " colors on."); };
-  wrap.append(b, el("span","presetname", name));
-  if (mine){ const x = el("button","presetdel","✕"); x.setAttribute("aria-label","Delete " + name); x.onclick = () => { S.settings.myColors.splice(idx,1); save(); renderPresets(); toast(name + " deleted."); }; wrap.append(x); }
+  if (S.settings.colors.join().toLowerCase() === cs.join().toLowerCase()) wrap.classList.add("on");
+  b.onclick = () => { S.settings.colors = cs.slice(); save(); syncColors(); renderPresets(); toast(name + " colors on."); };
+  wrap.append(b, el("span","presetname", name + (name === MAIN_PALETTE ? " · main" : "")));
+  if (del){ const x = el("button","presetdel","✕"); x.setAttribute("aria-label","Delete " + name); x.onclick = () => askDelete(name, del); wrap.append(x); }
   return wrap;
 }
-function renderPresets(){
-  const box = $("presets"); box.textContent = "";
-  (S.settings.myColors || []).forEach((m,i) => box.append(presetButton(m.name, m.colors, true, i)));
-  for (const [name, cs] of PRESETS) box.append(presetButton(name, cs, false));
+function askDelete(name, del){
+  const yes = el("button","btn danger","Delete"), no = el("button","btn","Keep it"), row = el("div","btnrow");
+  yes.onclick = () => { del(); save(); closeSheet(); renderPresets(); toast(name + " deleted."); }; no.onclick = closeSheet; row.append(yes, no);
+  openSheet(`Delete ${name}?`, [el("p",null,"It comes off your list of palettes. The colors you're using now stay on."), row]);
 }
+function renderPresets(){
+  const box = $("presets"); box.textContent = ""; const hid = S.settings.hiddenPresets || [];
+  const [main, ...rest] = PRESETS;
+  box.append(presetButton(main[0], main[1], null));
+  (S.settings.myColors || []).forEach((m, i) => box.append(presetButton(m.name, m.colors, () => { S.settings.myColors.splice(i, 1); })));
+  for (const [name, cs] of rest) if (!hid.includes(name)) box.append(presetButton(name, cs, () => { S.settings.hiddenPresets = (S.settings.hiddenPresets || []).concat(name); }));
+  const wrap = el("div","presetwrap"), c = el("button","preset custom"); c.setAttribute("aria-label","Make a custom palette"); c.innerHTML = "<span aria-hidden='true'>+</span>";
+  c.onclick = openCustom; wrap.append(c, el("span","presetname","Custom")); box.append(wrap);
+  if (hid.length){ const r = el("button","linkbtn restoreall", `Bring back deleted palettes (${hid.length})`); r.onclick = () => { S.settings.hiddenPresets = []; save(); renderPresets(); }; box.append(r); }
+}
+let customBefore = null;
+function openCustom(){
+  customBefore = S.settings.colors.slice(); $("customBox").hidden = false;
+  $("customName").value = ""; $("customName").placeholder = "My colors " + ((S.settings.myColors || []).length + 1);
+  syncColors(); setTimeout(() => $("customBox").scrollIntoView({ behavior: "smooth", block: "center" }), 30);
+}
+$("cancelColors").onclick = () => { if (customBefore){ S.settings.colors = customBefore; save(); syncColors(); } customBefore = null; $("customBox").hidden = true; renderPresets(); };
 $("saveColors").onclick = () => {
   S.settings.myColors = S.settings.myColors || [];
+  const name = ($("customName").value.trim() || $("customName").placeholder).slice(0, 24);
   const same = S.settings.myColors.find(m => m.colors.join() === S.settings.colors.join());
   if (same){ toast(`Already saved as ${same.name}.`); return; }
-  const name = "My colors " + (S.settings.myColors.length + 1);
   S.settings.myColors.unshift({ name, colors: S.settings.colors.slice() });
-  S.settings.myColors = S.settings.myColors.slice(0, 8);
-  save(); renderPresets(); toast(`Saved as ${name}. Your colors stay on after you close the app.`);
+  S.settings.myColors = S.settings.myColors.slice(0, 20);
+  customBefore = null; $("customBox").hidden = true;
+  save(); renderPresets(); toast(`Saved ${name} to your palettes.`);
 };
 renderPresets();
 function syncColors(){ applyColors(S.settings.colors); ["c1","c2","c3","c4"].forEach((id,i) => $(id).value = S.settings.colors[i]); if (map) renderMap(); }
@@ -1603,8 +1677,9 @@ function loadGIS(){
   return gisReady = gisReady || new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = res; sc.onerror = () => { gisReady = null; rej(new Error("gis")); }; document.head.append(sc); });
 }
 // must be called from a tap (Google opens its sign-in window)
-async function driveToken(){
+async function driveToken(quiet){
   if (driveTok && driveTok.exp > Date.now() + 60000) return driveTok.t;
+  if (quiet) throw Object.assign(new Error("needs a tap"), { quiet: true });   // auto-save never pops up a Google window
   await loadGIS();
   return new Promise((res, rej) => {
     const c = google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: DRIVE_SCOPE,
@@ -1628,11 +1703,28 @@ async function driveFindFile(tok){
   if (!r.ok) throw Object.assign(new Error("list " + r.status), { status: r.status });
   const j = await r.json(); return (j.files && j.files[0] && j.files[0].id) || null;
 }
-async function driveBackup(){
-  const tok = await driveToken(), json = JSON.stringify(S);
+// the "DoorStep" folder in the user's Drive (made by the app the first time it connects)
+const DRIVE_FOLDER = "DoorStep";
+async function driveFolder(tok){
+  if (S.settings.driveFolderId){
+    const r = await driveFetch(`https://www.googleapis.com/drive/v3/files/${S.settings.driveFolderId}?fields=id,trashed`, {}, tok);
+    if (r.ok){ const j = await r.json(); if (!j.trashed) return j.id; }
+  }
+  const q = encodeURIComponent(`name='${DRIVE_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const l = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id)`, {}, tok);
+  if (l.ok){ const j = await l.json(); if (j.files && j.files[0]) return S.settings.driveFolderId = j.files[0].id; }
+  const r = await driveFetch("https://www.googleapis.com/drive/v3/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: DRIVE_FOLDER, mimeType: "application/vnd.google-apps.folder" }) }, tok);
+  if (!r.ok) throw Object.assign(new Error("folder " + r.status), { status: r.status });
+  return S.settings.driveFolderId = (await r.json()).id;
+}
+// opts.auto: auto-save (never opens Google's window, no message) · opts.noToast: caller shows its own message
+async function driveBackup(opts){
+  opts = opts || {};
+  const tok = await driveToken(!!opts.auto), json = JSON.stringify(S);
   let id = await driveFindFile(tok);
   if (!id){
-    const meta = { name: BACKUP_NAME, mimeType: "application/json" }, bd = "doorstep" + Date.now();
+    const folder = await driveFolder(tok);
+    const meta = { name: BACKUP_NAME, mimeType: "application/json", parents: [folder] }, bd = "doorstep" + Date.now();
     const body = `--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${json}\r\n--${bd}--`;
     const r = await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", { method: "POST", headers: { "Content-Type": "multipart/related; boundary=" + bd }, body }, tok);
     if (!r.ok) throw Object.assign(new Error("create " + r.status), { status: r.status });
@@ -1641,8 +1733,8 @@ async function driveBackup(){
     const r = await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&fields=id`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: json }, tok);
     if (!r.ok) throw Object.assign(new Error("update " + r.status), { status: r.status });
   }
-  S.settings.driveLinked = true; S.settings.driveFileId = id; S.settings.lastBackup = Date.now(); save(); renderBackupInfo();
-  toast("Backed up to Google Drive (\u201cDoorStep backup\u201d).");
+  S.settings.driveLinked = true; S.settings.driveFileId = id; S.settings.lastBackup = Date.now(); saveLocal(); renderBackupInfo(); dirty = false;
+  if (!opts.auto && !opts.noToast) toast("Saved to Google Drive (DoorStep folder).");
 }
 async function driveRestore(){
   const tok = await driveToken(), id = await driveFindFile(tok);
@@ -1652,27 +1744,41 @@ async function driveRestore(){
   S.settings.driveFileId = id; restoreFromText(await r.text());
 }
 const driveOn = () => !!GOOGLE_CLIENT_ID;
+// auto-save to Drive (only while Google's sign-in from this session is still good; it lasts about an hour, a tap renews it)
+async function autoDrive(){
+  if (!dirty || !driveOn() || !S.settings.driveLinked || !navigator.onLine) return;
+  try { await driveBackup({ auto: true }); } catch(e){ /* will try again after the next change, or on Save */ }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") autoDrive(); });
+// Connect Google Drive: shown until connected
+function renderDriveRow(){ const r = $("driveRow"); if (r) r.hidden = !!(driveOn() && S.settings.driveLinked); }
+function connectDrive(after, fromSave){
+  if (!driveOn()){
+    openSheet("Google Drive", [el("p",null,"The Google Drive connection isn't switched on in this version yet. Until it is, Save sends a file you can put in Google Drive from your phone's share menu.")]);
+    return;
+  }
+  const go = el("button","btn solid","Connect"), no = el("button","btn", fromSave ? "Use the share menu instead" : "Not now"), row = el("div","btnrow");
+  no.onclick = fromSave ? async () => { closeSheet(); S.settings.driveTipSeen = true; await saveBackup(); if (after) after(); } : closeSheet;
+  go.onclick = async () => { closeSheet(); try { await driveBackup({ noToast: true }); renderDriveRow(); toast("Google Drive connected. Saved to your new DoorStep folder; it keeps saving as you work."); if (after) after(); }
+    catch(e){ toast(e && e.denied ? "Google Drive not connected." : "Couldn't connect to Google Drive. Try again."); } };
+  row.append(go, no);
+  openSheet("Connect Google Drive", [
+    el("p",null,"Sign in to Google once. Doorstep makes a folder in your Drive called \u201cDoorStep\u201d and keeps your save file in it, updating it as you use the app."),
+    el("p","note","Doorstep can only see the files it makes. It can't open anything else in your Drive."), row]);
+}
+$("driveBtn").onclick = () => connectDrive();
 async function backupNow(after){
   if (driveOn() && S.settings.driveLinked){
     try { await driveBackup(); if (after) after(); return; }
     catch(e){ if (e && e.denied) { toast("Backup not saved."); return; } toast("Couldn't reach Google Drive. Use the share menu instead."); }
   }
-  if (driveOn() && !S.settings.driveLinked){
-    const go = el("button","btn solid","Connect Google Drive"), alt = el("button","btn","Use the share menu instead"), row = el("div","btnrow");
-    go.onclick = async () => { closeSheet(); try { await driveBackup(); if (after) after(); } catch(e){ toast(e && e.denied ? "Google Drive not connected." : "Couldn't connect to Google Drive. Try again, or use the share menu."); } };
-    alt.onclick = async () => { closeSheet(); S.settings.driveTipSeen = true; await saveBackup(); if (after) after(); };
-    row.append(go, alt);
-    openSheet("Back up to Google Drive", [
-      el("p",null,"Connect your Google account once. After that, every backup updates the same file, \u201cDoorStep backup\u201d, in your Google Drive. No extra copies."),
-      el("p","note","Doorstep can only see files it creates. It can't open anything else in your Drive."), row]);
-    return;
-  }
+  if (driveOn() && !S.settings.driveLinked) return connectDrive(after, true);
   return shareBackupNow(after);
 }
 // the first time, explain where to save it; after that go straight to the share menu
 function shareBackupNow(after){
   if (S.settings.driveTipSeen) return saveBackup().then(after);
-  const go = el("button","btn solid","Got it, back up now"), row = el("div","btnrow");
+  const go = el("button","btn solid","Got it, save"), row = el("div","btnrow");
   go.onclick = async () => { S.settings.driveTipSeen = true; save(); closeSheet(); await saveBackup(); if (after) after(); };
   row.append(go);
   openSheet("Save it to Google Drive", [
@@ -1699,23 +1805,12 @@ $("exportBtn").onclick = () => backupNow();
 const daysSinceBackup = () => S.settings.lastBackup ? Math.floor((Date.now() - S.settings.lastBackup)/86400000) : null;
 function renderBackupInfo(){
   const d = daysSinceBackup(), el2 = $("backupInfo"); if (!el2) return;
-  el2.textContent = (d === null ? "No backup saved yet." : d === 0 ? "Last backup: today." : `Last backup: ${d} day${d === 1 ? "" : "s"} ago.`) + (driveOn() && S.settings.driveLinked ? " Google Drive connected." : "");
+  el2.textContent = (d === null ? "Not saved off this phone yet." : d === 0 ? "Last saved: today." : `Last saved: ${d} day${d === 1 ? "" : "s"} ago.`) + (driveOn() && S.settings.driveLinked ? " Google Drive connected: saves to your DoorStep folder as you work." : " Everything is saved on this phone as you go; Save makes a copy you can keep in Google Drive.");
+  renderDriveRow();
 }
-// "Undo the last update" and unreadable-data rescue, shown in Settings only when there's something to restore
+// unreadable-data rescue, shown in Settings only when there's something to save
 function renderSafety(){
   const box = $("safetyBox"); box.textContent = ""; let any = false;
-  let safe = null; try { safe = JSON.parse(localStorage.getItem(SAFETY_KEY)); } catch(e){}
-  if (safe && safe.data && Date.now() - safe.at < 14*86400000){
-    any = true;
-    const b = el("button","btn","Restore data from before the update · " + new Date(safe.at).toLocaleDateString([], {month:"short", day:"numeric"}));
-    b.onclick = () => {
-      const yes = el("button","btn danger","Yes, restore"), no = el("button","btn","Cancel"), row = el("div","btnrow");
-      yes.onclick = () => { try { localStorage.setItem(KEY, safe.data); localStorage.removeItem(SAFETY_KEY); } catch(e){} location.reload(); };
-      no.onclick = closeSheet; row.append(yes, no);
-      openSheet("Restore from before the update?", [el("p",null,`This puts your data back exactly as it was on ${new Date(safe.at).toLocaleDateString([], {month:"short", day:"numeric"})}, right before this version opened. Anything logged since then is replaced.`), row]);
-    };
-    box.append(b);
-  }
   let broken = null; try { broken = localStorage.getItem(BROKEN_KEY); } catch(e){}
   if (broken){
     any = true;
@@ -1732,21 +1827,16 @@ function applyOrientation(){
   try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("any").catch(() => {}); } catch(e){}
 }
 applyOrientation();
-// Full screen on phones: the system bars hide; a swipe from the bottom edge shows them for a few seconds.
-// Browsers only allow this after a tap, so it starts on the first touch (and again after the phone's back button leaves it).
-function goFull(){
-  const d = document.documentElement;
-  if (document.fullscreenElement || !d.requestFullscreen || !matchMedia("(pointer:coarse)").matches) return;
-  d.requestFullscreen({ navigationUI: "hide" }).then(() => setTimeout(applyOrientation, 200)).catch(() => {});
-}
-document.addEventListener("pointerup", goFull, { passive: true });
+// Full screen comes from the installed app itself (manifest "display": "fullscreen"): Android hides the bars and shows them
+// see-through for a moment when you swipe from the edge. The app never asks the browser for full screen, so there's no
+// "swipe to exit full screen" message and no flicker.
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") applyOrientation(); });
 // ask the phone to keep the app's data even when storage runs low
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(()=>{}); } catch(e){}
 function restoreFromText(text){
   try {
     const d = JSON.parse(text); if (!Array.isArray(d.knocks)) throw 0;
-    const keep = { driveLinked: S.settings.driveLinked, driveFileId: S.settings.driveFileId };   // this phone's Drive link stays as it is
+    const keep = { driveLinked: S.settings.driveLinked, driveFileId: S.settings.driveFileId, driveFolderId: S.settings.driveFolderId };   // this phone's Drive link stays as it is
     S = Object.assign(blank(), d); S.settings = Object.assign(blank().settings, d.settings||{}, keep);
     if (!Array.isArray(S.settings.colors) || S.settings.colors.length !== 4) S.settings.colors = DEFAULT_COLORS.slice();
     S.settings.style = "lux"; S.appVersion = APP_VERSION;
@@ -1759,15 +1849,23 @@ $("restoreBtn").onclick = () => {
   const d = el("button","btn solid","From Google Drive"), f = el("button","btn","From a file"), row = el("div","btnrow");
   d.onclick = async () => { closeSheet(); try { await driveRestore(); } catch(e){ toast("Couldn't reach Google Drive. Try again in a moment."); } };
   f.onclick = () => { closeSheet(); $("importFile").click(); };
-  row.append(d, f); openSheet("Restore backup", [el("p",null,"This replaces the data on this phone with the backup."), row]);
+  row.append(d, f); openSheet("Restore", [el("p",null,"This replaces the data on this phone with the backup."), row]);
 };
 $("importFile").onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader(); r.onload = () => restoreFromText(r.result); r.readAsText(f); e.target.value = "";
 };
-$("wipeBtn").onclick = () => $("wipeConfirm").hidden = false;
-$("wipeNo").onclick = () => $("wipeConfirm").hidden = true;
-$("wipeYes").onclick = () => { S = blank(); save(); $("wipeConfirm").hidden = true; renderAll(); toast("All data erased."); };
+// Erase all: asked twice. Drive save files are not touched, so Restore can bring everything back.
+function wipeAsk(title, text, onYes){
+  const no = el("button","btn","Nevermind"), yes = el("button","btn danger","Yes"), row = el("div","btnrow");
+  no.onclick = closeSheet; yes.onclick = onYes; row.append(no, yes);
+  openSheet(title, [el("p",null,text), row]);
+}
+$("wipeBtn").onclick = () => wipeAsk("Erase all data?", "Every door, shift, appointment and setting on this phone will be erased.", () =>
+  wipeAsk("Are you super sure?", driveOn() && S.settings.driveLinked ? "This can't be undone on this phone. Your save file in Google Drive stays, so you can bring it back with Restore." : "This can't be undone. Only a save file (from Save) can bring it back.", () => {
+    const keep = { driveLinked: S.settings.driveLinked, driveFileId: S.settings.driveFileId, driveFolderId: S.settings.driveFolderId };
+    S = blank(); Object.assign(S.settings, keep); S.appVersion = APP_VERSION; save(); closeSheet(); renderAll(); toast("All data erased.");
+  }));
 
 // ---------- neighborhood data (US Census ACS 2019–2023 by block group, 200 miles around JAX) ----------
 // rows: [lat, lng, occupied homes, owner-occupied homes, median year built]
@@ -1857,15 +1955,16 @@ const haveL = () => typeof L !== "undefined";
 function tiles(m){ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(m); }
 function center(){ if (fix) return [fix.lat, fix.lng]; const k = [...S.knocks].reverse().find(k=>k[2]); return k ? [k[2]/1e6, k[3]/1e6] : [30.3322, -81.6557]; }
 // the stats box under the map
-function spot(html, buttons){
+function spot(html, buttons, quiet){
+  if (!quiet && sideMin && sideMin[mode]) setMin(false);
   const t = $("spotTxt"); t.innerHTML = html;
   const old = $("spotBox").querySelector(".btnrow"); if (old) old.remove();
   if (buttons && buttons.length){ const row = el("div","btnrow"); row.append(...buttons); $("spotBox").append(row); }
 }
 function spotReset(){
   if (tapCircle){ tapCircle.remove(); tapCircle = null; }
-  if (mode === "heat") return spot(longTermSummary());
-  spot(mode === "dots" ? "Every house you've knocked, colored by how it went. Tap one to see its history. Zoom in and press and hold a house to mark it no-soliciting." : "Tap anywhere for that area's homeowner numbers.");
+  if (mode === "heat") return spot(longTermSummary(), null, true);
+  spot(mode === "dots" ? "Every house you've knocked, colored by how it went. Tap one to see its history. Zoom in and press and hold a house to mark it no-soliciting." : "Tap anywhere for that spot's numbers: owners, home age, density.", null, true);
 }
 function knocksNear(lat, lng, rM){ return S.knocks.filter(k => k[2] && distM(lat, lng, k[2]/1e6, k[3]/1e6) <= rM); }
 // the long-run picture for a set of knocks: totals, rates, how many days, first/last visit, best hour
@@ -1883,7 +1982,7 @@ function longTermSummary(){
   let h = `<b>All time</b> · ${L0.t.n.toLocaleString()} doors over ${L0.days} day${L0.days===1?"":"s"} · ${L0.t.talks} talks (${pct(L0.t.talks,L0.t.n)}) · ${L0.t.a} appts (${pct(L0.t.a,L0.t.talks)} of talks)`;
   h += `<br>${cells.length} block${cells.length===1?"":"s"} knocked` + (rated.length ? ` · best block: ${pct(rated[0].a, rated[0].n)} appt rate over ${rated[0].n} doors` : " · blocks need 5+ doors to be rated");
   if (L0.best) h += ` · best hour: ${L0.best}`;
-  return h + "<br>Tap any spot for the ½ mile around it.";
+  return h + `<br>Tap any spot for the ${fmtMi(deepMi())} around it.`;
 }
 let tapCircle = null, holdAt = 0, holdPin = null;
 const HOLD_ZOOM = 17;
@@ -1906,10 +2005,12 @@ function myDoorsNear(lat, lng, rM){
   return { n, talks, a };
 }
 const yrTxt = y => !y ? "unknown" : y <= 1939 ? "before 1940" : String(y);
-// DeepDive only: tap anywhere for the ½ mile around it
+// DeepDive only: tap anywhere for the area around it (¼, ½, 1 or 2 miles: pick above)
+const deepMi = () => [0.25,0.5,1,2].includes(S.settings.deepMi) ? S.settings.deepMi : 0.5;
+let lastDeep = null;
 function areaSpot(lat, lng){
   if (mode !== "heat") return;
-  const R0 = 0.5*MI, label = "½ mile";
+  const R0 = deepMi()*MI, label = fmtMi(deepMi()); lastDeep = [lat, lng];
   if (tapCircle) tapCircle.remove();
   tapCircle = L.circle([lat, lng], { radius: R0, color: "#d32f2f", weight: 2, fillColor: "#e53935", fillOpacity: .2, interactive: false }).addTo(map);
   const inside = noAreaAt(lat, lng), ks = knocksNear(lat, lng, R0), L0 = longTerm(ks);
@@ -1929,11 +2030,12 @@ function buildHouses(){
   const H = [], B = new Map(), cellD = 0.0004, R = S.settings.matchFt*FT;
   const find = (lat, lng) => { const gy = Math.floor(lat/cellD), gx = Math.floor(lng/cellD); let best = null, bd = R;
     for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) for (const h of (B.get((gy+dy)+":"+(gx+dx)) || [])){ const d = distM(lat, lng, h.lat, h.lng); if (d <= bd){ bd = d; best = h; } }
-    if (!best){ best = { lat, lng, knocks: [], signs: [], rentals: [] }; H.push(best); const k = gy+":"+gx; if (!B.has(k)) B.set(k, []); B.get(k).push(best); }
+    if (!best){ best = { lat, lng, knocks: [], signs: [], rentals: [], bought: [] }; H.push(best); const k = gy+":"+gx; if (!B.has(k)) B.set(k, []); B.get(k).push(best); }
     return best; };
   S.knocks.forEach((k, idx) => { if (k[2] && k[4] <= 80) find(k[2]/1e6, k[3]/1e6).knocks.push(idx); });
   for (const g of S.signs) if (g[1]) find(g[1]/1e6, g[2]/1e6).signs.push(g);
   for (const g of S.rentals) if (g[1]) find(g[1]/1e6, g[2]/1e6).rentals.push(g);
+  for (const g of S.bought) if (g[1]) find(g[1]/1e6, g[2]/1e6).bought.push(g);
   for (const h of H) h.status = houseStatus(h);
   return H;
 }
@@ -1947,38 +2049,31 @@ function houseStatus(h){
   if (h.signs.length) return { key: "sign", label: "No-soliciting sign" };
   if (ks.some(k => k[1] === "c")) return { key: "c", label: "Conversation, no appointment" };
   if (ks.length) return { key: "n", label: "No answer" };
+  if (h.bought.length) return { key: "bought", label: "Recently bought" };
   if (h.rentals.length) return { key: "rent", label: "Rental" };
   return { key: "n", label: "No answer" };
 }
 function houseSpot(h){
   const ks = h.knocks.map(i => S.knocks[i]).sort((a,b) => b[0]-a[0]), fmtD = ms => new Date(ms).toLocaleDateString([], {month:"short", day:"numeric", year: new Date(ms).getFullYear() === new Date().getFullYear() ? undefined : "numeric"});
-  let html = `<b>${h.status.label}</b>` + (h.rentals.length ? " · <b>Rental</b>" : "") + (h.signs.length && h.status.key !== "sign" ? " · <b>No-soliciting sign</b>" : "");
+  let html = `<b>${h.status.label}</b>` + (h.rentals.length ? " · <b>Rental</b>" : "") + (h.bought.length && h.status.key !== "bought" ? " · <b>Recently bought</b>" : "") + (h.signs.length && h.status.key !== "sign" ? " · <b>No-soliciting sign</b>" : "");
   const lines = ks.slice(0, 4).map(k => { const x = sold(k), a = k[5];
     return `${fmtD(k[0])}: ${TYPES[k[1]]}` + (k[1] === "a" && a && a.at ? ` for ${fmtD(a.at)}` : "") + (x ? ` · sold ${money0(+x.amt || 0)}` : k[1] === "a" && a && a.at && a.at < Date.now() - 3*3600000 ? " · didn't close" : ""); });
   if (ks.length > 4) lines.push(`…and ${ks.length - 4} earlier visit${ks.length - 4 === 1 ? "" : "s"}`);
   if (h.rentals.length) lines.push(`Marked rental ${fmtD(h.rentals[h.rentals.length-1][0])}`);
+  if (h.bought.length) lines.push(`Marked recently bought ${fmtD(h.bought[h.bought.length-1][0])}`);
   if (h.signs.length) lines.push(`No-soliciting sign marked ${fmtD(h.signs[h.signs.length-1][0])}`);
   html += "<br>" + lines.join("<br>");
   const btns = [];
   const lastAppt = ks.find(k => k[1] === "a");
   if (lastAppt) btns.push(soldButton(S.knocks.indexOf(lastAppt)));
   for (const g of h.signs){ const b = el("button","btn danger","Remove sign"); b.onclick = () => { S.signs = S.signs.filter(x => x !== g); save(); renderMap(); checkNearby(); renderUndo(); spotReset(); }; btns.push(b); break; }
+  for (const g of h.bought){ const b = el("button","btn","Not bought"); b.onclick = () => { S.bought = S.bought.filter(x => x !== g); save(); renderMap(); checkNearby(); renderUndo(); spotReset(); }; btns.push(b); break; }
   for (const g of h.rentals){ const b = el("button","btn","Not a rental"); b.onclick = () => { S.rentals = S.rentals.filter(x => x !== g); save(); renderMap(); checkNearby(); renderUndo(); spotReset(); }; btns.push(b); break; }
   spot(html, btns);
 }
-const HOUSE_COL = () => ({ n: css("--taupe"), c: css("--forest"), a: css("--burg"), lost: "#8d8d8d", sold: "#1f9d55", sign: "#ffffff", rent: "#2f6fd6" });
-const HOUSE_LEGEND = [["n","No answer"],["c","Conversation"],["a","Appointment"],["lost","Didn't close"],["sold","Sold"],["rent","Rental"],["sign","No soliciting"]];
-const OWN_BANDS = [ { c:"#bfe2a0", label:"50–59%" }, { c:"#8fd0b8", label:"60–69%" }, { c:"#3fa8c0", label:"70–79%" }, { c:"#2167a8", label:"80–89%" }, { c:"#1b2a78", label:"90%+" } ];
+const HOUSE_COL = () => ({ n: css("--taupe"), c: css("--forest"), a: css("--burg"), lost: "#8d8d8d", sold: "#1f9d55", sign: "#ffffff", rent: "#2f6fd6", bought: "#d98a00" });
+const HOUSE_LEGEND = [["n","No answer"],["c","Conversation"],["a","Appointment"],["lost","Didn't close"],["sold","Sold"],["rent","Rental"],["bought","Recently bought"],["sign","No soliciting"]];
 const HOMES_R = 1040;
-const OWN_LOW = "#cfcfcf";
-// Ownership%: a soft color wash. The map is cut into small squares (bigger squares when zoomed out, so each one averages a
-// bigger area); each square gets the homeowner rate of the homes around it, then the squares are blended into one smooth image.
-function ownColor(p){
-  if (p < 0.5) return [207,207,207];
-  const stops = [[0.5,[191,226,160]],[0.6,[143,208,184]],[0.7,[63,168,192]],[0.8,[33,103,168]],[0.9,[27,42,120]]];
-  for (let k = stops.length-1; k >= 0; k--) if (p >= stops[k][0]){ const a = stops[k], b = stops[k+1] || a, t = b === a ? 0 : (p - a[0])/(b[0]-a[0]); return a[1].map((v,i) => Math.round(v + (b[1][i]-v)*t)); }
-  return stops[0][1];
-}
 // how far each neighborhood's center is from its closest neighbor: tells us how big that neighborhood is,
 // so we know where its homes stop (a river, the ocean) and the map should stay clear
 let NN = null, NN_N = 0;
@@ -1991,34 +2086,57 @@ function bgSpacing(){
     NN[i] = Math.min(Math.sqrt(bd), 8000); });
   return NN;
 }
-// homeowner share at one spot, blended smoothly from the neighborhoods around it (closer ones count more).
+// Smart Map: four layers drawn the same soft way. Each gives a 0–1 position on the color scale (-1 = the gray "low" band).
+const SM_STOPS = [[191,226,160],[143,208,184],[63,168,192],[33,103,168],[27,42,120]];
+const lerpT = (v, xs) => { if (v <= xs[0]) return 0; for (let k = 1; k < xs.length; k++) if (v <= xs[k]) return (k-1 + (v - xs[k-1])/(xs[k] - xs[k-1]))/(xs.length-1); return 1; };
+const SM = {
+  own:  { name: "Ownership%", low: "Under 50%", bands: ["50–59%","60–69%","70–79%","80–89%","90%+"], t: m => m.own < 0.5 ? -1 : lerpT(m.own, [0.5,0.6,0.7,0.8,0.9]),
+          note: "Share of homes that are owner-occupied." },
+  age:  { name: "Home Age", low: "Under 10 yrs", bands: ["10–19 yrs","20–29 yrs","30–39 yrs","40+ yrs"], t: m => m.age === null ? null : m.age < 10 ? -1 : lerpT(m.age, [10,20,30,40]),
+          note: "Typical age of the homes (half are older, half newer). Older homes need windows more." },
+  dens: { name: "Density", low: "Under 500", bands: ["500+","1,000+","2,000+","3,000+","4,000+"], t: m => m.dens < 500 ? -1 : lerpT(m.dens, [500,1000,2000,3000,4000]),
+          note: "Homes per square mile. More homes close together = more doors per hour." },
+  all:  { name: "All", low: "Poor", bands: ["Fair","Good","Great","Best"], t: m => m.score < 0.35 ? -1 : lerpT(m.score, [0.35,0.5,0.65,0.8]),
+          note: "One score for windows: owners count most, then older homes, then how packed the homes are." }
+};
+let smLayer = "own";
+function smColor(t){ t = Math.max(0, Math.min(1, t))*4; const k = Math.min(3, Math.floor(t)), f = t - k; return SM_STOPS[k].map((v,i) => Math.round(v + (SM_STOPS[k+1][i]-v)*f)); }
+function smScore(own, age, dens){
+  const ownF = clamp((own - 0.5)/0.4, 0, 1), ageF = age === null ? 0.5 : clamp((age - 10)/30, 0, 1), densF = clamp((dens - 500)/3500, 0, 1);
+  return 0.45*ownF + 0.35*ageF + 0.2*densF;
+}
+// the numbers at one spot, blended smoothly from the neighborhoods around it (closer ones count more).
 // null = no homes here (water, swamp, empty land)
-function ownAt(lat, lng, cellM, nn){
+function smAt(lat, lng, cellM, nn){
   const by = Math.floor(lat/BK), bx = Math.floor(lng/BK), cosL = Math.cos(lat*Math.PI/180);
-  const R = Math.max(1600, cellM*1.6), span = Math.ceil(R/(BK*111320*cosL))+1, s2 = Math.pow(Math.max(350, cellM*0.6), 2);
-  let wOwn = 0, wOcc = 0, nd = Infinity, ni = -1;
+  const sig = Math.max(700, cellM*0.8), R = Math.max(1600, cellM*1.6, 3*sig), span = Math.ceil(R/(BK*111320*cosL))+1, s2 = Math.pow(Math.max(350, cellM*0.6), 2);
+  let wOwn = 0, wOcc = 0, wYr = 0, wYrN = 0, dsum = 0, nd = Infinity, ni = -1;
   for (let dy=-span; dy<=span; dy++) for (let dx=-span; dx<=span; dx++){
     const ids = BUCKETS.get((by+dy)+":"+(bx+dx)); if (!ids) continue;
     for (const i of ids){ const r = BG[i], a = (r[0]-lat)*111320, b = (r[1]-lng)*111320*cosL, d2 = a*a+b*b;
       if (d2 < nd){ nd = d2; ni = i; }
       if (d2 > R*R) continue;
-      const w = 1/(d2 + s2); wOwn += w*r[3]; wOcc += w*r[2]; }
+      const w = 1/(d2 + s2); wOwn += w*r[3]; wOcc += w*r[2]; if (r[4]){ wYr += w*r[2]*r[4]; wYrN += w*r[2]; }
+      dsum += r[2]*Math.exp(-d2/(2*sig*sig)); }
   }
   if (ni < 0 || !wOcc) return null;
   // on land only if we're inside the reach of the nearest neighborhood (zoomed out, a square counts if any of it is)
   if (Math.sqrt(nd) > Math.max(650, nn[ni]*0.7) + cellM*0.5) return null;
-  return wOwn/wOcc;
+  const own = wOwn/wOcc, yr = wYrN ? wYr/wYrN : null, age = yr ? new Date().getFullYear() - yr : null;
+  const dens = dsum/(2*Math.PI*sig*sig) * 2589988;   // homes per square mile
+  return { own, age, dens, score: smScore(own, age, dens) };
 }
-function drawOwnership(into){
+function drawSmart(into, key){
   if (!BG || !BG.length) return;
-  const size = map.getSize(), CELL = 10, cols = Math.ceil(size.x/CELL)+4, rows = Math.ceil(size.y/CELL)+4, nn = bgSpacing();
+  const L0 = SM[key] || SM.own, size = map.getSize(), CELL = 10, cols = Math.ceil(size.x/CELL)+4, rows = Math.ceil(size.y/CELL)+4, nn = bgSpacing();
   const nw = map.containerPointToLatLng([0, 0]), ne = map.containerPointToLatLng([size.x, 0]);
   const cellM = distM(nw.lat, nw.lng, ne.lat, ne.lng) / size.x * CELL;
   const cv = document.createElement("canvas"); cv.width = cols; cv.height = rows; const g = cv.getContext("2d"), img = g.createImageData(cols, rows);
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++){
-    const ll = map.containerPointToLatLng([(x-2)*CELL + CELL/2, (y-2)*CELL + CELL/2]), p = ownAt(ll.lat, ll.lng, cellM, nn), o = (y*cols + x)*4;
-    if (p === null){ img.data[o+3] = 0; continue; }
-    const c = ownColor(p); img.data[o] = c[0]; img.data[o+1] = c[1]; img.data[o+2] = c[2]; img.data[o+3] = p < 0.5 ? 150 : 215;
+    const ll = map.containerPointToLatLng([(x-2)*CELL + CELL/2, (y-2)*CELL + CELL/2]), m = smAt(ll.lat, ll.lng, cellM, nn), o = (y*cols + x)*4;
+    const t = m ? L0.t(m) : null;
+    if (t === null){ img.data[o+3] = 0; continue; }
+    const c = t < 0 ? [207,207,207] : smColor(t); img.data[o] = c[0]; img.data[o+1] = c[1]; img.data[o+2] = c[2]; img.data[o+3] = t < 0 ? 150 : 215;
   }
   g.putImageData(img, 0, 0);
   // blow the small image up with smoothing so the squares melt into one soft wash
@@ -2026,14 +2144,25 @@ function drawOwnership(into){
   bg2.imageSmoothingEnabled = true; bg2.imageSmoothingQuality = "high"; bg2.filter = `blur(${CELL}px)`; bg2.drawImage(cv, 0, 0, big.width, big.height);
   L.imageOverlay(big.toDataURL(), L.latLngBounds(map.containerPointToLatLng([-2*CELL, (rows-2)*CELL]), map.containerPointToLatLng([(cols-2)*CELL, -2*CELL])), { opacity: .75, interactive: false, className: "ownwash" }).addTo(into);
 }
-// tap Ownership%: the numbers for that spot
+function smLegend(key){
+  const L0 = SM[key], n = L0.bands.length, lg = $("legend");
+  const add = (c, label) => { const sp = document.createElement("span"), i = document.createElement("i"); i.style.background = c; i.className = "sq"; sp.append(i, label); lg.append(sp); };
+  add("#cfcfcf", L0.low); L0.bands.forEach((b, k) => add(`rgb(${smColor(k/(n-1)).join(",")})`, b));
+}
+const bandName = (key, m) => { const L0 = SM[key], t = L0.t(m); if (t === null) return "unknown"; if (t < 0) return L0.low; const n = L0.bands.length; return L0.bands[Math.min(n-1, Math.floor(t*(n-1) + 1e-9))]; };
+// tap the Smart Map: all the numbers for that spot
 function ownSpot(lat, lng){
   let rM = HOMES_R, h = homesNear(lat, lng, rM);
   if (!h){ rM = 2*MI; h = homesNear(lat, lng, rM); }   // few homes right here: widen to match what the shading blends from
-  if (!h){ spot("No homes on record right here. Tap closer to houses."); return; }
-  const me = myDoorsNear(lat, lng, rM);
-  spot(`<b>${Math.round(h.ownPct*100)}% homeowners</b> within ${(rM/MI).toFixed(2)} mi · ${h.own.toLocaleString()} of ${h.occ.toLocaleString()} homes owned<br>Built around ${yrTxt(h.yr)}${h.val ? " · median value " + money(h.val) : ""}<br>You: ${me.n} doors, ${me.talks} talks, ${me.a} appts here.`);
-}   // each Homes circle covers ~1 km (4× the old 260 m) and its % is worked out over that whole circle
+  let cellM = 0; if (map){ const sz = map.getSize(), a = map.containerPointToLatLng([0,0]), b = map.containerPointToLatLng([sz.x,0]); cellM = distM(a.lat, a.lng, b.lat, b.lng)/sz.x*10; }   // match what the shading shows at this zoom
+  const m = BG && BG.length ? smAt(lat, lng, cellM, bgSpacing()) : null;
+  if (!h || !m){ spot("No homes on record right here. Tap closer to houses."); return; }
+  const me = myDoorsNear(lat, lng, rM), age = m.age === null ? "unknown age" : `${Math.round(m.age)} years old`;
+  spot(`<b>${Math.round(h.ownPct*100)}% homeowners</b> within ${(rM/MI).toFixed(2)} mi · ${h.own.toLocaleString()} of ${h.occ.toLocaleString()} homes owned` +
+    `<br>Homes about ${age} (built around ${yrTxt(h.yr)})${h.val ? " · median value " + money(h.val) : ""}` +
+    `<br>About ${Math.round(m.dens/50)*50 >= 50 ? (Math.round(m.dens/50)*50).toLocaleString() : "under 50"} homes per sq mi · Overall for windows: <b>${bandName("all", m)}</b>` +
+    `<br>You: ${me.n} doors, ${me.talks} talks, ${me.a} appts here.`);
+}
 function renderMap(){
   if (!haveL()) { $("mapNote").textContent = "The map needs an internet connection. Your stats still work offline."; return; }
   if (!map){
@@ -2058,16 +2187,15 @@ function renderMap(){
     const H = buildHouses(), C = HOUSE_COL();
     for (const h of H){
       const st = h.status.key, big = st === "sold" || st === "a";
-      const opt = { ...noBubble, radius: big ? 9 : 7, color: st === "sign" ? "#b3261e" : h.rentals.length ? C.rent : "#fff", weight: st === "sign" || (h.rentals.length && st !== "rent") ? 3 : 1.5, fillColor: C[st], fillOpacity: .95 };
+      const opt = { ...noBubble, radius: big ? 9 : 7, color: st === "sign" ? "#b3261e" : h.bought.length ? C.bought : h.rentals.length ? C.rent : "#fff", weight: st === "sign" || (h.bought.length && st !== "bought") || (h.rentals.length && st !== "rent") ? 3 : 1.5, fillColor: C[st], fillOpacity: .95 };
       L.circleMarker([h.lat, h.lng], opt).on("click", () => houseSpot(h)).addTo(layer);
     }
     for (const [t,l] of HOUSE_LEGEND){ const sp = document.createElement("span"), i = document.createElement("i"); i.style.background = C[t]; if (t === "sign") i.className = "signdot"; sp.append(i, l); lg.append(sp); }
     $("mapNote").textContent = H.length ? `${H.length} house${H.length === 1 ? "" : "s"} on your DataMap.` : "Houses show up here after you tap a key on the Knock page.";
   } else if (mode === "homes") {
     if (!BG){ $("mapNote").textContent = "Loading neighborhood data…"; return; }
-    drawOwnership(layer);
-    for (const b of [{ c: OWN_LOW, label: "Under 50%" }, ...OWN_BANDS]){ const sp = document.createElement("span"), i = document.createElement("i"); i.style.background = b.c; i.className = "sq"; sp.append(i, b.label); lg.append(sp); }
-    $("mapNote").textContent = "Share of homes that are owner-occupied, blended across the map. Water and empty land stay clear. US Census 2019–2023. Tap anywhere for the numbers.";
+    drawSmart(layer, smLayer); smLegend(smLayer);
+    $("mapNote").textContent = SM[smLayer].note + " Blended across the map; water and empty land stay clear. US Census 2019–2023. Tap anywhere for the numbers.";
   } else {
     const cells = [...buildCells().values()].filter(c => c.n >= 5);
     const rates = cells.map(c => c.a/c.n), top = Math.max(0.0001, ...rates);
@@ -2081,8 +2209,24 @@ function renderMap(){
   }
 }
 for (const [id,m] of [["mDots","dots"],["mHeat","heat"],["mHomes","homes"]]) $(id).onclick = () => {
-  mode = m; for (const x of ["mDots","mHeat","mHomes"]) $(x).setAttribute("aria-pressed", x===id); renderMap(); spotReset();
+  mode = m; for (const x of ["mDots","mHeat","mHomes"]) $(x).setAttribute("aria-pressed", x===id); $("smSeg").hidden = m !== "homes"; $("ddSeg").hidden = m !== "heat"; lastDeep = null; applyMin(); renderMap(); spotReset();
 };
+smLayer = S.settings.smLayer && SM[S.settings.smLayer] ? S.settings.smLayer : "own";
+$("ddSeg").querySelectorAll("button").forEach(b => { b.setAttribute("aria-pressed", +b.dataset.mi === deepMi()); b.onclick = () => {
+  S.settings.deepMi = +b.dataset.mi; save();
+  $("ddSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  if (lastDeep) areaSpot(lastDeep[0], lastDeep[1]); else spotReset();
+}; });
+// minimize the info box (each map type remembers its own; only on this phone)
+var sideMin = {}; try { sideMin = JSON.parse(localStorage.getItem("doorstep.ui") || "{}").sideMin || {}; } catch(e){}
+function applyMin(){ const m = !!sideMin[mode]; $("mapSide").classList.toggle("min", m); $("sideMin").setAttribute("aria-expanded", !m); $("sideMin").setAttribute("aria-label", m ? "Show info" : "Minimize info"); $("sideMin").firstChild.textContent = m ? "+" : "–"; }
+function setMin(m){ sideMin[mode] = m; try { const u = JSON.parse(localStorage.getItem("doorstep.ui") || "{}"); u.sideMin = sideMin; localStorage.setItem("doorstep.ui", JSON.stringify(u)); } catch(e){} applyMin(); }
+$("sideMin").onclick = () => setMin(!sideMin[mode]);
+applyMin();
+$("smSeg").querySelectorAll("button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.sm === smLayer); b.onclick = () => {
+  smLayer = b.dataset.sm; S.settings.smLayer = smLayer; save();
+  $("smSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); if (mode === "homes") renderMap();
+}; });
 
 function emptyBox(t){ const d = document.createElement("div"); d.className = "empty"; d.textContent = t; return d; }
 // ---------- day plan: pick an area → knock ----------
@@ -2163,6 +2307,7 @@ function showZone(z){
   smartSel = z; const c = $("recOut"); c.hidden = false; c.textContent = "";
   const o = z.origin || origin(), head = el("div","zhead"), n = el("span","zn", String(z.mark || "★")), h = el("h3", null, z.name);
   z.titleEl = h; head.append(n, h);
+  const x = el("button","zclose"); x.setAttribute("aria-label","Close (tap an area on the map to see it again)"); x.innerHTML = "<span aria-hidden='true'>×</span>"; x.onclick = () => { c.hidden = true; }; head.append(x);
   const dist = el("p","zdist", `${fmtDist(distM(o.lat,o.lng,z.lat,z.lng))} ${bearing(o.lat,o.lng,z.lat,z.lng)}` + (o.gps ? " of you" : " of JTB & Philips Hwy"));
   const why = el("p","zwhy", zoneText(z));
   const row = el("div","btnrow"), go = el("a","btn solid","Directions"); go.target = "_blank"; go.rel = "noopener";
@@ -2274,14 +2419,25 @@ $("recBtn").onclick = () => { $("placeOut").textContent = ""; suggestZones(); };
 
 
 
-$("allAppts").onclick = () => goPage("p-appts");
+const APPTS_TITLE = "Today's appointments";
+function openApptList(){ apptReturn = true; openSheet(APPTS_TITLE, [el("div","apptlist sheetappts")]); $("sheetBody").querySelector(".sheetappts").id = "apptList"; renderAppts(); }
+$("allAppts").onclick = openApptList;
 
 // ---------- bottom sheets ----------
+let apptReturn = false;
 function openSheet(title, nodes){
+  const fromList = !$("sheet").hidden && $("sheetTitle").textContent === "Today's appointments";
+  if (title !== "Today's appointments" && !fromList) apptReturn = false;   // only windows opened from the list go back to it
   $("sheetTitle").textContent = title; const b = $("sheetBody"); b.textContent = ""; nodes.forEach(n => b.append(n));
   $("sheet").hidden = false; $("sheetBg").hidden = false;
 }
-function closeSheet(){ $("sheet").hidden = true; $("sheetBg").hidden = true; }
+// a window opened from Today's appointments (Mark sold, Edit) goes back to the list when it closes
+function closeSheet(){
+  const wasList = $("sheetTitle").textContent === APPTS_TITLE;
+  $("sheet").hidden = true; $("sheetBg").hidden = true;
+  if (wasList){ apptReturn = false; return; }
+  if (apptReturn) setTimeout(() => { if ($("sheet").hidden && apptReturn) openApptList(); }, 0);
+}
 function stepper(label, value, min, max){
   const wrap = el("div"), lab = el("label", null, label), box = el("div","stepper"), minus = el("button", null, "−"), out = el("output", "num", value), plus = el("button", null, "+");
   minus.setAttribute("aria-label", "Less " + label); plus.setAttribute("aria-label", "More " + label);
@@ -2626,9 +2782,9 @@ function recapSheet(s, goals, area){
   const nodes = [grid, ...lines.map(x => el("p","facts",x)), row];
   const d = daysSinceBackup();
   {
-    const box = el("div","askbox backupnag"), r2 = el("div","btnrow"), bk = el("button","btn solid","Back up now");
-    box.append(el("p", null, d === null ? "You haven't saved a backup yet." : d === 0 ? "Back up today's work." : `Last backup: ${d} day${d === 1 ? "" : "s"} ago.`), el("p","note", driveOn() && S.settings.driveLinked ? "Updates your \u201cDoorStep backup\u201d file in Google Drive." : "Your data lives only on this phone. Tap Back up now and save it to Google Drive."));
-    bk.onclick = () => backupNow(() => { if (daysSinceBackup() === 0 && document.body.contains(box)) box.replaceChildren(el("p", null, "Backed up. ✓")); });
+    const box = el("div","askbox backupnag"), r2 = el("div","btnrow"), bk = el("button","btn solid","Save");
+    box.append(el("p", null, d === null ? "You haven't saved a backup yet." : d === 0 ? "Save today's work." : `Last backup: ${d} day${d === 1 ? "" : "s"} ago.`), el("p","note", driveOn() && S.settings.driveLinked ? "Updates your save file in the DoorStep folder in Google Drive." : "Your data lives only on this phone. Tap Save and put it in Google Drive."));
+    bk.onclick = () => backupNow(() => { if (daysSinceBackup() === 0 && document.body.contains(box)) box.replaceChildren(el("p", null, "Saved. ✓")); });
     r2.append(bk); box.append(r2); nodes.push(box);
   }
   openSheet("Today's recap", nodes);
@@ -2641,7 +2797,7 @@ $("sheetBg").onclick = closeSheet; $("sheetX").onclick = closeSheet;
 const PAGES = [...document.querySelectorAll(".deck .page")];
 const CATS = { knock:"Knock", map:"Map", next:"Plan", stats:"Stats" };
 const FIRST = { knock:"p-knock", map:"p-map", next:"p-picks", stats:"p-score" };
-const SPREADS = [["p-knock","p-today"], ["p-appts"], ["p-map"], ["p-picks"], ["p-score","p-history"], ["p-cal"]];
+const SPREADS = [["p-knock","p-today"], ["p-map"], ["p-picks"], ["p-score","p-history"], ["p-cal"]];
 let UNITS = [], unitIdx = 0, pageIdx = 0, focusPage = null;   // focusPage: the page you asked for (kept when the phone turns)
 const isLand = () => document.documentElement.classList.contains("land");
 function buildUnits(){
@@ -2665,8 +2821,7 @@ function enterPage(pg){
   if (id === "p-map") renderMap();
   if (id === "p-score" || id === "p-history") renderStats();
   if (id === "p-cal") renderCal();
-  if (id === "p-appts") renderAppts();
-  if (id === "p-picks"){ if (fix === null) startGPS(); setTimeout(() => { if (!onPage("p-picks")) return; if (!recMap) drawPlanMap(origin(), [], 0); else recMap.invalidateSize(); if ($("recOut").hidden && !$("placeOut").children.length) suggestZones(); }, 60); }
+  if (id === "p-picks"){ if (fix === null) startGPS(); setTimeout(() => { if (!onPage("p-picks")) return; if (!recMap) drawPlanMap(origin(), [], 0); else recMap.invalidateSize(); if (!smartZones.length && $("recOut").hidden && !$("placeOut").children.length) suggestZones(); }, 60); }
 }
 function slot(u){ u.forEach((p, k) => p.dataset.slot = u.length === 1 ? "solo" : k === 0 ? "left" : "right"); document.documentElement.dataset.spread = u.map(p => p.id).join("+"); }
 function goPage(target, opts){
@@ -2682,10 +2837,12 @@ function goPage(target, opts){
     const gone = outU.filter(p => !inU.includes(p)), sign = i >= prev ? 1 : -1, H = $("deck").clientHeight;
     for (const p of inU){ p.hidden = false; p.scrollTop = 0; }
     if (!reduceMotion() && !opts.still && document.body.animate && i !== prev){
-      const from = opts.fromY != null ? opts.fromY : sign * Math.min(140, H*0.25);
-      for (const p of inU) p.animate([{ transform:`translateY(${from}px)`, opacity:.25 }, { transform:"translateY(0)", opacity:1 }], { duration:620, easing:SPRING });
-      for (const p of gone){ const a = p.animate([{ transform:`translateY(${opts.outFrom || 0}px)`, opacity:1 }, { transform:`translateY(${-sign*H*0.35}px)`, opacity:0 }], { duration:220, easing:"ease-in" });
-        a.onfinish = () => { if (!UNITS[unitIdx].includes(p)) p.hidden = true; }; }
+      // the next page is attached to the one leaving: both slide together, nothing fades or overlaps
+      const GAP = 14, D = H + GAP, out0 = opts.outFrom || 0, in0 = out0 + sign*D, left = Math.abs(in0)/D;
+      const dur = Math.round(Math.max(170, Math.min(360, 360*left))), ease = opts.fromSwipe ? "cubic-bezier(.15,.75,.25,1)" : "cubic-bezier(.3,.7,.2,1)";
+      for (const p of inU){ p.style.transform = ""; p.animate([{ transform:`translateY(${in0}px)` }, { transform:"translateY(0)" }], { duration:dur, easing:ease }); }
+      for (const p of gone){ p.style.transform = `translateY(${-sign*D}px)`; const a = p.animate([{ transform:`translateY(${out0}px)` }, { transform:`translateY(${-sign*D}px)` }], { duration:dur, easing:ease });
+        a.onfinish = () => { p.style.transform = ""; if (!UNITS[unitIdx].includes(p)) p.hidden = true; }; }
     } else gone.forEach(p => p.hidden = true);
     for (const p of PAGES) if (!inU.includes(p) && !gone.includes(p)) p.hidden = true;
   }
@@ -2720,10 +2877,12 @@ window.doorstepTest = { zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 
   centerOnHomesCircle: () => { let c = null; layer.eachLayer(l => { if (!c && l.getRadius && l.getRadius() === HOMES_R) c = l.getLatLng(); }); if (c){ map.setView(c, 14, { animate:false }); map.panBy([0, map.getSize().y*0.22], { animate:false }); } return !!c; },
   unit: () => UNITS[unitIdx].map(p => p.id), map: () => map };
 
+let navScrub = false;   // true while a finger is held on the side dots and slides along them
 // ---------- vertical page swiping ----------
+// The page coming next is attached to this one: it follows your finger in from below (or above), like one long strip.
 (function(){
-  const TRIGGER = 70;
-  let startY = 0, startX = 0, t0 = 0, mode = null, dy = 0, active = false, pg = null, swallowUntil = 0;
+  const TRIGGER = 70, GAP = 14;
+  let startY = 0, startX = 0, t0 = 0, mode = null, dy = 0, active = false, pg = null, swallowUntil = 0, nb = null, edge = false;
   // a finger that swiped the page never also counts as a tap on whatever it started on
   $("deck").addEventListener("click", e => { if (Date.now() < swallowUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
   const scrollsInside = (t, sel) => { const x = t.closest(sel); return x && x.scrollHeight > x.clientHeight + 2; };
@@ -2731,47 +2890,95 @@ window.doorstepTest = { zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 
   const atTop = el => el.scrollTop <= 0;
   const atBottom = el => el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
   const moving = () => UNITS[unitIdx];
+  const H = () => $("deck").clientHeight + GAP;
+  function showNeighbor(n){
+    nb = n >= 0 && n < UNITS.length ? UNITS[n] : null; if (!nb) return;
+    nb.forEach((p, k) => { p.dataset.slot = nb.length === 1 ? "solo" : k === 0 ? "left" : "right"; p.hidden = false; p.scrollTop = 0; p.style.zIndex = 2; });
+    nb.forEach(p => { if (p.id !== "p-picks") try { enterPage(p); } catch(e){} });
+  }
+  function clearNeighbor(){ if (!nb) return; for (const p of nb) if (!UNITS[unitIdx].includes(p)){ p.hidden = true; p.style.transform = ""; } nb = null; }
   $("deck").addEventListener("touchstart", e => {
-    if (e.touches.length !== 1 || !$("sheet").hidden || blocked(e.target)){ active = false; return; }
-    active = true; mode = null; dy = 0; pg = (e.target.closest && e.target.closest(".page")) || PAGES[pageIdx]; t0 = Date.now();
+    if (e.touches.length !== 1 || !$("sheet").hidden){ active = false; return; }
+    edge = !!(e.target.closest && e.target.closest(".edgeswipe, .dots"));
+    if (!edge && blocked(e.target)){ active = false; return; }
+    active = true; mode = null; dy = 0; nb = null; t0 = Date.now();
+    pg = edge ? UNITS[unitIdx][0] : (e.target.closest && e.target.closest(".page")) || PAGES[pageIdx];
     startY = e.touches[0].clientY; startX = e.touches[0].clientX;
   }, { passive: true });
   $("deck").addEventListener("touchmove", e => {
     if (!active) return;
+    if (navScrub){ if (mode){ for (const p of moving()) p.style.transform = ""; clearNeighbor(); } active = false; mode = null; return; }
     const y = e.touches[0].clientY, x = e.touches[0].clientX, d = y - startY;
     if (!mode){
-      if (Math.abs(x - startX) > Math.abs(d) && Math.abs(x - startX) > 6){ active = false; return; }
-      if (d < -6 && atBottom(pg)) mode = "next";
-      else if (d > 6 && atTop(pg)) mode = "prev";
+      if (!edge && Math.abs(x - startX) > Math.abs(d) && Math.abs(x - startX) > 6){ active = false; return; }
+      if (d < -6 && (edge || atBottom(pg))) mode = "next";
+      else if (d > 6 && (edge || atTop(pg))) mode = "prev";
       else if (Math.abs(d) > 6){ active = false; return; }   // the page itself scrolls (only on very small screens)
       else return;
       startY = y;   // start the pull from here so it doesn't jump
+      showNeighbor(unitIdx + (mode === "next" ? 1 : -1));
     }
     dy = y - startY;
     if ((mode === "next" && dy > 0) || (mode === "prev" && dy < 0)) dy = 0;
     e.preventDefault();
-    const end = (mode === "next" && unitIdx === UNITS.length-1) || (mode === "prev" && unitIdx === 0);
-    const pull = Math.sign(dy) * Math.min(end ? 60 : 180, Math.pow(Math.abs(dy), end ? 0.7 : 0.88));   // rubber band
-    for (const p of moving()){ p.style.transform = `translateY(${pull}px)`; p.style.opacity = end ? 1 : String(1 - Math.min(0.35, Math.abs(pull)/500)); }
+    const sign = mode === "next" ? 1 : -1;
+    if (!nb){   // first or last page: a little rubber band, nothing attached
+      const pull = Math.sign(dy) * Math.min(60, Math.pow(Math.abs(dy), 0.7));
+      for (const p of moving()) p.style.transform = `translateY(${pull}px)`;
+      return;
+    }
+    for (const p of moving()) p.style.transform = `translateY(${dy}px)`;
+    for (const p of nb) p.style.transform = `translateY(${dy + sign*H()}px)`;
   }, { passive: false });
   const finish = () => {
     if (!active || !mode){ active = false; return; }
     active = false; swallowUntil = Date.now() + 450;
     document.querySelectorAll(".down").forEach(x => x.classList.remove("down"));
-    const els = moving(), fast = Math.abs(dy) > 35 && Date.now() - t0 < 260;
-    const target = unitIdx + (mode === "next" ? 1 : -1);
-    const from = els[0].style.transform; els.forEach(p => p.style.opacity = "");
-    if ((Math.abs(dy) > TRIGGER || fast) && target >= 0 && target < UNITS.length){
-      const m = /translateY\((-?[\d.]+)px\)/.exec(from);
-      goPage(target, { fromY: mode === "next" ? 110 : -110, outFrom: m ? +m[1] : 0 });
+    const els = moving(), dt = Date.now() - t0, fast = Math.abs(dy) > 30 && dt < 280, sign = mode === "next" ? 1 : -1;
+    const target = unitIdx + sign;
+    if (nb && (Math.abs(dy) > TRIGGER || Math.abs(dy) > H()*0.25 || fast)){
+      const n = nb; nb = null;
+      goPage(target, { outFrom: dy, fromSwipe: true });
+      for (const p of n) p.style.transform = "";
       if (navigator.vibrate) navigator.vibrate(10);
-    } else if (els[0].animate && !reduceMotion() && from){
-      for (const p of els){ p.style.transform = ""; p.animate([{ transform: from }, { transform: "translateY(0)" }], { duration: 520, easing: SPRING }); }
-    } else els.forEach(p => p.style.transform = "");
+    } else {
+      const back = (p, from, to, done) => { if (p.animate && !reduceMotion()){ p.style.transform = to === 0 ? "" : `translateY(${to}px)`; const a = p.animate([{ transform:`translateY(${from}px)` }, { transform:`translateY(${to}px)` }], { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" }); if (done) a.onfinish = done; } else { p.style.transform = ""; if (done) done(); } };
+      const cur = parseFloat((/translateY\((-?[\d.]+)px\)/.exec(els[0].style.transform) || [0,0])[1]);
+      for (const p of els) back(p, cur, 0);
+      if (nb){ const n = nb; for (const p of n) back(p, cur + sign*H(), sign*H(), () => { if (!UNITS[unitIdx].includes(p)){ p.hidden = true; p.style.transform = ""; } }); nb = null; }
+    }
     mode = null; dy = 0;
   };
   $("deck").addEventListener("touchend", finish); $("deck").addEventListener("touchcancel", finish);
 })();
+// ---------- slide a finger along the tabs (or the side dots) to jump between sections ----------
+function slideNav(box, pickAt, tapHandled, holdMs){
+  let down = false, moved = false, held = !holdMs, last = null, sx = 0, sy = 0, tm = null;
+  box.style.touchAction = "none";
+  box.addEventListener("pointerdown", e => { down = true; moved = false; held = !holdMs; sx = e.clientX; sy = e.clientY; last = pickAt(e.clientX, e.clientY, false);
+    if (holdMs){ clearTimeout(tm); tm = setTimeout(() => { if (down && !moved){ held = true; navScrub = true; if (navigator.vibrate) navigator.vibrate(10); try { box.setPointerCapture(e.pointerId); } catch(_){} } }, holdMs); } });
+  box.addEventListener("pointermove", e => { if (!down) return;
+    const far = Math.hypot(e.clientX - sx, e.clientY - sy) > 8;
+    if (!held){ if (far){ down = false; clearTimeout(tm); } return; }   // moved before the hold: it's a page swipe, not a slide along the dots
+    if (!moved && far){ moved = true; try { box.setPointerCapture(e.pointerId); } catch(_){} } if (!moved) return;
+    const k = pickAt(e.clientX, e.clientY, true, last); if (k != null) last = k; });
+  const up = e => { clearTimeout(tm); navScrub = false; if (!down) return; down = false; if (!moved){ if (!tapHandled) pickAt(e.clientX, e.clientY, true, null); } else box.addEventListener("click", ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); };
+  box.addEventListener("pointerup", up); box.addEventListener("pointercancel", () => { clearTimeout(tm); navScrub = false; down = false; });
+}
+// tabs: whichever tab is under the finger
+slideNav(document.querySelector(".tabs"), (x, y, go, last) => {
+  const b = [...document.querySelectorAll(".tabs button")].find(t => { const r = t.getBoundingClientRect(); return isLand() ? y >= r.top - 6 && y <= r.bottom + 6 : x >= r.left && x <= r.right; });
+  if (!b) return null; const v = b.dataset.view;
+  if (go && v !== last && UNITS[unitIdx][0].dataset.cat !== v) show(v);
+  return v;
+}, true);
+// side dots: the dot nearest the finger
+slideNav(dotsEl, (x, y, go, last) => {
+  const ds = [...dotsEl.children]; if (!ds.length) return null;
+  let k = 0, bd = Infinity; ds.forEach((d, i) => { const r = d.getBoundingClientRect(), m = Math.abs((r.top + r.bottom)/2 - y); if (m < bd){ bd = m; k = i; } });
+  if (go && k !== last && k !== unitIdx) goPage(k);
+  return k;
+}, false, 220);
 
 // ---------- settings screen (gear, top right) ----------
 function openSettings(section){
@@ -2780,7 +2987,7 @@ function openSettings(section){
   const b = $("setBody"); b.scrollTop = 0;
   if (section){ const t = $(section); if (t) setTimeout(() => b.scrollTo({ top: t.offsetTop - 8, behavior: "smooth" }), 30); }
 }
-function closeSettings(){ $("settings").hidden = true; document.documentElement.classList.remove("setopen"); $("wipeConfirm").hidden = true; }
+function closeSettings(){ $("settings").hidden = true; document.documentElement.classList.remove("setopen"); if (customBefore) $("cancelColors").click(); }
 $("gearBtn").onclick = () => openSettings();
 $("gps").onclick = () => openSettings("setGps");
 $("setX").onclick = closeSettings;
