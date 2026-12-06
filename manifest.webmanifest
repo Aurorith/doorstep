@@ -4,7 +4,7 @@
   "description": "Log every door, see where you win, and find where to knock next.",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "any",
   "background_color": "#FFFFFF",
   "theme_color": "#FFFFFF",

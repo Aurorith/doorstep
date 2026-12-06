@@ -707,11 +707,9 @@ html.land .goalnote{margin-top:8px;font-size:13px}
 html.land .apptlist{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:10px 14px}
 html.land .apday{grid-column:1 / -1;margin:2px 0 -4px}
 /* map / areas: map on the left, details on the right */
-html.land #p-map,html.land #p-picks{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:14px}
-html.land #p-map .phead,html.land #p-picks .phead{grid-column:1 / -1}
-html.land #p-map .map,html.land #p-picks #recMap{grid-column:1;grid-row:2 / 4;max-height:none;min-height:0;height:auto;margin-top:0}
-html.land #p-map .seg{grid-column:2;grid-row:2;margin-top:0}
-html.land #p-map .mapside{grid-column:2;grid-row:3;min-height:0;overflow:hidden}
+html.land #p-picks{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:14px}
+html.land #p-picks .phead{grid-column:1 / -1}
+html.land #p-picks #recMap{grid-column:1;grid-row:2 / 4;max-height:none;min-height:0;height:auto;margin-top:0}
 html.land #p-picks .areaside{grid-column:2;grid-row:2 / 4;margin-top:0;min-height:0}
 html.land #p-picks .areatools{flex-wrap:wrap} html.land #p-picks .areatools>.btn{flex:1 1 100%}
 html.land #p-picks #recOut{min-height:0;overflow-y:auto}
@@ -767,7 +765,7 @@ html.land .sched .srow b{min-width:56px}
   html.land .goalnote{font-size:11.5px;margin-top:4px}
   html.land .page{padding-bottom:4px}
 }
-html.land #p-map{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+
 @media (max-height:600px){ #p-map .spot{min-height:50px;padding:6px 10px} #p-map .legend{gap:4px 10px;font-size:12px;margin-top:6px} #p-map #mapNote{margin-top:4px} }
 /* tiny outside screens (flip phones) */
 @media (max-height:480px){
@@ -815,13 +813,13 @@ html.land #p-knock .clockbtns{justify-content:flex-end}
 html.darkbg .sheet{border-top-color:rgba(255,255,255,.18)!important;box-shadow:0 -12px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18)!important}
 .whenrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end} .whenrow .seg{margin:0 0 1px}
 /* map page (upright): the map fills the page; the key and "this spot" float on glass at the bottom */
-html:not(.land) #p-map .map.grow{max-height:none!important;flex:1 1 0!important;min-height:0!important;height:auto!important;margin-top:10px}
-html:not(.land) #p-map .mapside{position:absolute;left:24px;right:28px;bottom:24px;z-index:500;padding:8px 12px 10px;border-radius:18px;max-height:46%;overflow:hidden;
+#p-map .map.grow{max-height:none!important;flex:1 1 0!important;min-height:0!important;height:auto!important;margin-top:10px}
+#p-map .mapside{position:absolute;left:24px;right:28px;bottom:24px;z-index:500;padding:8px 12px 10px;border-radius:18px;max-height:46%;overflow:hidden;
   background:color-mix(in srgb, var(--bg) 52%, transparent);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
   border:1px solid rgba(255,255,255,.5);box-shadow:0 12px 30px -8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.6)}
-html:not(.land) #p-map .spot{background:transparent!important;box-shadow:none!important;padding:4px 0 0!important;min-height:0!important;margin-top:4px}
-html:not(.land) #p-map .legend{margin-top:0}
-html:not(.land) #p-map .leaflet-bottom{bottom:auto;top:0} html:not(.land) #p-map .leaflet-bottom.leaflet-right{right:0}
+#p-map .spot{background:transparent!important;box-shadow:none!important;padding:4px 0 0!important;min-height:0!important;margin-top:4px}
+#p-map .legend{margin-top:0}
+#p-map .leaflet-bottom{bottom:auto;top:0} #p-map .leaflet-bottom.leaflet-right{right:0}
 html.darkbg #p-map .mapside{border-color:rgba(255,255,255,.18)}
 @media (max-height:480px){ html:not(.land) #p-map .mapside{left:16px;right:20px;bottom:16px;padding:6px 10px} }
 @media (max-height:700px){ html:not(.land) #p-map .mapside{left:20px;right:24px;bottom:18px;padding:6px 10px 8px;max-height:40%}
@@ -841,7 +839,7 @@ html.darkbg #p-map .mapside{border-color:rgba(255,255,255,.18)}
 /* more see-through glass */
 .sheet{background:color-mix(in srgb, var(--bg) 20%, transparent)!important;backdrop-filter:blur(18px) saturate(1.8);-webkit-backdrop-filter:blur(18px) saturate(1.8)}
 .sheetbg{background:rgba(0,0,0,.10)!important}
-html:not(.land) #p-map .mapside{background:color-mix(in srgb, var(--bg) 16%, transparent)!important;backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8)}
+#p-map .mapside{background:color-mix(in srgb, var(--bg) 16%, transparent)!important;backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8)}
 .glass{background:color-mix(in srgb, var(--bg) 17%, transparent);backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8);
   border:1px solid rgba(255,255,255,.5);border-radius:18px;box-shadow:0 12px 30px -8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.6)}
 html.darkbg .glass{border-color:rgba(255,255,255,.18)}
@@ -878,17 +876,17 @@ html.land .dots{right:0}
 .subseg{margin:0 0 8px} .subseg button{font-size:10px;padding:7px 2px;letter-spacing:.06em}
 body.style-lux .subseg button{letter-spacing:.08em;font-size:9.5px}
 /* v20: minimize the map info box; Smart Search close button */
-#p-map .mapside{position:relative}
+.mapside{position:relative}
 .minbtn{position:absolute;top:6px;right:8px;z-index:3;width:30px;height:30px;border-radius:50%;border:1px solid color-mix(in srgb, var(--fg) 30%, transparent);background:color-mix(in srgb, var(--bg) 55%, transparent);color:var(--fg);font:700 18px/1 var(--font);display:grid;place-items:center;padding:0}
 .mapside > .subseg{margin-right:36px} .mapside > .legend{padding-right:36px} .mapside > .subseg:not([hidden]) ~ .legend{padding-right:0}
 .mapside.min > :not(.minbtn):not(#smSeg){display:none!important}
 .mapside.min{padding-top:6px!important;padding-bottom:6px!important;min-height:42px}
 .mapside.min #smSeg{margin:0;margin-right:38px}
-html:not(.land) #p-map .mapside.min{left:auto;right:28px;width:46px;height:46px;min-height:0;padding:0!important;border-radius:50%}
-html:not(.land) #p-map .mapside.min .minbtn{top:7px;right:7px}
-html:not(.land) #p-map .mapside.min:has(#smSeg:not([hidden])){left:24px;width:auto;height:auto;padding:6px 12px!important;border-radius:18px}
-html:not(.land) #p-map .mapside.min:has(#smSeg:not([hidden])) .minbtn{top:50%;transform:translateY(-50%);right:8px}
-html.land #p-map .mapside.min{align-self:start}
+#p-map .mapside.min{left:auto;right:28px;width:46px;height:46px;min-height:0;padding:0!important;border-radius:50%}
+#p-map .mapside.min .minbtn{top:7px;right:7px}
+#p-map .mapside.min:has(#smSeg:not([hidden])){left:24px;width:auto;height:auto;padding:6px 12px!important;border-radius:18px}
+#p-map .mapside.min:has(#smSeg:not([hidden])) .minbtn{top:50%;transform:translateY(-50%);right:8px}
+
 .zhead{position:relative;padding-right:38px}
 .zclose{position:absolute;top:-2px;right:-4px;width:34px;height:34px;border-radius:50%;border:1px solid color-mix(in srgb, var(--fg) 30%, transparent);background:color-mix(in srgb, var(--bg) 55%, transparent);color:var(--fg);font:400 24px/1 var(--font);display:grid;place-items:center;padding:0}
 .boughtkey{color:#b06f00;border-color:#d98a00;background-color:color-mix(in srgb, #d98a00 9%, var(--bg))}
@@ -909,9 +907,6 @@ html.darkbg .boughtkey{color:#ffc35c;border-color:#ffc35c}
 @media (max-width:400px){ .subseg .lg{display:none} .subseg .sh{display:inline} }
 /* v21: pages are solid so two never show through each other mid-swipe; sideways needs no zoom or minimize buttons (pinch to zoom) */
 .page{background:var(--bg)}
-html.land .leaflet-control-zoom{display:none}
-html.land .minbtn{display:none}
-html.land .mapside > .subseg, html.land .mapside > .legend{margin-right:0;padding-right:0}
 /* bigger touch zones for moving between pages */
 .edgeswipe{width:16px}
 .dots{top:10%;bottom:10%;transform:none;width:16px;padding:0 5px 0 0;align-items:flex-end;justify-content:center;gap:9px;pointer-events:none}
@@ -924,7 +919,7 @@ html.land #p-picks .smart .areatools{flex-wrap:nowrap} html.land #p-picks .smart
 html.land .smart .areaside{width:min(560px,74%)}
 .dots,.tabs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* v22: one small key (No soliciting); the why-no window */
-.smallkeys{grid-template-columns:1fr!important}
+.smallkeys{grid-template-columns:1fr 1fr!important}
 .whygrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
 .whygrid .btn{justify-content:center;text-align:center;padding:12px 8px!important;font-size:13px;min-height:48px;white-space:normal}
 .whygrid .btn.later{grid-column:1 / -1}
@@ -937,7 +932,7 @@ html.land .smallkeys .btn{width:auto;padding:0 12px!important}
 .laterbtn{--key:#8e44ad;border-color:#8e44ad!important;color:#8e44ad}
 html.darkbg .laterbtn{color:#d7a6ef;border-color:#d7a6ef!important}
 /* v22: What works page */
-#p-insights{overflow-y:auto}
+#insights .insbox{max-width:640px}
 .insnote{margin:0 0 8px}
 .insbox{margin:0 0 14px}
 .insbox .label{margin-bottom:4px}
@@ -965,7 +960,6 @@ html.land .sheet{width:fit-content!important;min-width:min(380px,92vw);max-width
 .sizebar button:last-child{border-bottom:0} .sizebar small{font-size:8px;font-weight:600;letter-spacing:.05em;opacity:.75}
 .sizebar button[aria-pressed="true"]{background:color-mix(in srgb, var(--fg) 85%, transparent);color:var(--bg)}
 html:not(.smartmode) .sizebar{display:none}
-html.land #map .leaflet-control-zoom{display:none}
 /* v22: sideways, the page dots are spread evenly down the right edge */
 html.land .dots{justify-content:space-evenly;gap:0}
 html.land .dots i.gap{margin-top:0}
@@ -978,6 +972,35 @@ html:not(.land) #p-score .kpis .v,html:not(.land) body.style-lux #p-score .kpis 
 @media (max-height:700px){ html:not(.land) #p-score .kpis>div{min-height:40px;padding:4px 8px} html:not(.land) #p-score .kpis .v,html:not(.land) body.style-lux #p-score .kpis .v{font-size:19px} html:not(.land) #p-score .kpis .label{font-size:8.5px} }
 @media (max-height:620px){ html:not(.land) #p-score .scorehead .note{display:none} html:not(.land) #p-score .kpis{gap:5px;margin-top:6px} html:not(.land) #p-score .kpis>div{min-height:34px;padding:3px 8px} html:not(.land) #p-score .kpis .v,html:not(.land) body.style-lux #p-score .kpis .v{font-size:17px} }
 @media (max-height:380px){ html.land #p-score .kpis{gap:4px;margin-top:4px} html.land #p-score .kpis>div{padding:2px 6px} html.land #p-score .kpis .v,html.land body.style-lux #p-score .kpis .v{font-size:14px} html.land #p-score .kpis .label{font-size:7.5px} html.land #p-score .scorehead{gap:2px;margin-top:3px} html.land #p-score .goaltop{font-size:11.5px} html.land #p-score .goaltop b{font-size:12px} html.land #p-score .seg button{padding:5px 2px} }
+/* v23: sideways map page = upright: full map, glass panel bottom-left, sized to content */
+html.land #p-map{display:flex!important;flex-direction:column}
+html.land #p-map .seg{margin-top:4px}
+html.land #p-map .mapside:not(.min){right:auto;width:min(460px,52%);max-height:calc(100% - 96px);left:20px;bottom:14px}
+html.land #p-map .mapside.min:has(#smSeg:not([hidden])){right:auto;width:min(420px,52%)}
+html.land #p-map .map.grow{margin-top:6px}
+html.land .leaflet-control-zoom{display:revert}
+html.land #recMap .leaflet-control-zoom{display:none}
+
+/* v23: words on see-through glass get a soft halo in the background color, so they stay readable over any map color */
+#p-map .mapside, .glass, .sizebar{--halo:var(--bg);text-shadow:0 0 1px var(--halo),0 0 2px var(--halo),0 0 3px var(--halo),0 0 6px var(--halo),0 0 10px var(--halo)}
+#p-map .mapside:not(.min){background:color-mix(in srgb, var(--bg) 26%, transparent)!important;backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15)}
+.glass{background:color-mix(in srgb, var(--bg) 26%, transparent);backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15)}
+#p-map .mapside [aria-pressed="true"], #p-map .mapside [aria-selected="true"], .sizebar button[aria-pressed="true"], .glass .zn, .glass .btn.solid, .glass .btn.primary{text-shadow:none}
+#p-map .mapside, .glass{--glass-ink:#141414}
+html.darkbg #p-map .mapside, html.darkbg .glass{--glass-ink:#FFFFFF}
+#p-map .mapside :is(p,span,b,strong,em,small,.label,.legend,.note,.spot,div:not(.zn)), .glass :is(p,span,b,strong,em,small,.label,.note,.zdist,.zwhy,h3,div:not(.zn)),
+#p-map .mapside .subseg button:not([aria-pressed="true"]), .glass .btn:not(.solid):not(.primary){color:var(--glass-ink)}
+#p-map .mapside .note, .glass .zdist, .glass .note{font-weight:500}
+@media (max-width:760px){ html.land .subseg .lg{display:none} html.land .subseg .sh{display:inline} }
+/* v23: on short screens the map panel's long help note keeps to two lines, so the spot's numbers above it always show */
+@media (max-height:500px){ #p-map #mapNote{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} }
+/* v23: sideways, No soliciting shows just its sign so What works and Undo both fit */
+html.land #signKey em{display:none} html.land #signKey{width:40px;padding:0!important;flex:none}
+html.land #insKey{flex:none;white-space:nowrap!important}
+@media (max-width:760px){ html.land #insKey em{display:none} html.land #insKey{width:40px;padding:0!important;justify-content:center} html.land #allAppts{letter-spacing:.06em;font-size:11px;white-space:nowrap;padding-left:6px!important;padding-right:6px!important} }
+/* v23: very short sideways screens: circle sizes in a row under + / −, so they stay on the map */
+@media (max-height:420px){ html.land .sizebar{flex-direction:row} html.land .sizebar button{border-bottom:0;border-right:1px solid color-mix(in srgb, var(--fg) 14%, transparent)} html.land .sizebar button:last-child{border-right:0} }
+@media (max-height:420px){ html.land #p-map #mapNote{display:none} html.land #p-map .legend, html.land #p-map .legend *{font-size:11px!important} html.land #p-map .legend{gap:2px 8px!important} html.land #p-map #spotTxt, html.land #p-map #spotTxt *{font-size:12.5px!important;line-height:1.3!important} html.land #p-map .spot .label{font-size:9.5px!important} html.land #p-map .mapside:not(.min){padding-top:6px!important;padding-bottom:6px!important} }
 </style>
 </head>
 <body>
@@ -1012,6 +1035,7 @@ html:not(.land) #p-score .kpis .v,html:not(.land) body.style-lux #p-score .kpis 
     <div class="bottombar">
     <div class="smallkeys">
       <button class="btn signkey" id="signKey" aria-label="No-soliciting sign"><span class="nosym" aria-hidden="true">⊘</span><em> No soliciting</em></button>
+      <button class="btn inskey" id="insKey" aria-label="What works"><svg class="inssym" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><em> What works</em></button>
     </div>
     <div class="undoslide" id="undoSlide">
       <span class="ustxt" id="undoInfo">Nothing to undo yet</span>
@@ -1089,14 +1113,6 @@ html:not(.land) #p-score .kpis .v,html:not(.land) body.style-lux #p-score .kpis 
     <div class="pager" id="shiftPager"></div>
   </section>
 
-  <section class="page" id="p-insights" data-cat="stats" data-title="What works" hidden>
-    <p class="note insnote">All time, from every door you've logged. The more you knock, the more these mean.</p>
-    <div class="insbox"><div class="label">Best day of the week</div><table class="instable" id="insDays"></table></div>
-    <div class="insbox"><div class="label">Why it was a no</div><div id="insWhy"></div></div>
-    <div class="insbox"><div class="label">Later</div><div id="insLater"></div></div>
-    <div class="insbox"><div class="label">By homeownership (Census, around each door)</div><table class="instable" id="insOwn"></table></div>
-    <div class="insbox"><div class="label">By home age (Census, around each door)</div><table class="instable" id="insAge"></table></div>
-  </section>
 
   <section class="page" id="p-cal" data-cat="stats" data-title="Calendar" hidden>
     <div class="calhead"><button class="btn calnav" id="calPrev" aria-label="Previous month">‹</button><div class="calmonth"><b id="calTitle"></b><span id="calTotals"></span></div><button class="btn calnav" id="calNext" aria-label="Next month">›</button></div>
@@ -1114,6 +1130,17 @@ html:not(.land) #p-score .kpis .v,html:not(.land) body.style-lux #p-score .kpis 
   </nav>
 </div>
 
+<div class="settings" id="insights" hidden role="dialog" aria-modal="true" aria-label="What works">
+  <div class="sethead"><h2>What works</h2><button class="sheetx setx" id="insX" aria-label="Close What works">✕</button></div>
+  <div class="setbody" id="insBody">
+    <p class="note insnote">All time, from every door you've logged. The more you knock, the more these mean.</p>
+    <div class="insbox"><div class="label">Best day of the week</div><table class="instable" id="insDays"></table></div>
+    <div class="insbox"><div class="label">Why it was a no</div><div id="insWhy"></div></div>
+    <div class="insbox"><div class="label">Later</div><div id="insLater"></div></div>
+    <div class="insbox"><div class="label">By homeownership (Census, around each door)</div><table class="instable" id="insOwn"></table></div>
+    <div class="insbox"><div class="label">By home age (Census, around each door)</div><table class="instable" id="insAge"></table></div>
+    </div>
+</div>
 <div class="settings" id="settings" hidden role="dialog" aria-modal="true" aria-label="Settings">
   <div class="sethead"><h2>Settings</h2><button class="sheetx setx" id="setX" aria-label="Close settings">✕</button></div>
   <div class="setbody" id="setBody">
@@ -1140,6 +1167,11 @@ html:not(.land) #p-score .kpis .v,html:not(.land) body.style-lux #p-score .kpis 
         <button class="switch" id="gpsSwitch" role="switch" aria-checked="true" aria-label="Use GPS"><i></i></button></div>
       <div class="btnrow"><button class="btn" id="gpsRecal">Recalibrate GPS</button></div>
       <p class="note">Recalibrate if the location looks off: it restarts the GPS and takes a fresh fix. Stand outside for a few seconds.</p>
+    </section>
+    <section class="setsec" id="setCensus">
+      <div class="label">Neighborhood data</div>
+      <p class="note" id="censusState">Using US Census 5-year survey.</p>
+      <div class="btnrow"><button class="btn" id="censusUpd" hidden>Update</button></div>
     </section>
     <section class="setsec">
       <div class="label">Knocking</div>
@@ -1199,7 +1231,7 @@ let S;
 // ---- update safety ----
 // APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
 // exactly as the previous version left it, so an update can always be undone from Settings.
-const APP_VERSION = 22, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
+const APP_VERSION = 23, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
@@ -2030,9 +2062,8 @@ function applyOrientation(){
   try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("any").catch(() => {}); } catch(e){}
 }
 applyOrientation();
-// Full screen comes from the installed app itself (manifest "display": "fullscreen"): Android hides the bars and shows them
-// see-through for a moment when you swipe from the edge. The app never asks the browser for full screen, so there's no
-// "swipe to exit full screen" message and no flicker.
+// The installed app opens as a regular app window (manifest "display": "standalone"): the phone's top bar and bottom
+// buttons stay, and both take the app's background color from the theme-color set at the top of the page.
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") applyOrientation(); });
 // ask the phone to keep the app's data even when storage runs low
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(()=>{}); } catch(e){}
@@ -2070,7 +2101,16 @@ $("wipeBtn").onclick = () => wipeAsk("Erase all data?", "Every door, shift, appo
     S = blank(); Object.assign(S.settings, keep); S.appVersion = APP_VERSION; save(); closeSheet(); renderAll(); toast("All data erased.");
   }));
 
-// ---------- neighborhood data (US Census ACS 2019–2023 by block group, 200 miles around JAX) ----------
+// ---------- neighborhood data (US Census ACS 5-year by block group, 200 miles around JAX; years in bg/meta.json) ----------
+// census.json lists the years the app can use: "default" (bg/, bg-jax.json) and any newer "available" ones (census/<year>/),
+// which a yearly scheduled job adds. A newer year is only used after the user says yes (once-per-release question, or Settings).
+let CENSUS = { year: null, label: "", path: "" }, CENSUS_IDX = null;
+function censusPick(){
+  const a = (CENSUS_IDX && CENSUS_IDX.available) || [], hit = a.find(x => x.year === S.settings.censusYear);
+  if (hit) return { year: hit.year, label: hit.label, path: hit.path };
+  const d = CENSUS_IDX && CENSUS_IDX.default; return d ? { year: d.year, label: d.label, path: "" } : { year: null, label: "", path: "" };
+}
+function censusNewer(){ const a = ((CENSUS_IDX && CENSUS_IDX.available) || []).filter(x => x.year > (CENSUS.year || 0)).sort((x, y) => y.year - x.year); return a[0] || null; }
 // rows: [lat, lng, occupied homes, owner-occupied homes, median year built]
 let BG = null;
 // Points are bucketed on a 0.05° grid (~5 km) so lookups stay fast even with tens of thousands of neighborhoods.
@@ -2087,11 +2127,35 @@ function addRows(rows){
   }
   return added;
 }
-fetch("bg-jax.json").then(r => r.json()).then(d => {
-  addRows(d);
-  try { addRows(JSON.parse(localStorage.getItem(EXTRA_KEY)) || []); } catch(e){}
-  if (mode==="homes") renderMap();
-}).catch(() => {});
+function readExtra(){ try { const x = JSON.parse(localStorage.getItem(EXTRA_KEY)); return x && x.year === CENSUS.year && Array.isArray(x.rows) ? x.rows : []; } catch(e){ return []; } }
+async function loadCensus(){
+  try { const r = await fetch("census.json", { cache: "no-cache" }); CENSUS_IDX = r.ok ? await r.json() : null; } catch(e){ CENSUS_IDX = null; }
+  if (!CENSUS_IDX){ try { const r = await fetch("bg/meta.json", { cache: "no-cache" }); if (r.ok) CENSUS_IDX = { default: await r.json(), available: [] }; } catch(e){} }
+  const pick = censusPick();
+  const d = await (await fetch(pick.path + "bg-jax.json")).json();
+  CENSUS = pick; BG = null; BUCKETS.clear(); SEEN.clear(); addRows(d); addRows(readExtra());
+  if (map && mode === "homes") renderMap();
+  renderCensusSetting();
+}
+loadCensus().then(() => { const n = censusNewer(); if (n && S.settings.censusAsked !== n.year) setTimeout(() => askCensus(n), 2500); }).catch(() => {});
+function askCensus(n){
+  if (!$("sheet").hidden || !$("settings").hidden || !$("insights").hidden){ setTimeout(() => askCensus(n), 4000); return; }
+  S.settings.censusAsked = n.year; save();
+  const row = el("div","btnrow"), yes = el("button","btn solid","Update now"), no = el("button","btn","Not now");
+  yes.onclick = () => { closeSheet(); useCensus(n.year); }; no.onclick = closeSheet; row.append(yes, no);
+  openSheet("New Census numbers", [el("p",null,`The US Census put out new neighborhood numbers (${n.label}). Download them and update the app's Smart Map and areas?`),
+    el("p","note","Your doors, appointments and stats stay exactly as they are. You can also do this later in Settings."), row]);
+}
+async function useCensus(year){
+  const before = S.settings.censusYear; S.settings.censusYear = year; save();
+  try { await loadCensus(); toast(`Census numbers updated to ${CENSUS.label}.`); }
+  catch(e){ S.settings.censusYear = before; save(); toast("Couldn't download the new Census numbers. Try again with a signal."); }
+}
+function renderCensusSetting(){
+  const t = $("censusState"); if (!t) return; const n = censusNewer();
+  t.textContent = CENSUS.label ? `Using US Census ${CENSUS.label} (5-year survey).` : "Using US Census 5-year survey.";
+  $("censusUpd").hidden = !n; if (n) $("censusUpd").textContent = `Update to ${n.label}`;
+}
 // Outside the JAX coverage: pull the Census rows for a 5-mile radius from that state's file and keep them on this phone.
 let STATE_BOXES = null;
 async function researchArea(lat, lng){
@@ -2099,12 +2163,12 @@ async function researchArea(lat, lng){
   const states = Object.keys(STATE_BOXES).filter(st => { const b = STATE_BOXES[st]; return lat >= b[0]-0.1 && lat <= b[2]+0.1 && lng >= b[1]-0.1 && lng <= b[3]+0.1; });
   const R5 = 5*MI, found = [];
   for (const st of states){
-    const rows = await (await fetch(`bg/${st}.json`)).json();
+    const rows = await (await fetch(`${CENSUS.path}bg/${st}.json`)).json();
     for (const r of rows) if (distM(lat,lng,r[0],r[1]) <= R5) found.push(r);
   }
   const added = addRows(found);
   if (found.length){
-    try { const old = JSON.parse(localStorage.getItem(EXTRA_KEY)) || []; localStorage.setItem(EXTRA_KEY, JSON.stringify(old.concat(found).slice(-20000))); } catch(e){}
+    try { localStorage.setItem(EXTRA_KEY, JSON.stringify({ year: CENSUS.year, rows: readExtra().concat(found).slice(-20000) })); } catch(e){}
   }
   return { found: found.length, added };
 }
@@ -2159,7 +2223,7 @@ function tiles(m){ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.p
 function center(){ if (fix) return [fix.lat, fix.lng]; const k = [...S.knocks].reverse().find(k=>k[2]); return k ? [k[2]/1e6, k[3]/1e6] : [30.3322, -81.6557]; }
 // the stats box under the map
 function spot(html, buttons, quiet){
-  if (!quiet && sideMin && sideMin[mode] && !document.documentElement.classList.contains("land")) setMin(false);
+  if (!quiet && sideMin && sideMin[mode]) setMin(false);
   const t = $("spotTxt"); t.innerHTML = html;
   const old = $("spotBox").querySelector(".btnrow"); if (old) old.remove();
   if (buttons && buttons.length){ const row = el("div","btnrow"); row.append(...buttons); $("spotBox").append(row); }
@@ -2386,7 +2450,7 @@ function renderMap(){
       for (const [mi, t] of [[0.25,"¼"],[0.5,"½"],[1,"1"],[2,"2"]]){ const b = L.DomUtil.create("button", "", box); b.dataset.mi = mi; b.innerHTML = `${t}<small>mi</small>`; b.setAttribute("aria-label", fmtMi(mi));
         b.setAttribute("aria-pressed", mi === deepMi()); b.onclick = ev => { L.DomEvent.stop(ev); S.settings.deepMi = mi; save(); box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); if (lastDeep) smartSpot(lastDeep[0], lastDeep[1]); }; }
       L.DomEvent.disableClickPropagation(box); return box; } });
-    new Sizes().addTo(map);
+    sizesCtl = new Sizes().addTo(map); placeSizes();
     map.on("moveend", () => { if (mode==="homes") renderMap(); });
     map.on("click", e => { if (holdAt && Date.now() - holdAt < 700) return; if (mode === "homes") smartSpot(e.latlng.lat, e.latlng.lng); });
     // press and hold a house (zoomed in) to mark it no-soliciting
@@ -2415,7 +2479,7 @@ function renderMap(){
   } else if (mode === "homes") {
     if (!BG){ $("mapNote").textContent = "Loading neighborhood data…"; return; }
     drawSmart(layer, smLayer); smLegend(smLayer);
-    $("mapNote").textContent = SM[smLayer].note + " Blended across the map; water and empty land stay clear. US Census 2019–2023. Tap anywhere: the circle size is top right.";
+    $("mapNote").textContent = SM[smLayer].note + " Blended across the map; water and empty land stay clear. US Census " + (CENSUS.label || "5-year survey") + ". Tap anywhere: the circle size is top right.";
   }
 }
 for (const [id,m] of [["mDots","dots"],["mHomes","homes"]]) $(id).onclick = () => {
@@ -2425,7 +2489,11 @@ smLayer = S.settings.smLayer && SM[S.settings.smLayer] ? S.settings.smLayer : "o
 
 // minimize the info box (each map type remembers its own; only on this phone)
 var sideMin = {}; try { sideMin = JSON.parse(localStorage.getItem("doorstep.ui") || "{}").sideMin || {}; } catch(e){}
-function applyMin(){ const m = !document.documentElement.classList.contains("land") && !!sideMin[mode]; $("mapSide").classList.toggle("min", m); $("sideMin").setAttribute("aria-expanded", !m); $("sideMin").setAttribute("aria-label", m ? "Show info" : "Minimize info"); $("sideMin").firstChild.textContent = m ? "+" : "–"; }
+// short upright screens: the circle sizes go top-left so they never reach the info panel at the bottom
+let sizesCtl = null;
+function placeSizes(){ if (!sizesCtl) return; const want = (!document.documentElement.classList.contains("land") && innerHeight <= 760) ? "topleft" : "topright"; if (sizesCtl.getPosition() !== want) sizesCtl.setPosition(want); }
+addEventListener("resize", () => setTimeout(placeSizes, 120));
+function applyMin(){ const m = !!sideMin[mode]; $("mapSide").classList.toggle("min", m); $("sideMin").setAttribute("aria-expanded", !m); $("sideMin").setAttribute("aria-label", m ? "Show info" : "Minimize info"); $("sideMin").firstChild.textContent = m ? "+" : "–"; }
 function setMin(m){ sideMin[mode] = m; try { const u = JSON.parse(localStorage.getItem("doorstep.ui") || "{}"); u.sideMin = sideMin; localStorage.setItem("doorstep.ui", JSON.stringify(u)); } catch(e){} applyMin(); }
 $("sideMin").onclick = () => setMin(!sideMin[mode]);
 applyMin();
@@ -2583,7 +2651,9 @@ function drawPlanMap(o, zs, R){
   const sz = recMap.getSize(), cardRight = card && (card.left + card.right)/2 > mr.left + (mr.right - mr.left)*0.6;   // short sideways screens put the card on the right
   const topPad = Math.max(24, side.bottom - mr.top + 26);
   const botPad = card && !cardRight ? Math.max(24, mr.bottom - card.top + 26) : 24, rightPad = cardRight ? Math.max(24, mr.right - card.left + 26) : 24;
-  if (zs.length) recMap.fitBounds(L.latLngBounds(pts), { paddingTopLeft:[20, Math.min(topPad, sz.y - 80)], paddingBottomRight:[Math.min(rightPad, sz.x - 80), Math.min(botPad, sz.y - topPad - 40)] }); else recMap.setView([o.lat,o.lng], 11);
+  const zc = recMap.getContainer().querySelector(".leaflet-control-zoom"), zr = zc && zc.offsetParent ? zc.getBoundingClientRect() : null;
+  const leftPad = zr ? Math.min(Math.max(20, zr.right - mr.left + 18), sz.x / 3) : 20;   // keep markers out from under + / −
+  if (zs.length) recMap.fitBounds(L.latLngBounds(pts), { paddingTopLeft:[leftPad, Math.min(topPad, sz.y - 80)], paddingBottomRight:[Math.min(rightPad, sz.x - 80), Math.min(botPad, sz.y - topPad - 40)] }); else recMap.setView([o.lat,o.lng], 11);
 }
 async function customZone(lat, lng, label){
   $("placeOut").textContent = "";
@@ -3011,7 +3081,7 @@ $("sheetBg").onclick = closeSheet; $("sheetX").onclick = closeSheet;
 const PAGES = [...document.querySelectorAll(".deck .page")];
 const CATS = { knock:"Knock", map:"Map", next:"Plan", stats:"Stats" };
 const FIRST = { knock:"p-knock", map:"p-map", next:"p-picks", stats:"p-score" };
-const SPREADS = [["p-knock","p-today"], ["p-map"], ["p-picks"], ["p-score","p-history"], ["p-insights"], ["p-cal"]];
+const SPREADS = [["p-knock","p-today"], ["p-map"], ["p-picks"], ["p-score","p-history"], ["p-cal"]];
 let UNITS = [], unitIdx = 0, pageIdx = 0, focusPage = null;   // focusPage: the page you asked for (kept when the phone turns)
 const isLand = () => document.documentElement.classList.contains("land");
 function buildUnits(){
@@ -3043,7 +3113,6 @@ function enterPage(pg){
   if (id === "p-score" || id === "p-history") renderStats();
   if (id === "p-cal") renderCal();
   if (id === "p-today") renderSchedule();
-  if (id === "p-insights") renderInsights();
   if (id === "p-picks"){ if (fix === null) startGPS(); setTimeout(() => { if (!onPage("p-picks")) return; if (!recMap) drawPlanMap(origin(), [], 0); else recMap.invalidateSize(); if (!smartZones.length && $("recOut").hidden && !$("placeOut").children.length) suggestZones(); }, 60); }
 }
 function slot(u){ u.forEach((p, k) => p.dataset.slot = u.length === 1 ? "solo" : k === 0 ? "left" : "right"); document.documentElement.dataset.spread = u.map(p => p.id).join("+"); }
@@ -3095,7 +3164,7 @@ function layoutCheck(){
 window.addEventListener("resize", layoutCheck); window.addEventListener("resize", () => setTimeout(fitPages, 120));
 try { screen.orientation && screen.orientation.addEventListener("change", () => setTimeout(layoutCheck, 60)); } catch(e){}
 layoutCheck();
-window.doorstepGo = t => (t === "p-look" || t === "p-rules") ? openSettings(t === "p-rules" ? "setBackup" : "setColors") : goPage(t);   // used by the automated checks
+window.doorstepGo = t => (t === "p-look" || t === "p-rules") ? openSettings(t === "p-rules" ? "setBackup" : "setColors") : t === "p-insights" ? openInsights() : goPage(t);   // used by the automated checks
 window.doorstepTest = { zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 3, []).map(z => [z.lat, z.lng]), inNoArea: (lat, lng) => !!noAreaAt(lat, lng),
   centerOnHomesCircle: () => { let c = null; layer.eachLayer(l => { if (!c && l.getRadius && l.getRadius() === HOMES_R) c = l.getLatLng(); }); if (c){ map.setView(c, 14, { animate:false }); map.panBy([0, map.getSize().y*0.22], { animate:false }); } return !!c; },
   unit: () => UNITS[unitIdx].map(p => p.id), map: () => map };
@@ -3206,7 +3275,7 @@ slideNav(document.querySelector(".tabs"), (x, y, go, last) => {
   const ZONE_W = 48;
   let st = null;
   const inZone = (x, y) => { const z = dotsEl.getBoundingClientRect(), d = $("deck").getBoundingClientRect();
-    return $("sheet").hidden && $("settings").hidden && x >= d.right - ZONE_W && x <= d.right + 4 && y >= z.top && y <= z.bottom; };
+    return $("sheet").hidden && $("settings").hidden && $("insights").hidden && x >= d.right - ZONE_W && x <= d.right + 4 && y >= z.top && y <= z.bottom; };
   const pick = y => { const ds = [...dotsEl.children]; let k = 0, bd = Infinity; ds.forEach((d, i) => { const r = d.getBoundingClientRect(), m = Math.abs((r.top + r.bottom)/2 - y); if (m < bd){ bd = m; k = i; } }); return k; };
   window.addEventListener("pointerdown", e => { st = inZone(e.clientX, e.clientY) ? { x: e.clientX, y: e.clientY, on: false, id: e.pointerId } : null; }, true);
   window.addEventListener("pointermove", e => {
@@ -3240,6 +3309,10 @@ function closeSettings(){ $("settings").hidden = true; document.documentElement.
 $("gearBtn").onclick = () => openSettings();
 $("gps").onclick = () => openSettings("setGps");
 $("setX").onclick = closeSettings;
+// ---------- What works (opened from the Knock screen) ----------
+function openInsights(){ renderInsights(); $("insights").hidden = false; document.documentElement.classList.add("setopen"); $("insBody").scrollTop = 0; }
+function closeInsights(){ $("insights").hidden = true; if ($("settings").hidden) document.documentElement.classList.remove("setopen"); }
+$("insKey").onclick = openInsights; $("insX").onclick = closeInsights;
 function renderGpsSetting(){
   const on = !S.settings.gpsOff; $("gpsSwitch").setAttribute("aria-checked", on); $("gpsRecal").disabled = !on;
   $("gpsState").textContent = on ? "On: places each door on the map and spots repeat houses." : "Off: doors are still counted, but not placed on the map.";
@@ -3251,6 +3324,7 @@ $("gpsSwitch").onclick = () => {
   renderGpsSetting();
 };
 $("gpsRecal").onclick = recalibrateGPS;
+$("censusUpd").onclick = () => { const n = censusNewer(); if (n){ S.settings.censusAsked = n.year; useCensus(n.year); } };
 
 // apply the Luxury typography style (the only style for now)
 function applyStyle(){ document.body.classList.add("style-lux"); }
