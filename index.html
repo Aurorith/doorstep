@@ -71,7 +71,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .search{display:flex;gap:8px;margin-top:10px} .search input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--fg)}
 .gps{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--gray);flex:none}
-.dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+.dot.ok{background:#1f9d55} .dot.warn{background:#e8b400} .dot.bad{background:#d32f2f}
+.dot{box-shadow:0 0 0 1.5px color-mix(in srgb, var(--bg) 70%, #fff)}
+.dot.flash{animation:gpsflash .45s ease-in-out infinite alternate;background:#1f9d55!important}
+@keyframes gpsflash{from{opacity:1;transform:scale(1.15);box-shadow:0 0 0 2px #fff,0 0 10px 3px #1f9d55}to{opacity:.25;transform:scale(.85)}}
 
 /* clock */
 .clock{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:14px;padding:12px 0;border-top:2px solid var(--fg);border-bottom:1px solid var(--rule)}
@@ -800,6 +803,36 @@ html.land #p-knock .clockbtns{justify-content:flex-end}
 .sheet textarea{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--fg);margin-top:6px;resize:vertical;box-shadow:inset 0 3px 0 rgba(0,0,0,.10)}
 .apnotes{grid-column:2;font-size:12.5px;opacity:.9;font-style:italic;white-space:pre-wrap;overflow-wrap:anywhere}
 @media (max-height:700px){ #p-picks #recMap{min-height:80px} #p-picks #recOut .empty{padding:8px 10px;font-size:12px;margin-top:6px} }
+
+/* ===== glass (v18): frosted pop-ups and glass over the map ===== */
+.sheetbg{background:rgba(0,0,0,.16)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet{background:color-mix(in srgb, var(--bg) 62%, transparent)!important;backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);
+  border-top:1px solid rgba(255,255,255,.6)!important;box-shadow:0 -12px 40px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.7)!important}
+.sheet input,.sheet textarea{background:color-mix(in srgb, var(--bg) 55%, rgba(255,255,255,.4))!important}
+html.darkbg .sheet{border-top-color:rgba(255,255,255,.18)!important;box-shadow:0 -12px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18)!important}
+.whenrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end} .whenrow .seg{margin:0 0 1px}
+/* map page (upright): the map fills the page; the key and "this spot" float on glass at the bottom */
+html:not(.land) #p-map .map.grow{max-height:none!important;flex:1 1 0!important;min-height:0!important;height:auto!important;margin-top:10px}
+html:not(.land) #p-map .mapside{position:absolute;left:24px;right:28px;bottom:24px;z-index:500;padding:8px 12px 10px;border-radius:18px;max-height:46%;overflow:hidden;
+  background:color-mix(in srgb, var(--bg) 52%, transparent);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.5);box-shadow:0 12px 30px -8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.6)}
+html:not(.land) #p-map .spot{background:transparent!important;box-shadow:none!important;padding:4px 0 0!important;min-height:0!important;margin-top:4px}
+html:not(.land) #p-map .legend{margin-top:0}
+html:not(.land) #p-map .leaflet-bottom{bottom:auto;top:0} html:not(.land) #p-map .leaflet-bottom.leaflet-right{right:0}
+html.darkbg #p-map .mapside{border-color:rgba(255,255,255,.18)}
+@media (max-height:480px){ html:not(.land) #p-map .mapside{left:16px;right:20px;bottom:16px;padding:6px 10px} }
+@media (max-height:700px){ html:not(.land) #p-map .mapside{left:20px;right:24px;bottom:18px;padding:6px 10px 8px;max-height:40%}
+  html:not(.land) #p-map .legend{font-size:11px;gap:2px 8px} html:not(.land) #p-map .legend i{width:8px;height:8px;margin-right:4px}
+  html:not(.land) #p-map .spot .label{display:none} html:not(.land) #p-map .spot .note{font-size:12.5px;line-height:1.3;margin-top:2px} html:not(.land) #p-map #mapNote{display:none} }
+
+/* daily briefing */
+.brief{display:flex;flex-direction:column;gap:10px;margin:4px 0 2px}
+.brief p{margin:3px 0 0;font-size:14.5px;line-height:1.4}
+.briefadv{padding:10px 12px;border-radius:12px;background:color-mix(in srgb, var(--forest) 26%, transparent);border:1px solid color-mix(in srgb, var(--forest) 55%, transparent)}
+.briefadv p{font-weight:700}
+.briefsec{padding:0 2px}
+.brief .btnrow{margin-top:2px} .brief .btnrow .btn{padding:8px 10px;font-size:12px}
+.briefgoal{margin-top:8px;border-top:1px solid var(--rule);padding-top:12px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -859,7 +892,7 @@ html.land #p-knock .clockbtns{justify-content:flex-end}
 
   <section class="page" id="p-appts" data-cat="knock" data-title="Appointments" hidden>
     <div class="apptlist grow" id="apptList"></div>
-    <p class="note">Customer details are erased from this phone 7 days after each appointment.</p>
+    <p class="note">Today's appointments. Earlier days are in the Calendar. Customer details are erased after 7 days.</p>
   </section>
 
   <!-- MAP -->
@@ -950,6 +983,11 @@ html.land #p-knock .clockbtns{justify-content:flex-end}
       <div class="btnrow"><button class="btn" id="gpsRecal">Recalibrate GPS</button></div>
       <p class="note">Recalibrate if the location looks off: it restarts the GPS and takes a fresh fix. Stand outside for a few seconds.</p>
     </section>
+    <section class="setsec" id="setScreen">
+      <div class="label">Screen</div>
+      <div class="setrow"><span><b>Turn sideways</b><small id="sideState">Hold the phone sideways to see two pages at once.</small></span>
+        <button class="switch" id="sideSwitch" role="switch" aria-checked="true" aria-label="Turn sideways"><i></i></button></div>
+    </section>
     <section class="setsec">
       <div class="label">Knocking</div>
       <div class="ctl">
@@ -1007,7 +1045,7 @@ let S;
 // ---- update safety ----
 // APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
 // exactly as the previous version left it, so an update can always be undone from Settings.
-const APP_VERSION = 17, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
+const APP_VERSION = 18, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
@@ -1093,30 +1131,54 @@ function startGPS(){
   if (S.settings.gpsOff){ setGPS("", "GPS off"); return; }
   if (!("geolocation" in navigator)) { setGPS("bad","No GPS"); return; }
   if (watchId !== null) return;
-  setGPS("", "Finding GPS…");
+  setGPS("bad", "Finding GPS…");
   watchId = navigator.geolocation.watchPosition(p => {
     fix = { lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy, t:Date.now() };
     fixBuf.push(fix); const cut = Date.now()-12000; while (fixBuf.length && fixBuf[0].t < cut) fixBuf.shift();
     const ft = Math.round(fix.acc/FT);
     setGPS(fix.acc<=10?"ok":fix.acc<=25?"warn":"bad", "±"+ft+" ft");
+    refinePins();
     checkNearby();
   }, err => {
     setGPS("bad", err.code===1 ? "Location blocked" : "GPS weak");
     if (err.code===1) { navigator.geolocation.clearWatch(watchId); watchId=null; }
   }, { enableHighAccuracy:true, maximumAge:0, timeout:20000 });
 }
-function setGPS(cls, txt){ $("gpsDot").className = "dot "+cls; $("gpsTxt").textContent = txt; }
+function setGPS(cls, txt){ const d = $("gpsDot"), fl = d.classList.contains("flash") && cls !== "" && Date.now() < flashUntil; d.className = "dot " + cls + (fl ? " flash" : ""); $("gpsTxt").textContent = txt; }
+let flashUntil = 0;
 function stopGPS(){ if (watchId !== null){ try { navigator.geolocation.clearWatch(watchId); } catch(e){} } watchId = null; fix = null; fixBuf = []; checkNearby(); }
 function recalibrateGPS(){
   if (S.settings.gpsOff){ toast("Turn GPS on first."); return; }
-  stopGPS(); setGPS("", "Recalibrating…"); startGPS();
-  toast("Recalibrating GPS. Stand outside for a few seconds.");
+  // no message: the dot flashes green while the GPS restarts and takes a fresh fix
+  flashUntil = Date.now() + 2600; $("gpsDot").classList.add("flash");
+  stopGPS(); startGPS(); $("gpsTxt").textContent = "Recalibrating…";
+  setTimeout(() => $("gpsDot").classList.remove("flash"), 2600);
 }
 
+// Sharpen each pin: for 12 seconds after a key is tapped, a better GPS reading of the same spot replaces the pin's location.
+// (You're standing at the door, so readings in that window are all of the same house.)
+let pending = [];
+function trackPin(item){ if (item && item[2] !== undefined) pending.push({ item, t0: Date.now() }); }
+function refinePins(){
+  if (!pending.length) return;
+  const now = Date.now(); pending = pending.filter(p => now - p.t0 < 12000);
+  const f = bestFix(); if (!f) return;
+  let moved = false;
+  for (const p of pending){
+    const it = p.item, isKnock = typeof it[1] === "string", la = isKnock ? 2 : 1, ln = la + 1, ac = la + 2;
+    if (!it[la] || f.acc >= it[ac] - 0.5) continue;
+    if (distM(it[la]/1e6, it[ln]/1e6, f.lat, f.lng) > Math.max(25, it[ac]*1.5)) continue;   // walked away: keep the pin
+    it[la] = Math.round(f.lat*1e6); it[ln] = Math.round(f.lng*1e6); it[ac] = Math.round(f.acc); moved = true;
+  }
+  if (moved){ save(); if (map && onPage("p-map")) renderMap(); }
+}
 // Best position: blend the sharpest readings from the last ~10 seconds (weighted by accuracy).
 function bestFix(){
-  const now = Date.now(), recent = fixBuf.filter(f => now-f.t <= 10000 && f.acc <= 60);
-  if (!recent.length) return fix && now-fix.t <= 30000 ? fix : null;
+  // only the last ~3 seconds, and only readings that agree with where you are now (so a pin never lags behind as you walk)
+  const now = Date.now(), last = fixBuf[fixBuf.length-1];
+  if (!last || now - last.t > 15000) return fix && now - fix.t <= 15000 ? fix : null;
+  const recent = fixBuf.filter(f => now - f.t <= 3000 && f.acc <= 60 && distM(f.lat, f.lng, last.lat, last.lng) <= last.acc + f.acc);
+  if (!recent.length) return last;
   const minAcc = Math.min(...recent.map(f=>f.acc)), use = recent.filter(f => f.acc <= Math.max(minAcc*1.5, 8));
   let w = 0, la = 0, ln = 0;
   for (const f of use){ const k = 1/(f.acc*f.acc); w += k; la += f.lat*k; ln += f.lng*k; }
@@ -1168,7 +1230,9 @@ function checkNearby(){
 const openShift = () => S.shifts.find(s => !s.end);
 // a day plan (area, goals) only lives for the calendar day it was made
 function freshDay(){ if (S.day && S.day.date !== dayStart()){ S.day = null; save(); } return S.day; }
-function clockIn(){ S.shifts.push({ start: Date.now(), breaks: [] }); if (!S.day || S.day.date !== dayStart()) S.day = { date: dayStart(), zone: null }; save(); startGPS(); renderClock(); requestWake(); if (!S.day.goals) goalSheet(); else { const law = lawCheck(Date.now()); if (law) toast(law.long); } }
+function clockIn(){ S.shifts.push({ start: Date.now(), breaks: [] }); if (!S.day || S.day.date !== dayStart()) S.day = { date: dayStart(), zone: null }; save(); startGPS(); renderClock(); requestWake();
+  if (S.day.briefed !== S.day.date){ S.day.briefed = S.day.date; save(); goalSheet(true); }
+  else if (!S.day.goals) goalSheet(); else { const law = lawCheck(Date.now()); if (law) toast(law.long); } }
 function clockOut(){ const s = openShift(); const goals = S.day && S.day.goals, area = S.day && S.day.zone && S.day.zone.name; if (s){ endBreak(s); s.end = Date.now(); } save(); releaseWake(); renderClock(); renderToday(); if (s) recapSheet(s, goals, area); }
 // forgot to clock out? the shift ends by itself at 9 pm (Jacksonville's soliciting window closes then)
 function autoClockOut(){
@@ -1202,7 +1266,7 @@ setInterval(() => { autoClockOut(); renderClock(); renderToday(); checkAppts(); 
 let wake = null;
 async function requestWake(){ try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch(e){} }
 function releaseWake(){ try { wake && wake.release(); } catch(e){} wake = null; }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState==="visible" && openShift()) { requestWake(); startGPS(); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState==="visible"){ startGPS(); if (openShift()) requestWake(); } });
 
 // ---------- knocking ----------
 let lastIdx = null, toastTimer = null;
@@ -1216,14 +1280,14 @@ function logKnock(type){
     S.knocks.push([Date.now(), type, 0, 0, 9999]);
   } else {
     const hit = recentNear(f.lat, f.lng, f.acc);
-    S.knocks.push([Date.now(), type, Math.round(f.lat*1e6), Math.round(f.lng*1e6), Math.round(f.acc)]);
+    S.knocks.push([Date.now(), type, Math.round(f.lat*1e6), Math.round(f.lng*1e6), Math.round(f.acc)]); trackPin(S.knocks[S.knocks.length-1]);
     const stop = noAreaAt(f.lat, f.lng) ? " · No-solicit area!" : signNear(f.lat, f.lng, f.acc) ? " · No-soliciting sign here!" : "";
     const warn = stop || (hit ? " · Repeat house" : f.acc>25 ? " · GPS weak" : "");
     const law = lawCheck(Date.now());
     toast(TYPES[type] + " logged" + warn + (law ? " · " + law.short : ""));
   }
   lastIdx = S.knocks.length-1;
-  save(); renderToday(); checkNearby(); renderUndo(); if (map && mode === "dots") renderMap();
+  save(); renderToday(); checkNearby(); renderUndo(); renderCal(); if (map && mode === "dots") renderMap();
   if (navigator.vibrate) navigator.vibrate(type==="a"?[40,60,40]:30);
   if (type === "a") apptSheet(lastIdx);
 }
@@ -1241,7 +1305,7 @@ function renderUndo(){
 function undoLast(){
   const L0 = lastAction(); if (!L0) return;
   S[L0.list].pop();
-  save(); renderToday(); checkNearby(); renderUndo(); renderApptLine(); hideToast(); if (map) renderMap();
+  save(); renderToday(); checkNearby(); renderUndo(); renderApptLine(); renderCal(); hideToast(); if (map) renderMap();
   toast(`Removed: ${L0.label} from ${new Date(L0.t).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`);
 }
 // No-soliciting sign and Rental: mark the house (not counted as a door) so the app remembers it
@@ -1249,7 +1313,7 @@ function markHouse(list, msg){
   if (S.settings.gpsOff){ toast("Turn GPS on in Settings to mark houses."); return; }
   const f = bestFix();
   if (!f){ startGPS(); toast("Waiting for GPS. Try again in a few seconds outside."); return; }
-  S[list].push([Date.now(), Math.round(f.lat*1e6), Math.round(f.lng*1e6), Math.round(f.acc)]);
+  S[list].push([Date.now(), Math.round(f.lat*1e6), Math.round(f.lng*1e6), Math.round(f.acc)]); trackPin(S[list][S[list].length-1]);
   save(); checkNearby(); renderUndo(); if (map) renderMap();
   if (navigator.vibrate) navigator.vibrate([20,40,20]);
   toast(msg);
@@ -1359,7 +1423,8 @@ $("breakBtn").onclick = () => {
 const todayClockedMs = () => clockedMs(dayStart());
 // sales: an appointment marked sold, dated the day it sold
 const sold = k => k[5] && typeof k[5] === "object" && k[5].sold ? k[5].sold : null;
-function salesIn(from, to){ const out = []; for (const k of S.knocks){ const x = sold(k); if (x && x.t >= from && x.t < (to || Infinity)) out.push({ k, ...x }); } return out; }
+// a sale (and its commission) counts on the day its appointment was set
+function salesIn(from, to){ const out = []; for (const k of S.knocks){ const x = sold(k); if (x && k[0] >= from && k[0] < (to || Infinity)) out.push({ k, ...x }); } return out; }
 const money0 = v => "$" + (Math.round(v*100)/100).toLocaleString(undefined, { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
 // all-time rates at the top of the Knock page: out of every door knocked
 function renderAllTime(){
@@ -1419,7 +1484,7 @@ function renderStats(){
   const hrs = clockedMs(from)/3600000;
   const items = [
     ["Doors", t.n], ["Appointments", t.a],
-    ["Sales", sales.length], ["Earned", money0(earned)],
+    ["Sales", sales.length], ["Commission", money0(earned)],
     ["Talk rate", pct(t.talks, t.n)], ["Set rate (of talks)", pct(t.a, t.talks)],
     ["Close rate (of appts)", pct(sales.length, t.a)], ["Doors per hour", hrs>0.1 ? Math.round(t.n/hrs) : "–"]
   ];
@@ -1633,7 +1698,13 @@ function renderSafety(){
   box.hidden = !any;
 }
 // Phones may turn either way; sideways shows two pages at a time (see layoutCheck).
-try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch(e){}
+// An app installed to the home screen before v17 still carries an "upright only" setting inside the installed copy
+// (Android only refreshes that now and then), so the app asks the phone for rotation itself every time it opens.
+function applyOrientation(){
+  try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock(S.settings.sideways === false ? "portrait" : "any").catch(() => {}); } catch(e){}
+}
+applyOrientation();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") applyOrientation(); });
 // ask the phone to keep the app's data even when storage runs low
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(()=>{}); } catch(e){}
 function restoreFromText(text){
@@ -2125,7 +2196,76 @@ function stepper(label, value, min, max){
 }
 
 // goals right after clocking in
-function goalSheet(){
+// ---------- daily briefing: yesterday vs your average, best times, best/untouched areas, streaks & money, advice ----------
+// days you worked (clocked in), with what you did each day; today is left out
+function dayStats(){
+  const t0 = dayStart(), D = new Map();
+  const get = d => { if (!D.has(d)) D.set(d, { d, n:0, talks:0, a:0, earned:0, sales:0, hrs:0 }); return D.get(d); };
+  for (const sh of S.shifts){ const d = startOf(sh.start); if (d < t0) get(d); }
+  for (const k of S.knocks){ const d = startOf(k[0]); if (d >= t0) continue; const o = get(d); o.n++; if (k[1] !== "n") o.talks++; if (k[1] === "a") o.a++; const x = sold(k); if (x){ o.earned += +x.amt || 0; o.sales++; } }
+  const days = [...D.values()].sort((a,b) => a.d - b.d);
+  for (const o of days) o.hrs = Math.max(0, clockedMs(o.d) - clockedMs(o.d + 86400000)) / 3600000;
+  return days;
+}
+// the briefing only says what matters today; this week's and this month's commission are always there
+function briefing(){
+  const days = dayStats(), out = [], tips = [];
+  const r1 = (a,b) => b ? a/b : null, pp = v => v === null ? "–" : Math.round(v*100) + "%";
+  const fmtDay = ms => new Date(ms).toLocaleDateString([], { weekday:"long", month:"short", day:"numeric" });
+  const sum = a => a.reduce((s2,x) => s2 + (+x.amt || 0), 0);
+  const pw = periodStart("week"), pm = periodStart("month"), lwStart = pw - 7*86400000, lmStart = new Date(new Date(pm).getFullYear(), new Date(pm).getMonth()-1, 1).getTime();
+  const wk = sum(salesIn(pw)), lwk = sum(salesIn(lwStart, pw)), mo = sum(salesIn(pm)), lmo = sum(salesIn(lmStart, pm));
+  const money = [`This week: ${money0(wk)}` + (lwk || wk ? ` (last week ${money0(lwk)})` : ""), `This month: ${money0(mo)}` + (lmo || mo ? ` (last month ${money0(lmo)})` : "")];
+  if (!days.length){ out.push(["Commission", money]); tips.push("Your first day! Each day after this, your briefing shows how your last shift went and what to focus on."); return { out, tips }; }
+  // your last shift vs your usual day
+  const y = days[days.length-1], prev = days.slice(0, -1).filter(o => o.n), N = prev.length || 1;
+  const avg = { n: prev.reduce((s2,o)=>s2+o.n,0)/N, talks: prev.reduce((s2,o)=>s2+o.talks,0), a: prev.reduce((s2,o)=>s2+o.a,0), doors: prev.reduce((s2,o)=>s2+o.n,0) };
+  const yTR = r1(y.talks, y.n), yST = r1(y.a, y.talks), aTR = r1(avg.talks, avg.doors), aST = r1(avg.a, avg.talks);
+  const lowTalk = prev.length >= 2 && yTR !== null && aTR !== null && yTR < aTR - 0.06;
+  const lowSet = prev.length >= 2 && y.talks >= 4 && yST !== null && aST !== null && yST < aST - 0.08;
+  const lowDoors = prev.length >= 2 && y.n < avg.n*0.75;
+  const highDay = prev.length >= 2 && y.a >= 2 && yST !== null && aST !== null && yST > aST + 0.08;
+  const last = [`${y.n} doors · ${y.talks} conversations · ${y.a} appointment${y.a===1?"":"s"}` + (y.hrs > 0.1 ? ` · ${y.hrs.toFixed(1)} h` : "")];
+  if (prev.length >= 2) last.push(`Doors ${y.n} (usual ${Math.round(avg.n)}) · talk rate ${pp(yTR)} (usual ${pp(aTR)}) · set rate ${pp(yST)} (usual ${pp(aST)})`);
+  if (y.earned) last.push(`${money0(y.earned)} in commission from that day's appointments so far.`);
+  out.push(["Last shift · " + fmtDay(y.d), last]);
+  out.push(["Commission", money]);
+  // best hour / best day: only when they help today
+  const byH = {}, byW = {};
+  for (const k of S.knocks){ const d = new Date(k[0]), h = d.getHours(), w = d.getDay();
+    for (const [M, key] of [[byH, h],[byW, w]]){ const o = M[key] = M[key] || { n:0, talks:0, a:0 }; o.n++; if (k[1] !== "n") o.talks++; if (k[1] === "a") o.a++; } }
+  const best = (M, min) => Object.entries(M).filter(([,o]) => o.n >= min).sort((a,b) => (b[1].a/b[1].n - a[1].a/a[1].n) || (b[1].talks/b[1].n - a[1].talks/a[1].n))[0];
+  const bh = best(byH, 10), bw = best(byW, 20), hName = h => `${(+h)%12||12}${+h<12?"am":"pm"}`, today = new Date().getDay();
+  const times = [];
+  if (bh && (lowTalk || lowSet)) times.push(`Your best hour is ${hName(bh[0])}–${hName(+bh[0]+1)}: ${pp(bh[1].talks/bh[1].n)} of doors talk and ${pp(bh[1].a/bh[1].n)} book.`);
+  if (bw && +bw[0] === today) times.push(`Today is your best day of the week: ${pp(bw[1].a/bw[1].n)} of doors book on ${["Sundays","Mondays","Tuesdays","Wednesdays","Thursdays","Fridays","Saturdays"][today]}.`);
+  if (times.length) out.push(["Timing", times]);
+  // areas: best block when it's ready again; a fresh area when the last shift was slow
+  const cells = [...buildCells().values()].filter(c => c.n >= 5 && c.a).sort((a,b) => b.a/b.n - a.a/a.n), ar = [], f = bestFix();
+  let pick = null, zone = null;
+  if (cells.length){ const c = cells[0], la = (c.cy+.5)*c.dLat, ln = (c.cx+.5)*c.dLng, ago2 = Math.floor((Date.now() - c.last)/86400000);
+    if (ago2 >= S.settings.coolDays){ pick = { lat: la, lng: ln };
+      ar.push(`Your best block (${pp(c.a/c.n)} of ${c.n} doors booked) was last knocked ${ago2} days ago. It's ready again` + (f ? `: ${fmtDist(distM(f.lat,f.lng,la,ln))} ${bearing(f.lat,f.lng,la,ln)}.` : ".")); } }
+  if (BG && (lowTalk || lowDoors)){ const o = origin(); const z = rankZones(o, 10*MI, 4, []).find(z => !z.mine || !z.mine.n);
+    if (z){ zone = z; ar.push(`Fresh doors: an area you haven't knocked ${fmtDist(distM(o.lat,o.lng,z.lat,z.lng))} ${bearing(o.lat,o.lng,z.lat,z.lng)} · ${Math.round(z.h.ownPct*100)}% homeowners` + (z.h.yr ? `, built around ${z.h.yr <= 1939 ? "pre-1940" : z.h.yr}` : "") + "."); } }
+  if (ar.length) out.push(["Where to knock", ar]);
+  // streak and goals: only when worth saying
+  let streak = 0; for (let i = days.length-1; i >= 0 && days[i].a; i--) streak++;
+  const yGoal = (S.goalLog || {})[y.d], gl = Object.entries(S.goalLog || {}).filter(([d]) => +d < dayStart()), hit = gl.filter(([d,g]) => { const o = days.find(x => x.d === +d); return o && o.a >= g.appts; }).length;
+  const sg = [];
+  if (streak >= 3) sg.push(`${streak}-day appointment streak. Keep it going.`);
+  if (yGoal && y.a < yGoal.appts && gl.length >= 3) sg.push(`You hit your appointment goal on ${hit} of your last ${gl.length} days with a goal.`);
+  if (sg.length) out.push(["Streak", sg]);
+  // advice
+  if (lowTalk) tips.push(bh ? `Fewer people answered last shift. Doors open most around ${hName(bh[0])}, so be out then.` : "Fewer people answered last shift. Try a different time of day.");
+  if (lowSet) tips.push("Plenty of conversations but fewer bookings. Offer two specific times (“4:30 or 6:15 tomorrow?”) instead of asking if they're interested.");
+  if (lowDoors) tips.push(`Fewer doors than usual last shift. Aim for at least ${Math.round(avg.n)} today; more doors means more appointments.`);
+  if (highDay) tips.push("Great booking rate last shift. Whatever you said, say it again.");
+  if (pick) tips.push("Your best block is ready to knock again.");
+  if (!tips.length) tips.push(prev.length >= 2 ? "Steady numbers. Keep the pace and finish strong." : "Keep logging every door; your briefing gets smarter each day.");
+  return { out, tips: tips.slice(0, 2), pick, zone };
+}
+function goalSheet(withBriefing){
   const cur = (S.day && S.day.goals) || START_GOALS;
   const t = stepper("Conversations", cur.talks, 1, 200);
   const a = stepper("Appointments", cur.appts, 1, 30);
@@ -2133,7 +2273,18 @@ function goalSheet(){
   ok.onclick = () => { if (!S.day) return closeSheet(); S.day.goals = { talks: t.get(), appts: a.get() }; S.goalLog[S.day.date] = S.day.goals; save(); renderToday(); closeSheet(); toast(`Today's goals: ${t.get()} conversations, ${a.get()} appointments.`); };
   row.append(ok);
   const law = lawCheck(Date.now());
-  openSheet("What are today's goals?", [...(law ? [el("p","lawwarn","⚠ " + law.long)] : []), el("p","note","Pick your targets for today only. They show on the Knock tab and in your end-of-day recap. Tap the goal line on the Knock tab to change them."), t, a, row]);
+  const goalNodes = [el("p","note","Pick your targets for today only. They show on the Knock tab and in your end-of-day recap. Tap the goal line on the Today page to change them."), t, a, row];
+  if (!withBriefing){ openSheet("What are today's goals?", [...(law ? [el("p","lawwarn","⚠ " + law.long)] : []), ...goalNodes]); return; }
+  let B; try { B = briefing(); } catch(e){ B = { out: [], tips: [] }; }
+  const box = el("div","brief");
+  if (B.tips.length){ const adv = el("div","briefadv"); adv.append(el("div","label","Today's advice")); for (const t2 of B.tips) adv.append(el("p",null,t2)); box.append(adv); }
+  for (const [title, lines] of B.out){ const sec = el("div","briefsec"); sec.append(el("div","label",title)); for (const l of lines) sec.append(el("p",null,l)); box.append(sec); }
+  const links = el("div","btnrow");
+  if (B.pick){ const b = el("button","btn","Best block on the map"); b.onclick = () => { closeSheet(); goPage("p-map"); $("mHeat").click(); setTimeout(() => { map.setView([B.pick.lat, B.pick.lng], 16); areaSpot(B.pick.lat, B.pick.lng); }, 150); }; links.append(b); }
+  if (B.zone){ const b = el("button","btn","Show fresh area"); b.onclick = () => { closeSheet(); customZone(B.zone.lat, B.zone.lng, "Untouched area"); }; links.append(b); }
+  if (links.children.length) box.append(links);
+  box.append(el("div","label briefgoal","Today's goals"));
+  openSheet("Daily briefing · " + new Date().toLocaleDateString([], { weekday:"long", month:"short", day:"numeric" }), [...(law ? [el("p","lawwarn","⚠ " + law.long)] : []), box, ...goalNodes]);
 }
 
 // appointment details
@@ -2193,14 +2344,15 @@ function apptSheet(idx){
   };
   skip.onclick = closeSheet;
   row.append(saveB, skip);
-  openSheet("Appointment details", [names, phone, addr, notes, el("label", null, "Appointment day"), dayRow, time, row]);
+  const when = el("div","whenrow"); time.querySelector("label").textContent = "Time of appointment"; when.append(time, dayRow);
+  openSheet("Appointment details", [names, phone, addr, when, notes, row]);
 }
 
 // reminders 30 minutes before each appointment
 function upcoming(){ const now = Date.now(); return S.knocks.filter(k => k[5] && k[5].at > now - 15*60000).sort((x,y) => x[5].at - y[5].at); }
 function startOf(ms){ const d = new Date(ms); d.setHours(0,0,0,0); return d.getTime(); }
 const fmtT = ms => new Date(ms).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
-// every appointment still on the phone: upcoming ones, plus the last 7 days
+// every appointment still on the phone (the last 7 days, plus anything coming up)
 function apptItems(){
   const from = dayStart() - 7*86400000;
   return S.knocks.map((k, idx) => ({ k, idx, at: k[5] && k[5].at ? k[5].at : null, a: k[5] && typeof k[5] === "object" ? k[5] : {} }))
@@ -2226,10 +2378,11 @@ function renderSchedule(){
     list.append(row);
   }
 }
+// the Appointments page is today's list: appointments set today. At midnight it starts fresh (older days are in the Calendar).
 function renderAppts(){
   const box = $("apptList"); if (!box) return; box.textContent = "";
-  const items = apptItems(), t0 = dayStart(), now = Date.now();
-  if (!items.length){ box.append(el("div","empty","No appointments yet. When you tap Appointment set on the Knock page, it shows up here.")); return; }
+  const t0 = dayStart(), now = Date.now(), items = apptItems().filter(x => x.k[0] >= t0);
+  if (!items.length){ box.append(el("div","empty","No appointments set today yet. When you tap Appointment set on the Knock page, it shows up here. Earlier days are in the Calendar.")); return; }
   const dayKey = x => startOf(x.at || x.k[0]);
   const days = [...new Set(items.map(dayKey))];
   const order = days.filter(d => d >= t0).concat(days.filter(d => d < t0).reverse());
@@ -2268,21 +2421,18 @@ const isoDay = ms => { const d = new Date(ms), p = n => String(n).padStart(2,"0"
 function saleSheet(idx){
   const k = S.knocks[idx]; if (!k) return;
   const x = sold(k), a = k[5] && typeof k[5] === "object" ? k[5] : null;
-  const amtW = el("div"), amtL = el("label", null, "What you earned ($)"), amt = document.createElement("input");
+  const amtW = el("div"), amtL = el("label", null, "Commission ($)"), amt = document.createElement("input");
   amt.type = "number"; amt.inputMode = "decimal"; amt.min = "0"; amt.step = "0.01"; amt.id = "saleAmt"; amt.placeholder = "e.g. 250"; amt.value = x ? x.amt : ""; amtL.htmlFor = "saleAmt"; amtW.append(amtL, amt);
-  const dW = el("div"), dL = el("label", null, "Day it sold"), day = document.createElement("input");
-  day.type = "date"; day.id = "saleDay"; day.value = isoDay(x ? x.t : Date.now()); day.max = isoDay(Date.now()); dL.htmlFor = "saleDay"; dW.append(dL, day);
   const row = el("div","btnrow"), ok = el("button","btn solid", x ? "Save" : "Mark sold"), cancel = el("button","btn","Cancel");
   ok.onclick = () => {
     const v = parseFloat(amt.value);
-    if (!(v >= 0)){ amt.focus(); toast("Enter what you earned (0 is fine)."); return; }
-    const [Y, M, D] = (day.value || isoDay(Date.now())).split("-").map(Number), t = new Date(Y, M-1, D, 12).getTime();
+    if (!(v >= 0)){ amt.focus(); toast("Enter the commission (0 is fine)."); return; }
     if (!k[5] || typeof k[5] !== "object") k[5] = { at: null, notified: true };
-    k[5].sold = { amt: Math.round(v*100)/100, t }; save(); closeSheet(); renderSalesAll();
-    toast(`Sale saved: ${money0(v)} on ${new Date(t).toLocaleDateString([], { month:"short", day:"numeric" })}.`);
+    k[5].sold = { amt: Math.round(v*100)/100, t: x ? x.t : Date.now() }; save(); closeSheet(); renderSalesAll();
+    toast(`Sale saved: ${money0(v)} commission. It counts on ${new Date(k[0]).toLocaleDateString([], { month:"short", day:"numeric" })}, the day you set it.`);
   };
   cancel.onclick = closeSheet; row.append(ok, cancel);
-  const nodes = [el("p","note", (a && a.names ? a.names + " · " : "") + (a && a.at ? "Appointment " + fmtWhen(a.at) : "Appointment set " + fmtWhen(k[0]))), amtW, dW, row];
+  const nodes = [el("p","note", (a && a.names ? a.names + " · " : "") + "Set " + fmtWhen(k[0]) + (a && a.at ? " · appointment " + fmtWhen(a.at) : "")), amtW, row];
   if (x){ const un = el("button","btn danger","Not sold (remove sale)"); un.onclick = () => { delete k[5].sold; save(); closeSheet(); renderSalesAll(); toast("Sale removed."); }; const r2 = el("div","btnrow"); r2.append(un); nodes.push(r2); }
   openSheet(x ? "Edit sale" : "Mark as sold", nodes);
   setTimeout(() => amt.focus(), 80);
@@ -2294,7 +2444,7 @@ let calMonth = (() => { const d = new Date(); return new Date(d.getFullYear(), d
 function dayFacts(d0){
   const d1 = d0 + 86400000, ks = S.knocks.filter(k => k[0] >= d0 && k[0] < d1), t = tally(ks), sales = salesIn(d0, d1);
   let ms = 0; for (const sh of S.shifts){ if ((sh.end || Date.now()) <= d0 || sh.start >= d1) continue; ms += Math.max(0, workedMs(sh, d0) - workedMs(sh, d1)); }
-  const appts = S.knocks.map((k, idx) => ({ k, idx })).filter(x => x.k[1] === "a" && x.k[5] && x.k[5].at >= d0 && x.k[5].at < d1);
+  const appts = S.knocks.map((k, idx) => ({ k, idx })).filter(x => x.k[1] === "a" && x.k[0] >= d0 && x.k[0] < d1);
   return { t, sales, earned: sales.reduce((a, x) => a + (+x.amt || 0), 0), hrs: ms/3600000, appts };
 }
 function renderCal(){
@@ -2322,18 +2472,12 @@ function renderCal(){
 }
 function calDaySheet(d0){
   const f = dayFacts(d0), grid = el("div","recap r3");
-  for (const [v,l] of [[money0(f.earned),"Earned"],[f.sales.length,"Sales"],[f.t.n,"Doors"],[f.t.talks,"Conversations"],[f.t.a,"Appointments set"],[f.hrs.toFixed(1),"Hours worked"]]){ const d = el("div"); d.append(el("b","num",v), el("span",null,l)); grid.append(d); }
+  for (const [v,l] of [[money0(f.earned),"Commission"],[f.sales.length,"Sales"],[f.t.n,"Doors"],[f.t.talks,"Conversations"],[f.t.a,"Appointments set"],[f.hrs.toFixed(1),"Hours worked"]]){ const d = el("div"); d.append(el("b","num",v), el("span",null,l)); grid.append(d); }
   const nodes = [grid];
-  if (f.sales.length){
-    nodes.push(el("div","label calsub","Sales this day"));
-    for (const x of f.sales){ const a = x.k[5], idx = S.knocks.indexOf(x.k), row = el("div","calrow");
-      row.append(el("span", null, `${money0(+x.amt || 0)} · ${a.names || (a.erased ? "customer (details erased)" : "customer")}` + (a.at ? ` · appt ${new Date(a.at).toLocaleDateString([], {month:"short", day:"numeric"})}` : "")));
-      const e = el("button","btn","Edit"); e.onclick = () => saleSheet(idx); row.append(e); nodes.push(row); }
-  }
   if (f.appts.length){
-    nodes.push(el("div","label calsub","Appointments this day"));
-    for (const x of f.appts){ const a = x.k[5], row = el("div","calrow");
-      row.append(el("span", null, `${fmtT(a.at)} · ${a.names || (a.erased ? "details erased" : "customer")}`), soldButton(x.idx)); nodes.push(row); }
+    nodes.push(el("div","label calsub","Appointments set this day · tap Mark sold when one closes"));
+    for (const x of f.appts){ const a = x.k[5] && typeof x.k[5] === "object" ? x.k[5] : {}, row = el("div","calrow");
+      row.append(el("span", null, `${a.names || (a.erased ? "Customer (details erased)" : "Customer")}` + (a.at ? ` · appt ${fmtWhen(a.at)}` : ` · set ${fmtT(x.k[0])}`)), soldButton(x.idx)); nodes.push(row); }
   }
   if (!f.t.n && !f.sales.length && !f.appts.length) nodes.push(el("p","note","Nothing logged this day."));
   openSheet(new Date(d0).toLocaleDateString([], { weekday:"long", month:"long", day:"numeric", year:"numeric" }), nodes);
@@ -2478,7 +2622,7 @@ try { screen.orientation && screen.orientation.addEventListener("change", () => 
 layoutCheck();
 window.doorstepGo = t => (t === "p-look" || t === "p-rules") ? openSettings(t === "p-rules" ? "setBackup" : "setColors") : goPage(t);   // used by the automated checks
 window.doorstepTest = { zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 3, []).map(z => [z.lat, z.lng]), inNoArea: (lat, lng) => !!noAreaAt(lat, lng),
-  centerOnHomesCircle: () => { let c = null; layer.eachLayer(l => { if (!c && l.getRadius && l.getRadius() === HOMES_R) c = l.getLatLng(); }); if (c) map.setView(c, 14, { animate:false }); return !!c; },
+  centerOnHomesCircle: () => { let c = null; layer.eachLayer(l => { if (!c && l.getRadius && l.getRadius() === HOMES_R) c = l.getLatLng(); }); if (c){ map.setView(c, 14, { animate:false }); map.panBy([0, map.getSize().y*0.22], { animate:false }); } return !!c; },
   unit: () => UNITS[unitIdx].map(p => p.id) };
 
 // ---------- vertical page swiping ----------
@@ -2537,7 +2681,7 @@ window.doorstepTest = { zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 
 // ---------- settings screen (gear, top right) ----------
 function openSettings(section){
   $("settings").hidden = false; document.documentElement.classList.add("setopen");
-  renderBackupInfo(); renderSafety(); renderGpsSetting(); showSliders();
+  renderBackupInfo(); renderSafety(); renderGpsSetting(); renderSideSetting(); showSliders();
   const b = $("setBody"); b.scrollTop = 0;
   if (section){ const t = $(section); if (t) setTimeout(() => b.scrollTo({ top: t.offsetTop - 8, behavior: "smooth" }), 30); }
 }
@@ -2556,6 +2700,10 @@ $("gpsSwitch").onclick = () => {
   renderGpsSetting();
 };
 $("gpsRecal").onclick = recalibrateGPS;
+function renderSideSetting(){ const on = S.settings.sideways !== false; $("sideSwitch").setAttribute("aria-checked", on);
+  $("sideState").textContent = on ? "On: hold the phone sideways to see two pages at once." : "Off: the app stays upright."; }
+$("sideSwitch").onclick = () => { S.settings.sideways = S.settings.sideways === false; save(); applyOrientation(); renderSideSetting();
+  toast(S.settings.sideways ? "Sideways on. Turn the phone to see two pages at once." : "The app stays upright now."); };
 // apply the Luxury typography style (the only style for now)
 function applyStyle(){ document.body.classList.add("style-lux"); }
 applyStyle();
@@ -2575,7 +2723,8 @@ function renderAll(){
 }
 renderAll();
 autoClockOut();
-if (openShift()) { startGPS(); requestWake(); }
+startGPS();   // warm up right away so the first tap already has a sharp fix
+if (openShift()) requestWake();
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
