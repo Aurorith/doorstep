@@ -683,7 +683,7 @@ html.land .page[data-slot="solo"]{padding-right:max(16px,env(safe-area-inset-rig
 html.land .phead{margin:2px 0 6px;padding-top:4px} html.land .phead h2,html.land body.style-lux .phead h2{font-size:21px}
 html.land .dots{right:2px}
 html.land .toast{left:auto;right:16px;width:min(440px,60vw);top:calc(env(safe-area-inset-top,0px) + 42px)}
-html.land .sheet{left:50%;right:auto;width:min(620px,100vw);transform:translateX(-50%);max-height:94vh}
+html.land .sheet{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:fit-content;min-width:min(380px,92vw);max-width:min(640px,94vw);max-height:92vh;border-radius:22px!important;padding-bottom:18px}
 html.land #p-knock .nearby:not([hidden]){display:block} html.land .gps #gpsTxt{display:inline}
 .recap.r3{grid-template-columns:1fr 1fr 1fr} .recap.r3 b{font-size:22px}
 /* knock + today side by side */
@@ -857,7 +857,7 @@ html.darkbg .glass{border-color:rgba(255,255,255,.18)}
 #recOut .btnrow{margin-top:8px} #recOut .btn{padding:8px 12px;font-size:12px}
 .smartmsg{margin:0;font-size:13.5px}
 .zmark div{width:34px;height:34px;border-radius:50%;background:var(--burg);color:var(--on-burg);font:900 15px/34px var(--font);text-align:center;border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.35)}
-html.land #p-picks{display:flex!important} html.land #p-picks .areaside{grid-column:auto;grid-row:auto} html.land .smart .areaside{right:auto;width:min(420px,60%)} html.land .smart #recOut{left:auto;width:min(400px,48%);top:10px;bottom:10px;max-height:none}
+html.land #p-picks{display:flex!important} html.land #p-picks .areaside{grid-column:auto;grid-row:auto} html.land .smart .areaside{right:auto;width:min(420px,60%)} html.land .smart #recOut{left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);width:fit-content;min-width:min(340px,70%);max-width:min(480px,62%);max-height:62%}
 @media (max-height:700px){ .smart .areatools .btn{padding:8px 9px!important} .smart #recOut{padding:8px 12px 10px} .zwhy{font-size:12.5px} }
 /* ownership wash */
 .ownwash{image-rendering:auto}
@@ -904,6 +904,22 @@ html.darkbg .boughtkey{color:#ffc35c;border-color:#ffc35c}
 #driveRow{margin-top:4px}
 .subseg .sh{display:none}
 @media (max-width:400px){ .subseg .lg{display:none} .subseg .sh{display:inline} }
+/* v21: pages are solid so two never show through each other mid-swipe; sideways needs no zoom or minimize buttons (pinch to zoom) */
+.page{background:var(--bg)}
+html.land .leaflet-control-zoom{display:none}
+html.land .minbtn{display:none}
+html.land .mapside > .subseg, html.land .mapside > .legend{margin-right:0;padding-right:0}
+/* bigger touch zones for moving between pages */
+.edgeswipe{width:16px}
+.dots{top:10%;bottom:10%;transform:none;width:16px;padding:0 5px 0 0;align-items:flex-end;justify-content:center;gap:9px;pointer-events:none}
+.dots i{pointer-events:auto} .dots.scrub i{opacity:.45} .dots.scrub i.on{opacity:1}
+.dots i.gap{margin-top:9px}
+.sheet:has(.sheetappts){width:min(640px,94vw)}
+.sheetappts .empty{grid-column:1 / -1}
+html.land #p-picks .smart .areatools{flex-wrap:nowrap} html.land #p-picks .smart .areatools>.btn{flex:none;width:auto}
+@media (max-height:380px){ html.land .smart #recOut{left:auto;right:10px;transform:none;bottom:10px;min-width:0;width:min(330px,48%);max-height:calc(100% - 20px)} html.land #p-picks .smart .areaside{width:min(420px,calc(50% - 16px))} html.land #p-picks .smart .areatools{flex-wrap:wrap} html.land #p-picks .smart .areatools>.btn{flex:1 1 100%;padding:6px 10px!important;font-size:10.5px} html.land .smart .areatools .search input{padding:6px 8px} }
+html.land .smart .areaside{width:min(560px,74%)}
+.dots,.tabs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -1121,7 +1137,7 @@ let S;
 // ---- update safety ----
 // APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
 // exactly as the previous version left it, so an update can always be undone from Settings.
-const APP_VERSION = 20, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
+const APP_VERSION = 21, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
@@ -1956,7 +1972,7 @@ function tiles(m){ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.p
 function center(){ if (fix) return [fix.lat, fix.lng]; const k = [...S.knocks].reverse().find(k=>k[2]); return k ? [k[2]/1e6, k[3]/1e6] : [30.3322, -81.6557]; }
 // the stats box under the map
 function spot(html, buttons, quiet){
-  if (!quiet && sideMin && sideMin[mode]) setMin(false);
+  if (!quiet && sideMin && sideMin[mode] && !document.documentElement.classList.contains("land")) setMin(false);
   const t = $("spotTxt"); t.innerHTML = html;
   const old = $("spotBox").querySelector(".btnrow"); if (old) old.remove();
   if (buttons && buttons.length){ const row = el("div","btnrow"); row.append(...buttons); $("spotBox").append(row); }
@@ -2219,7 +2235,7 @@ $("ddSeg").querySelectorAll("button").forEach(b => { b.setAttribute("aria-presse
 }; });
 // minimize the info box (each map type remembers its own; only on this phone)
 var sideMin = {}; try { sideMin = JSON.parse(localStorage.getItem("doorstep.ui") || "{}").sideMin || {}; } catch(e){}
-function applyMin(){ const m = !!sideMin[mode]; $("mapSide").classList.toggle("min", m); $("sideMin").setAttribute("aria-expanded", !m); $("sideMin").setAttribute("aria-label", m ? "Show info" : "Minimize info"); $("sideMin").firstChild.textContent = m ? "+" : "–"; }
+function applyMin(){ const m = !document.documentElement.classList.contains("land") && !!sideMin[mode]; $("mapSide").classList.toggle("min", m); $("sideMin").setAttribute("aria-expanded", !m); $("sideMin").setAttribute("aria-label", m ? "Show info" : "Minimize info"); $("sideMin").firstChild.textContent = m ? "+" : "–"; }
 function setMin(m){ sideMin[mode] = m; try { const u = JSON.parse(localStorage.getItem("doorstep.ui") || "{}"); u.sideMin = sideMin; localStorage.setItem("doorstep.ui", JSON.stringify(u)); } catch(e){} applyMin(); }
 $("sideMin").onclick = () => setMin(!sideMin[mode]);
 applyMin();
@@ -2298,7 +2314,7 @@ function suggestZones(){
   if (!picks.length){ smartMsg(distM(o.lat,o.lng,JAX[0],JAX[1]) > COVER_MI*MI ? `You're outside the JAX edition's ${COVER_MI}-mile coverage. Search for an area or tap the map, and the app will research a 5-mile radius there.` : "No good areas found nearby. Search a place or tap the map instead."); return; }
   picks.forEach((z,i) => { z.name = `Area ${i+1}`; z.mark = i+1; z.origin = o; });
   smartZones = picks;
-  setTimeout(() => { drawPlanMap(o, picks, R); showZone(picks[0]); }, 80);
+  setTimeout(() => { showZone(picks[0]); drawPlanMap(o, picks, R); showZone(picks[0]); }, 80);
   nameZones(picks);
   if (!o.gps) toast("No GPS yet, so distances are measured from JTB & Philips Hwy.");
 }
@@ -2372,7 +2388,12 @@ function drawPlanMap(o, zs, R){
     L.marker([z.lat,z.lng], { icon: L.divIcon({ className:"zmark", html:`<div>${z.mark || (zs.length>1 ? i+1 : "★")}</div>`, iconSize:[34,34], iconAnchor:[17,17] }) }).on("click", () => showZone(z)).addTo(recLayer);
   });
   const pts = [[o.lat,o.lng], ...zs.map(z => [z.lat,z.lng])];
-  if (zs.length) recMap.fitBounds(L.latLngBounds(pts), { paddingTopLeft:[20, 90], paddingBottomRight:[20, Math.min(240, recMap.getSize().y*0.45)] }); else recMap.setView([o.lat,o.lng], 11);
+  // keep the areas clear of the search box (top) and the area card (bottom)
+  const mr = $("recMap").getBoundingClientRect(), side = document.querySelector("#p-picks .areaside").getBoundingClientRect(), card = $("recOut").hidden ? null : $("recOut").getBoundingClientRect();
+  const sz = recMap.getSize(), cardRight = card && (card.left + card.right)/2 > mr.left + (mr.right - mr.left)*0.6;   // short sideways screens put the card on the right
+  const topPad = Math.max(24, side.bottom - mr.top + 26);
+  const botPad = card && !cardRight ? Math.max(24, mr.bottom - card.top + 26) : 24, rightPad = cardRight ? Math.max(24, mr.right - card.left + 26) : 24;
+  if (zs.length) recMap.fitBounds(L.latLngBounds(pts), { paddingTopLeft:[20, Math.min(topPad, sz.y - 80)], paddingBottomRight:[Math.min(rightPad, sz.x - 80), Math.min(botPad, sz.y - topPad - 40)] }); else recMap.setView([o.lat,o.lng], 11);
 }
 async function customZone(lat, lng, label){
   $("placeOut").textContent = "";
@@ -2391,7 +2412,7 @@ async function customZone(lat, lng, label){
   const near = rankZones({ lat, lng }, 8*MI, 2, [zone]);
   near.forEach((z,i) => { z.name = `Nearby ${i+1}`; z.mark = i+2; z.origin = o; });
   smartZones = [zone, ...near];
-  setTimeout(() => { drawPlanMap(o, smartZones, 0); showZone(zone); }, 80);
+  setTimeout(() => { showZone(zone); drawPlanMap(o, smartZones, 0); showZone(zone); }, 80);
   nameZones(smartZones);
 }
 $("placeBtn").onclick = async () => {
@@ -2865,7 +2886,7 @@ function layoutCheck(){
   if (land !== was || !UNITS.length){
     buildUnits(); unitIdx = Math.max(0, UNITS.findIndex(u => u.includes(cur)));
     goPage(unitIdx, { force: true, still: true, keepFocus: true });
-    if (map) setTimeout(() => map.invalidateSize(), 80); if (recMap) setTimeout(() => recMap.invalidateSize(), 80);
+    if (map) setTimeout(() => map.invalidateSize(), 80); if (recMap) setTimeout(() => recMap.invalidateSize(), 80); if (typeof applyMin === "function") applyMin();
     renderStats();
   }
 }
@@ -2881,7 +2902,7 @@ let navScrub = false;   // true while a finger is held on the side dots and slid
 // ---------- vertical page swiping ----------
 // The page coming next is attached to this one: it follows your finger in from below (or above), like one long strip.
 (function(){
-  const TRIGGER = 70, GAP = 14;
+  const TRIGGER = 40, GAP = 14;
   let startY = 0, startX = 0, t0 = 0, mode = null, dy = 0, active = false, pg = null, swallowUntil = 0, nb = null, edge = false;
   // a finger that swiped the page never also counts as a tap on whatever it started on
   $("deck").addEventListener("click", e => { if (Date.now() < swallowUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
@@ -2897,15 +2918,17 @@ let navScrub = false;   // true while a finger is held on the side dots and slid
     nb.forEach(p => { if (p.id !== "p-picks") try { enterPage(p); } catch(e){} });
   }
   function clearNeighbor(){ if (!nb) return; for (const p of nb) if (!UNITS[unitIdx].includes(p)){ p.hidden = true; p.style.transform = ""; } nb = null; }
-  $("deck").addEventListener("touchstart", e => {
+  const ts = e => {
     if (e.touches.length !== 1 || !$("sheet").hidden){ active = false; return; }
     edge = !!(e.target.closest && e.target.closest(".edgeswipe, .dots"));
+    if (navScrub){ active = false; return; }
     if (!edge && blocked(e.target)){ active = false; return; }
     active = true; mode = null; dy = 0; nb = null; t0 = Date.now();
     pg = edge ? UNITS[unitIdx][0] : (e.target.closest && e.target.closest(".page")) || PAGES[pageIdx];
     startY = e.touches[0].clientY; startX = e.touches[0].clientX;
-  }, { passive: true });
-  $("deck").addEventListener("touchmove", e => {
+  };
+  $("deck").addEventListener("touchstart", ts, { passive: true });
+  const tm = e => {
     if (!active) return;
     if (navScrub){ if (mode){ for (const p of moving()) p.style.transform = ""; clearNeighbor(); } active = false; mode = null; return; }
     const y = e.touches[0].clientY, x = e.touches[0].clientX, d = y - startY;
@@ -2915,7 +2938,7 @@ let navScrub = false;   // true while a finger is held on the side dots and slid
       else if (d > 6 && (edge || atTop(pg))) mode = "prev";
       else if (Math.abs(d) > 6){ active = false; return; }   // the page itself scrolls (only on very small screens)
       else return;
-      startY = y;   // start the pull from here so it doesn't jump
+      // count from where the finger first landed, so short flicks keep their full distance
       showNeighbor(unitIdx + (mode === "next" ? 1 : -1));
     }
     dy = y - startY;
@@ -2929,14 +2952,15 @@ let navScrub = false;   // true while a finger is held on the side dots and slid
     }
     for (const p of moving()) p.style.transform = `translateY(${dy}px)`;
     for (const p of nb) p.style.transform = `translateY(${dy + sign*H()}px)`;
-  }, { passive: false });
+  };
+  $("deck").addEventListener("touchmove", tm, { passive: false });
   const finish = () => {
     if (!active || !mode){ active = false; return; }
     active = false; swallowUntil = Date.now() + 450;
     document.querySelectorAll(".down").forEach(x => x.classList.remove("down"));
-    const els = moving(), dt = Date.now() - t0, fast = Math.abs(dy) > 30 && dt < 280, sign = mode === "next" ? 1 : -1;
+    const els = moving(), dt = Date.now() - t0, fast = Math.abs(dy) > 16 && dt < 320, sign = mode === "next" ? 1 : -1;
     const target = unitIdx + sign;
-    if (nb && (Math.abs(dy) > TRIGGER || Math.abs(dy) > H()*0.25 || fast)){
+    if (nb && (Math.abs(dy) > TRIGGER || Math.abs(dy) > H()*0.15 || fast)){
       const n = nb; nb = null;
       goPage(target, { outFrom: dy, fromSwipe: true });
       for (const p of n) p.style.transform = "";
@@ -2955,7 +2979,9 @@ let navScrub = false;   // true while a finger is held on the side dots and slid
 function slideNav(box, pickAt, tapHandled, holdMs){
   let down = false, moved = false, held = !holdMs, last = null, sx = 0, sy = 0, tm = null;
   box.style.touchAction = "none";
-  box.addEventListener("pointerdown", e => { down = true; moved = false; held = !holdMs; sx = e.clientX; sy = e.clientY; last = pickAt(e.clientX, e.clientY, false);
+  box.addEventListener("pointerdown", e => { last = pickAt(e.clientX, e.clientY, false); if (last == null) return;   // only from a tab / the dots themselves
+    if (e.pointerType === "mouse") e.preventDefault();   // no text selection or drag-and-drop while sliding
+    down = true; moved = false; held = !holdMs; sx = e.clientX; sy = e.clientY; if (held) navScrub = true;
     if (holdMs){ clearTimeout(tm); tm = setTimeout(() => { if (down && !moved){ held = true; navScrub = true; if (navigator.vibrate) navigator.vibrate(10); try { box.setPointerCapture(e.pointerId); } catch(_){} } }, holdMs); } });
   box.addEventListener("pointermove", e => { if (!down) return;
     const far = Math.hypot(e.clientX - sx, e.clientY - sy) > 8;
@@ -2972,13 +2998,34 @@ slideNav(document.querySelector(".tabs"), (x, y, go, last) => {
   if (go && v !== last && UNITS[unitIdx][0].dataset.cat !== v) show(v);
   return v;
 }, true);
-// side dots: the dot nearest the finger
-slideNav(dotsEl, (x, y, go, last) => {
-  const ds = [...dotsEl.children]; if (!ds.length) return null;
-  let k = 0, bd = Infinity; ds.forEach((d, i) => { const r = d.getBoundingClientRect(), m = Math.abs((r.top + r.bottom)/2 - y); if (m < bd){ bd = m; k = i; } });
-  if (go && k !== last && k !== unitIdx) goPage(k);
-  return k;
-}, false, 220);
+// side dots: a big zone on the right edge. A tap goes through to whatever is under it; a finger that slides
+// up or down in the zone shuffles through the pages (the dot nearest the finger).
+(function(){
+  const ZONE_W = 48;
+  let st = null;
+  const inZone = (x, y) => { const z = dotsEl.getBoundingClientRect(), d = $("deck").getBoundingClientRect();
+    return $("sheet").hidden && $("settings").hidden && x >= d.right - ZONE_W && x <= d.right + 4 && y >= z.top && y <= z.bottom; };
+  const pick = y => { const ds = [...dotsEl.children]; let k = 0, bd = Infinity; ds.forEach((d, i) => { const r = d.getBoundingClientRect(), m = Math.abs((r.top + r.bottom)/2 - y); if (m < bd){ bd = m; k = i; } }); return k; };
+  window.addEventListener("pointerdown", e => { st = inZone(e.clientX, e.clientY) ? { x: e.clientX, y: e.clientY, on: false, id: e.pointerId } : null; }, true);
+  window.addEventListener("pointermove", e => {
+    if (!st || e.pointerId !== st.id) return;
+    if (!st.on){
+      const dx = e.clientX - st.x, dy = e.clientY - st.y;
+      if (Math.abs(dy) < 8) return;
+      if (Math.abs(dx) > Math.abs(dy)){ st = null; return; }   // sideways: not for the dots
+      st.on = true; navScrub = true; dotsEl.classList.add("scrub"); if (navigator.vibrate) navigator.vibrate(8);
+    }
+    e.stopPropagation(); e.preventDefault();   // the map or page under the finger stays put
+    const k = pick(e.clientY); if (k !== unitIdx) goPage(k);
+  }, { capture: true, passive: false });
+  let quietUntil = 0;   // the tap that ends a slide doesn't also press what's under the finger
+  window.addEventListener("click", ev => { if (Date.now() < quietUntil){ ev.stopPropagation(); ev.preventDefault(); } }, true);
+  const end = e => { if (!st) return; if (st.on) quietUntil = Date.now() + 400;
+    st = null; navScrub = false; dotsEl.classList.remove("scrub"); };
+  window.addEventListener("pointerup", end, true); window.addEventListener("pointercancel", end, true);
+  // the dots themselves: tap one to jump there
+  dotsEl.addEventListener("click", e => { const k = pick(e.clientY); if (k !== unitIdx) goPage(k); });
+})();
 
 // ---------- settings screen (gear, top right) ----------
 function openSettings(section){
