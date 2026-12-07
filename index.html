@@ -1016,9 +1016,24 @@ html.land #insKey{flex:none;white-space:nowrap!important}
 .calbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
 .toast.hasact{z-index:1300}
 .btn.solid.danger{background:var(--bad);color:var(--on-burg);border-color:var(--bad)}
+/* v26: star ratings (gold; a 6-star area is reddish gold and glows) */
+.stars{display:inline-flex;gap:2px;vertical-align:-3px;margin-right:6px;flex:none}
+.stars svg{width:17px;height:17px;fill:url(#starGold);stroke:#7a5a08;stroke-width:.8;stroke-linejoin:round}
+.stars.s6 svg{fill:url(#starRedGold);stroke:#8a2a0c;animation:starglow 1.6s ease-in-out infinite alternate}
+.stars.s6 svg:nth-child(2n){animation-delay:.25s} .stars.s6 svg:nth-child(3n){animation-delay:.5s}
+@keyframes starglow{from{filter:drop-shadow(0 0 1.5px rgba(255,120,40,.65))}to{filter:drop-shadow(0 0 5px rgba(255,90,30,.95)) drop-shadow(0 0 9px rgba(255,150,60,.55))}}
+@media (prefers-reduced-motion:reduce){ .stars.s6 svg{animation:none;filter:drop-shadow(0 0 4px rgba(255,100,35,.9))} }
+.starline{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 0}
+.starline .stars.s6 + b{color:#C8461E} html.darkbg .starline .stars.s6 + b{color:#FF9A5C}
+.zstars{margin:4px 0 0;font-size:13.5px}
+#p-map .mapside .starline b, .glass .starline b{text-shadow:none}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="starGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE68A"/><stop offset=".55" stop-color="#F2C230"/><stop offset="1" stop-color="#C99712"/></linearGradient>
+  <linearGradient id="starRedGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset=".5" stop-color="#F08A2C"/><stop offset="1" stop-color="#C8381A"/></linearGradient>
+</defs></svg>
 <div class="app">
 
   <header class="top">
@@ -1186,7 +1201,7 @@ html.land #insKey{flex:none;white-space:nowrap!important}
     <section class="setsec" id="setCity">
       <div class="label">New city research</div>
       <p class="note" id="cityState">Loads every neighborhood within 75 miles of a city's center, so Smart Search and the maps work there.</p>
-      <div class="btnrow"><button class="btn" id="cityBtn">New city research</button></div>
+      <div class="btnrow"><button class="btn" id="cityBtn">New city research</button><button class="btn" id="citySaved" hidden></button></div>
     </section>
     <section class="setsec" id="setCensus">
       <div class="label">Neighborhood data</div>
@@ -1251,7 +1266,7 @@ let S;
 // ---- update safety ----
 // APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
 // exactly as the previous version left it, so an update can always be undone from Settings.
-const APP_VERSION = 25, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
+const APP_VERSION = 26, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
@@ -2232,7 +2247,8 @@ async function researchCity(name, lat, lng, onProgress){
   addRows(rows); renderCityState(); return city;
 }
 function renderCityState(){
-  const t = $("cityState"); if (!t) return; const c = readCity();
+  const t = $("cityState"); if (!t) return; const c = readCity(), b = $("citySaved");
+  if (b){ b.hidden = !c || !!cityBusy; if (c) b.textContent = cityShort(c.name); }
   t.textContent = cityBusy ? `Researching ${cityBusy}…` : c ? `Saved: ${c.name} · ${c.rows.length.toLocaleString()} neighborhoods within ${CITY_MI} miles (${new Date(c.at).toLocaleDateString([], { month:"short", day:"numeric" })}). A new city replaces it.` :
     `Loads every neighborhood within ${CITY_MI} miles of a city's center, so Smart Search and the maps work there.`;
 }
@@ -2271,6 +2287,17 @@ async function startCity(name, lat, lng){
   } catch(e){ cityBusy = null; renderCityState(); if (!$("sheet").hidden && $("sheetTitle").textContent === "New city research") closeSheet(); toast(`Couldn't finish researching ${name}. Check your connection and try again.`); }
 }
 // Done: the research window (if still open) turns into the results; if it was closed, a small message with a Show button. No pop-up in the way.
+// "Savannah, Georgia" -> "Savannah, GA" for the Settings button
+const US_ST = {Alabama:"AL",Alaska:"AK",Arizona:"AZ",Arkansas:"AR",California:"CA",Colorado:"CO",Connecticut:"CT",Delaware:"DE","District of Columbia":"DC",Florida:"FL",Georgia:"GA",Hawaii:"HI",Idaho:"ID",Illinois:"IL",Indiana:"IN",Iowa:"IA",Kansas:"KS",Kentucky:"KY",Louisiana:"LA",Maine:"ME",Maryland:"MD",Massachusetts:"MA",Michigan:"MI",Minnesota:"MN",Mississippi:"MS",Missouri:"MO",Montana:"MT",Nebraska:"NE",Nevada:"NV","New Hampshire":"NH","New Jersey":"NJ","New Mexico":"NM","New York":"NY","North Carolina":"NC","North Dakota":"ND",Ohio:"OH",Oklahoma:"OK",Oregon:"OR",Pennsylvania:"PA","Puerto Rico":"PR","Rhode Island":"RI","South Carolina":"SC","South Dakota":"SD",Tennessee:"TN",Texas:"TX",Utah:"UT",Vermont:"VT",Virginia:"VA",Washington:"WA","West Virginia":"WV",Wisconsin:"WI",Wyoming:"WY"};
+const cityShort = name => { const parts = name.split(", "); const st = US_ST[parts[parts.length-1]]; return st && parts.length > 1 ? parts.slice(0, -1).join(", ") + ", " + st : name; };
+// the saved city's own window: its name on top, then Best areas there / Show on map
+function cityWindow(c){
+  const row = el("div","btnrow"), best = el("button","btn solid","Best areas there"), mapB = el("button","btn","Show on map");
+  best.onclick = () => { closeSheet(); suggestZones({ lat: c.lat, lng: c.lng, gps: false, city: c.name }); };
+  mapB.onclick = () => { closeSheet(); goPage("p-map"); setTimeout(() => { if (mode !== "homes") $("mHomes").click(); if (map) map.setView([c.lat, c.lng], 10); }, 300); };
+  row.append(best, mapB);
+  openSheet(cityShort(c.name), [el("p","note", `${c.rows.length.toLocaleString()} neighborhoods within ${CITY_MI} miles, researched ${new Date(c.at).toLocaleDateString([], { month:"short", day:"numeric", year:"numeric" })}.`), row]);
+}
 function cityResults(c){
   const row = el("div","btnrow"), best = el("button","btn solid","Best areas there"), mapB = el("button","btn","Show on map");
   best.onclick = () => { closeSheet(); suggestZones({ lat: c.lat, lng: c.lng, gps: false, city: c.name }); };
@@ -2285,6 +2312,7 @@ function cityDone(c){
   else toastAction(`${c.name} is ready: ${c.rows.length.toLocaleString()} neighborhoods.`, "Show", () => { if (!$("settings").hidden) closeSettings(); cityResults(c); });
 }
 $("cityBtn").onclick = () => { closeSettings(); citySheet(); };
+$("citySaved").onclick = () => { const c = readCity(); if (!c) return; closeSettings(); cityWindow(c); };
 // true when we already have neighborhood data close to this spot
 function hasDataNear(lat, lng){ const nb = nearestBG(lat, lng); return !!(nb && nb.d <= 2500); }
 function nearestBG(lat, lng){
@@ -2403,7 +2431,8 @@ function smartSpot(lat, lng){
     if (smLayer === "own") html = head + `<b>${Math.round(h.ownPct*100)}% homeowners</b> · ${h.own.toLocaleString()} of ${h.occ.toLocaleString()} homes are owner-occupied`;
     else if (smLayer === "age") html = head + (age === null ? "Home age unknown here." : `<b>Homes about ${age} years old</b> · typical home built ${yrTxt(h.yr)}`);
     else if (smLayer === "dens") html = head + `<b>About ${(Math.round(dens/50)*50).toLocaleString()} homes per sq mi</b> · about ${h.occ.toLocaleString()} homes in this circle`;
-    else { const m = { own: h.ownPct, age, dens, score: smScore(h.ownPct, age, dens) }; html = head + `<b>${bandName("all", m)} for windows</b> · ${Math.round(h.ownPct*100)}% owners · ${age === null ? "age unknown" : age + "-year-old homes"} · ${(Math.round(dens/50)*50).toLocaleString()} homes/sq mi`; }
+    else { const m = { own: h.ownPct, age, dens, score: smScore(h.ownPct, age, dens) }, st = starRating(h, mi, () => myStatsIn(lat, lng, mi*MI, buildCells()));
+      html = head + `<span class="starline">${starsHTML(st.n)}<b>${st.n === 6 ? STAR_NAMES[6] : bandName("all", m) + " for windows"}</b></span><br>` + `${Math.round(h.ownPct*100)}% owners · ${age === null ? "age unknown" : age + "-year-old homes"} · ${(Math.round(dens/50)*50).toLocaleString()} homes/sq mi`; }
   }
   if (inside){ spot(html + `<br><b>Inside a no-solicitation area you marked.</b>`, [removeAreaBtn(inside)]); return; }
   spot(html);
@@ -2460,7 +2489,9 @@ function houseSpot(h){
   for (const g of h.rentals){ const b = el("button","btn","Not a rental"); b.onclick = () => { S.rentals = S.rentals.filter(x => x !== g); save(); renderMap(); checkNearby(); renderUndo(); spotReset(); }; btns.push(b); break; }
   spot(html, btns);
 }
-const HOUSE_COL = () => ({ n: css("--taupe"), c: css("--forest"), a: css("--burg"), lost: "#8d8d8d", sold: "#1f9d55", sign: "#ffffff", rent: "#2f6fd6", bought: "#d98a00", later: "#8e44ad" });
+// DataMap colors are fixed (they don't change with your palette) and follow how a door goes:
+// gray nothing yet → yellow talked → cyan come back → blue booked → green sold / red lost; brown and purple = not a fit.
+const HOUSE_COL = () => ({ n: "#9CA3AF", c: "#FACC15", later: "#06B6D4", a: "#2563EB", sold: "#22C55E", lost: "#DC2626", rent: "#92400E", bought: "#9333EA", sign: "#ffffff" });
 const HOUSE_LEGEND = [["n","No answer"],["c","Conversation"],["later","Later"],["a","Appointment"],["lost","Didn't close"],["sold","Sold"],["rent","Rental"],["bought","Recently bought"],["sign","No soliciting"]];
 const HOMES_R = 1040;
 // how far each neighborhood's center is from its closest neighbor: tells us how big that neighborhood is,
@@ -2493,6 +2524,25 @@ function smColor(t){ t = Math.max(0, Math.min(1, t))*4; const k = Math.min(3, Ma
 function smScore(own, age, dens){
   const ownF = clamp((own - 0.5)/0.4, 0, 1), ageF = age === null ? 0.5 : clamp((age - 10)/30, 0, 1), densF = clamp((dens - 500)/3500, 0, 1);
   return 0.45*ownF + 0.35*ageF + 0.2*densF;
+}
+// Star rating for an area: 1–5 stars follow the All layer's bands (Poor, Fair, Good, Great, Best).
+// A 6th star means extremely high potential: a near-perfect neighborhood (score 0.84+, about the top 2% of half-mile spots around JAX),
+// or a 5-star area where your own appointment rate is at least 1.5× your usual (15+ doors there).
+const STAR_NAMES = ["", "Poor", "Fair", "Good", "Great", "Best", "Extremely high potential"];
+function starRating(h, rMi, mine){
+  const age = h.yr ? new Date().getFullYear() - h.yr : null, dens = h.occ/(Math.PI*rMi*rMi), sc = smScore(h.ownPct, age, dens);   // same math as the All layer's band
+  let n = sc < 0.35 ? 1 : sc < 0.5 ? 2 : sc < 0.65 ? 3 : sc < 0.8 ? 4 : 5;
+  if (n === 5){
+    if (sc >= 0.84) n = 6;
+    else { const m = typeof mine === "function" ? mine() : mine;
+      if (m && m.n >= 15){ const all = tally(S.knocks.filter(k => k[2])), avg = (all.a + 1)/(all.n + 20); if (m.a/m.n >= 1.5*avg) n = 6; } }
+  }
+  return { n, score: sc };
+}
+const STAR_PATH = "M12 2.4l2.95 6.07 6.65.83-4.9 4.6 1.27 6.6L12 17.3l-5.97 3.2 1.27-6.6-4.9-4.6 6.65-.83z";
+function starsHTML(n){
+  const one = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_PATH}"/></svg>`;
+  return `<span class="stars${n === 6 ? " s6" : ""}" role="img" aria-label="${n} star${n === 1 ? "" : "s"}${n === 6 ? ": extremely high potential" : " out of 5"}">${one.repeat(n)}</span>`;
 }
 // the numbers at one spot, blended smoothly from the neighborhoods around it (closer ones count more).
 // null = no homes here (water, swamp, empty land)
@@ -2698,11 +2748,13 @@ function showZone(z){
   const x = el("button","zclose"); x.setAttribute("aria-label","Close (tap an area on the map to see it again)"); x.innerHTML = "<span aria-hidden='true'>×</span>"; x.onclick = () => { c.hidden = true; }; head.append(x);
   const dist = el("p","zdist", `${fmtDist(distM(o.lat,o.lng,z.lat,z.lng))} ${bearing(o.lat,o.lng,z.lat,z.lng)}` + (o.gps ? " of you" : o.city ? ` of ${o.city.split(",")[0]}'s center` : " of JTB & Philips Hwy"));
   const why = el("p","zwhy", zoneText(z));
+  const rr = deepMi(), hh = homesNear(z.lat, z.lng, rr*MI), st = hh ? starRating(hh, rr, z.mine) : null, stars = el("div","zstars");   // same circle as tapping that spot on Smart Map
+  if (st){ stars.innerHTML = `<span class="starline">${starsHTML(st.n)}<b>${STAR_NAMES[st.n]}</b></span>`; z.stars = st.n; }
   const row = el("div","btnrow"), go = el("a","btn solid","Directions"); go.target = "_blank"; go.rel = "noopener";
   go.href = "https://www.google.com/maps/dir/?api=1&destination=" + z.lat.toFixed(6) + "," + z.lng.toFixed(6); row.append(go);
   if (smartZones.length > 1){ const nx = el("button","btn","Next ›"); nx.onclick = () => { const k = smartZones.indexOf(z); const z2 = smartZones[(k+1) % smartZones.length]; showZone(z2); if (recMap) recMap.panTo([z2.lat, z2.lng]); }; row.append(nx); }
   if (noAreaAt(z.lat, z.lng)) c.append(el("p","warnline","Heads up: inside a no-solicitation area you marked."));
-  c.append(head, dist, why, row);
+  c.append(head, ...(st ? [stars] : []), dist, why, row);
   if (recLayer) recLayer.eachLayer(l => { if (l._zone) l.setStyle && l.setStyle({ weight: l._zone === z ? 4 : 2, fillOpacity: l._zone === z ? .22 : .1 }); });
 }
 // best areas within R of o (homeownership, home age, your results, freshness); skips marked no-solicitation spots and any "avoid" areas
@@ -3377,7 +3429,7 @@ window.addEventListener("resize", layoutCheck); window.addEventListener("resize"
 try { screen.orientation && screen.orientation.addEventListener("change", () => setTimeout(layoutCheck, 60)); } catch(e){}
 layoutCheck();
 window.doorstepGo = t => (t === "p-look" || t === "p-rules") ? openSettings(t === "p-rules" ? "setBackup" : "setColors") : t === "p-insights" ? openInsights() : goPage(t);   // used by the automated checks
-window.doorstepTest = { zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 3, []).map(z => [z.lat, z.lng]), inNoArea: (lat, lng) => !!noAreaAt(lat, lng),
+window.doorstepTest = { stars: (h, rMi, mine) => starRating(h, rMi, mine), zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 3, []).map(z => [z.lat, z.lng]), inNoArea: (lat, lng) => !!noAreaAt(lat, lng),
   centerOnHomesCircle: () => { let c = null; layer.eachLayer(l => { if (!c && l.getRadius && l.getRadius() === HOMES_R) c = l.getLatLng(); }); if (c){ map.setView(c, 14, { animate:false }); map.panBy([0, map.getSize().y*0.22], { animate:false }); } return !!c; },
   unit: () => UNITS[unitIdx].map(p => p.id), map: () => map };
 
