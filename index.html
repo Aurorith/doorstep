@@ -1275,6 +1275,7 @@ html.sheetopen .toast{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto}
         <input type="file" id="importFile" accept="application/json,.json" hidden>
         <button class="btn danger" id="wipeBtn">Erase all</button>
       </div>
+      <div class="btnrow"><button class="btn" id="newPhoneBtn">New phone</button></div>
       <div id="safetyBox" class="safetybox" hidden></div>
       <div id="wipeConfirm" hidden></div>
     </section>
@@ -1305,7 +1306,7 @@ let S;
 // ---- update safety ----
 // APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
 // exactly as the previous version left it, so an update can always be undone from Settings.
-const APP_VERSION = 29, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
+const APP_VERSION = 30, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
@@ -2211,7 +2212,8 @@ function shareBackupNow(after){
   go.onclick = async () => { S.settings.driveTipSeen = true; save(); closeSheet(); await saveBackup(); if (after) after(); };
   row.append(go);
   openSheet("Save it to Google Drive", [
-    el("p",null,"Your phone's share menu opens next. Pick Google Drive, then tap Upload (or Save)."),
+    el("p",null,"Your phone's share menu opens next. Pick Google Drive. On the Upload screen, tap Folder, open your DoorStep folder (the first time, tap New folder and name it DoorStep), then tap Upload (or Save)."),
+    el("p","note","Keeping every backup in that one folder keeps the rest of your Drive tidy. The newest file is always the one with the latest date in its name."),
     el("p","note","Saving to Google Drive keeps your data safe if you lose or replace your phone, and you can restore it on any phone from Settings. Saving to the phone alone won't protect you if the phone is lost."),
     row]);
 }
@@ -2308,7 +2310,7 @@ $("restoreBtn").onclick = () => {
 $("saveWarnBtn").onclick = () => backupNow();
 $("importFile").onchange = e => {
   const f = e.target.files[0]; if (!f) return;
-  const r = new FileReader(); r.onload = () => restoreFromText(r.result); r.readAsText(f); e.target.value = "";
+  const r = new FileReader(); r.onload = () => { const was = S; restoreFromText(r.result); if (newPhonePending && S !== was){ const k = newPhonePending; newPhonePending = false; setTimeout(() => newPhoneDone(k), 600); } }; r.readAsText(f); e.target.value = "";
 };
 // Erase all: asked twice. Drive save files are not touched, so Restore can bring everything back.
 function wipeAsk(title, text, onYes){
@@ -3745,7 +3747,7 @@ window.addEventListener("resize", layoutCheck); window.addEventListener("resize"
 try { screen.orientation && screen.orientation.addEventListener("change", () => setTimeout(layoutCheck, 60)); } catch(e){}
 layoutCheck();
 window.doorstepGo = t => (t === "p-look" || t === "p-rules") ? openSettings(t === "p-rules" ? "setBackup" : "setColors") : t === "p-insights" ? openInsights() : goPage(t);   // used by the automated checks
-window.doorstepTest = { homesCenter: (a, b, r) => homesCenter(a, b, r), yearlyTidy: f => yearlyTidy(f), years: () => S.years, yearSheet: y => yearSheet(y), big: k => bigGet(k), bigReady: () => bigReady.then(() => BIG.ok), stars: (h, rMi, mine) => starRating(h, rMi, mine), zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 3, []).map(z => [z.lat, z.lng]), inNoArea: (lat, lng) => !!noAreaAt(lat, lng),
+window.doorstepTest = { newPhoneKind: k => newPhoneSheet(k), checkWeekLink: () => checkWeekLink(), newPhone: () => newPhoneSheet(), homesCenter: (a, b, r) => homesCenter(a, b, r), yearlyTidy: f => yearlyTidy(f), years: () => S.years, yearSheet: y => yearSheet(y), big: k => bigGet(k), bigReady: () => bigReady.then(() => BIG.ok), stars: (h, rMi, mine) => starRating(h, rMi, mine), zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 3, []).map(z => [z.lat, z.lng]), inNoArea: (lat, lng) => !!noAreaAt(lat, lng),
   centerOnHomesCircle: () => { let c = null; layer.eachLayer(l => { if (!c && l.getRadius && l.getRadius() === HOMES_R) c = l.getLatLng(); }); if (c){ map.setView(c, 14, { animate:false }); map.panBy([0, map.getSize().y*0.22], { animate:false }); } return !!c; },
   unit: () => UNITS[unitIdx].map(p => p.id), map: () => map };
 // v27 test hooks (lazy, so they work no matter where in the file each function is defined)
@@ -4098,6 +4100,90 @@ $("weekOn").onclick = async () => {
   } catch(e){ toast("Couldn't turn on notifications here. Open Doorstep from the home-screen icon and try again."); }
 };
 $("weekCopy").onclick = async () => { await copyText($("weekCode").value, "Code copied. Paste it to Claude, and the Sunday report is on."); const sub = await weekSub(); if (sub){ S.settings.weekLinked = sub.endpoint; save(); } };
+// ---------- the Sunday report's link to this phone ----------
+// Phones sometimes reset the notification link (an update, a cleared app, a new phone). When that happens the
+// Sunday job can't reach this phone anymore, so the next time the app opens it says so and shows the new code.
+let weekChecking = false;
+async function checkWeekLink(){
+  if (weekChecking || !S.settings.weekOn || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+  if (!$("sheet").hidden || !$("settings").hidden) return;
+  weekChecking = true;
+  try {
+    if (Notification.permission !== "granted"){
+      if (S.settings.weekWarned === "perm") return; S.settings.weekWarned = "perm"; save();
+      const on = el("button","btn solid","Turn it back on"), later = el("button","btn","Not now"), row = el("div","btnrow"); row.append(on, later);
+      on.onclick = async () => { closeSheet(); S.settings.weekOn = false; await $("weekOn").onclick(); if (S.settings.weekOn) checkWeekLink(); };
+      later.onclick = closeSheet;
+      openSheet("Sunday report is off", [el("p", null, "Notifications for Doorstep are turned off on this phone, so the Sunday report can't reach you."), row]);
+      return;
+    }
+    const r = await navigator.serviceWorker.ready;
+    let sub = await r.pushManager.getSubscription();
+    if (!sub) sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(VAPID_PUBLIC) });   // already allowed: no question
+    if (!sub || sub.endpoint === S.settings.weekLinked) return;
+    if (S.settings.weekWarned === sub.endpoint) return; S.settings.weekWarned = sub.endpoint; save();
+    const code = weekCode(sub), box = document.createElement("textarea"); box.readOnly = true; box.rows = 3; box.value = code; box.setAttribute("aria-label","New Sunday report code");
+    const first = !S.settings.weekLinked;   // never marked as sent (copied by hand): it may already be with Claude
+    const cp = el("button","btn solid","Copy code"), row = el("div","btnrow"), later = el("button","btn", first ? "Already sent it" : "Later"); row.append(cp, later);
+    cp.onclick = async () => { await copyText(code, "Code copied. Paste it to Claude, and the Sunday report is back on."); S.settings.weekLinked = sub.endpoint; save(); closeSheet(); renderWeekSetting(); };
+    later.onclick = () => { if (first){ S.settings.weekLinked = sub.endpoint; save(); renderWeekSetting(); } closeSheet(); };
+    openSheet(first ? "Sunday report code" : "Sunday report needs a new code", [el("p", null, first ? "If you haven't sent this code to Claude yet, copy it and paste it to Claude once. If you already did, tap Already sent it." : "This phone's notification link changed, so the Sunday report can't reach it right now. Copy this code and paste it to Claude once."),
+      box, el("p","note","It only lets the Sunday job wake your phone. It has no data in it. You can also find it in Settings → Sunday report."), row]);
+  } catch(e){} finally { weekChecking = false; }
+}
+// ---------- New phone: get everything back from Google Drive ----------
+// which kind of phone this is: the steps differ (iPhone needs Doorstep on the Home Screen first)
+const phoneKind = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "iphone" : /Android/.test(navigator.userAgent) ? "android" : null;
+const standalone = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch(e){ return false; } };
+function newPhoneSheet(kind){
+  kind = kind || phoneKind();
+  if (!kind){   // can't tell from this browser: ask
+    const ip = el("button","btn","iPhone"), an = el("button","btn","Android"), row0 = el("div","btnrow"); row0.append(ip, an);
+    ip.onclick = () => newPhoneSheet("iphone"); an.onclick = () => newPhoneSheet("android");
+    openSheet("New phone", [el("p", null, "Which phone did you get?"), row0]); return;
+  }
+  const other = el("button","linkbtn", kind === "iphone" ? "Not an iPhone?" : "Not an Android?"); other.onclick = () => newPhoneSheet(kind === "iphone" ? "android" : "iphone");
+  const head = el("p","note"); head.append(`Steps for ${kind === "iphone" ? "an iPhone" : "an Android phone"}. `, other);
+  if (kind === "iphone" && !standalone()){   // iPhone: the Home Screen app keeps its own data, so set it up there first
+    const ok = el("button","btn solid","OK"), row1 = el("div","btnrow"); ok.onclick = closeSheet; row1.append(ok);
+    openSheet("New phone", [head, el("p", null, "First, put Doorstep on your Home Screen:"),
+      el("p","facts","1. In Safari, tap the Share button (the square with the arrow)."), el("p","facts","2. Tap Add to Home Screen, then Add."),
+      el("p","facts","3. Close Safari and open Doorstep from its new icon. Then go to Settings → New phone again."),
+      el("p","note","On iPhone the Home Screen app keeps its own data, and the Sunday report only works there, so get your backup from inside it."), row1]);
+    return;
+  }
+  const n = S.knocks.length, drive = driveOn();
+  const nodes = [head, el("p", null, "Do this on the new phone. First, on your old phone (if you still have it), open Settings and tap Save, so the newest backup is in Google Drive.")];
+  if (n) nodes.push(el("p","warnline", `This phone already has ${n.toLocaleString()} door${n === 1 ? "" : "s"}. Getting your backup replaces them (you can undo it right after).`));
+  const row = el("div","btnrow");
+  if (drive){
+    const go = el("button","btn solid","Find my backup in Google Drive");
+    go.onclick = async () => { go.disabled = true; go.textContent = "Looking in Google Drive…";
+      try { S.settings.driveLinked = true; await driveRestore(); closeSheet(); setTimeout(() => newPhoneDone(kind), 600); }
+      catch(e){ go.disabled = false; go.textContent = "Find my backup in Google Drive"; toast(e && e.denied ? "Google sign-in was cancelled." : "Couldn't reach Google Drive. Check your signal and try again."); } };
+    row.append(go);
+    nodes.push(el("p","note","Sign in with the same Google account. Doorstep opens the DoorStep folder in your Drive and brings back your backup."));
+  } else {
+    const pick = el("button","btn solid","Choose my backup file");
+    pick.onclick = () => { newPhonePending = kind; closeSheet(); $("importFile").click(); };
+    row.append(pick);
+    nodes.push(el("p","note", kind === "iphone" ? "In the file picker: tap Browse, then Google Drive (install the Google Drive app first if it's not there), open the DoorStep folder, and pick the newest “DoorStep backup” file."
+      : "In the file picker: tap the menu (☰), choose Google Drive, open the DoorStep folder, and pick the newest “DoorStep backup” file."));
+  }
+  const cancel = el("button","btn","Cancel"); cancel.onclick = closeSheet; row.append(cancel); nodes.push(row);
+  openSheet("New phone", nodes);
+}
+let newPhonePending = false;
+function newPhoneDone(kind){
+  kind = kind || phoneKind();
+  const steps = [["Location","Allow location when Doorstep asks, so doors go on the map."]];
+  if (!standalone()) steps.push(["Home screen", kind === "iphone" ? "In Safari: Share → Add to Home Screen, then open Doorstep from its icon." : "In Chrome: menu (⋮) → Add to Home screen (or Install app), so it opens like an app."]);
+  if (S.settings.weekOn) steps.push(["Sunday report","Turn notifications on when asked. Doorstep then shows a new code: paste it to Claude once."]);
+  const list = el("div","npsteps"); for (const [h, t] of steps){ const d = el("p","facts"); d.append(el("b", null, h + ": "), t); list.append(d); }
+  const ok = el("button","btn solid","Done"), row = el("div","btnrow"); ok.onclick = () => { closeSheet(); setTimeout(checkWeekLink, 500); }; row.append(ok);
+  openSheet("You're all set", [el("p", null, `Your backup is on this phone: ${S.knocks.length.toLocaleString()} doors.`), el("p","note","A few last steps on this phone:"), list, row]);
+}
+$("newPhoneBtn").onclick = () => { $("setX").click(); newPhoneSheet(); };
 $("weekSee").onclick = () => { $("setX").click(); weekSheet(); };
 // open the report when the Sunday notification is tapped, or the first time the app opens after 12 pm Sunday
 function maybeWeek(){
@@ -4107,7 +4193,8 @@ function maybeWeek(){
 }
 try { navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "showWeek") weekSheet(undefined, !!e.data.backup); }); } catch(e){}
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){ postWeek(); maybeWeek(); } });
-postWeek(); renderWeekSetting(); maybeWeek();
+postWeek(); renderWeekSetting(); maybeWeek(); setTimeout(checkWeekLink, 3500);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(checkWeekLink, 1500); });
 yearlyTidy();   // last year → recap (first Monday on or after Jan 1)
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") yearlyTidy(); });
 })();
