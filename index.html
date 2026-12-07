@@ -111,7 +111,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .tabs button{color:var(--muted)} .tabs button[aria-selected="true"]{color:var(--on-taupe);box-shadow:inset 0 5px 0 var(--on-taupe)}
 
 /* toast */
-.savewarn{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:1400;background:#b3261e;color:#fff;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.savewarn{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:1150;background:#b3261e;color:#fff;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.savewarn .swshort{display:none}
+.savewarn.min{right:auto;padding:7px 12px;border-radius:999px;cursor:pointer} .savewarn.min .swlong{display:none} .savewarn.min .swshort{display:inline;font-weight:700}
 .savewarn .btn{margin-top:8px;display:block;width:100%;min-height:44px;background:#fff;color:#b3261e;border-color:#fff}
 .pinmap{height:min(46vh,320px);border-radius:12px;overflow:hidden;margin:8px 0 10px;background:#ddd;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;font-size:14px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--on-ink);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;z-index:1100;max-width:608px;margin:0 auto}
@@ -1036,6 +1038,8 @@ html.land #insKey{flex:none;white-space:nowrap!important}
 .tabs button::after,#signKey::after,#insKey::after,#gearBtn::after,#clockBtn::after,#breakBtn::after,#sideMin::after,.presetdel::after,.uknob::after,.sheetx::after{
   content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 .smallkeys{row-gap:10px}
+.pastyears:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px} .pastyears .label{width:100%;margin:0}
+.calrecap:not([hidden]){display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;font-size:13.5px} .calrecap .btn{flex:none}
 /* v27: windows are solid enough to read (no red showing through); the chosen Smart Map layer is light on dark */
 .sheet{background:color-mix(in srgb, var(--bg) 92%, transparent)!important}
 #p-map .mapside .subseg button[aria-pressed="true"],#p-map .mapside .subseg button[aria-pressed="true"] span{color:var(--on-ink)!important;text-shadow:none!important}
@@ -1048,7 +1052,7 @@ html.sheetopen .toast{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto}
 </style>
 </head>
 <body>
-<div id="saveWarn" class="savewarn" role="alert" hidden><b>Doorstep can't save. The phone's storage is full.</b> What you log now may be lost when the app closes. <button class="btn solid" id="saveWarnBtn">Save a copy now</button></div>
+<div id="saveWarn" class="savewarn" role="alert" hidden><span class="swshort" aria-hidden="true">⚠ Can't save · tap</span><span class="swlong"><b>Doorstep can't save. The phone's storage is full.</b> What you log now may be lost when the app closes. <button class="btn solid" id="saveWarnBtn">Save a copy now</button></span></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <linearGradient id="starGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE68A"/><stop offset=".55" stop-color="#F2C230"/><stop offset="1" stop-color="#C99712"/></linearGradient>
   <linearGradient id="starRedGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset=".5" stop-color="#F08A2C"/><stop offset="1" stop-color="#C8381A"/></linearGradient>
@@ -1151,6 +1155,7 @@ html.sheetopen .toast{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto}
     </div>
     <div class="scorehead" id="scoreHead"></div>
     <div class="kpis" id="kpis"></div>
+    <div class="pastyears" id="pastYears" hidden></div>
   </section>
 
   <section class="page" id="p-history" data-cat="stats" data-title="History" hidden>
@@ -1166,6 +1171,7 @@ html.sheetopen .toast{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto}
   <section class="page" id="p-cal" data-cat="stats" data-title="Calendar" hidden>
     <div class="calhead"><button class="btn calnav" id="calPrev" aria-label="Previous month">‹</button><div class="calmonth"><b id="calTitle"></b><span id="calTotals"></span></div><button class="btn calnav" id="calNext" aria-label="Next month">›</button></div>
     <div class="calgrid grow" id="calGrid"></div>
+    <div class="calrecap" id="calRecap" hidden></div>
   </section>
 
   <div class="edgeswipe l" aria-hidden="true"></div><div class="edgeswipe r" aria-hidden="true"></div><div class="dots" id="dots" role="navigation" aria-label="Pages"></div>
@@ -1225,7 +1231,8 @@ html.sheetopen .toast{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto}
     <section class="setsec" id="setCensus">
       <div class="label">Neighborhood data</div>
       <p class="note" id="censusState">Using US Census 5-year survey.</p>
-      <div class="btnrow"><button class="btn" id="censusUpd" hidden>Update</button></div>
+      <p class="note" id="storeState"></p>
+      <div class="btnrow"><button class="btn" id="mapRefresh">Refresh map data</button><button class="btn" id="censusUpd" hidden>Update</button></div>
     </section>
     <section class="setsec" id="weekSec">
       <div class="label">Sunday report</div>
@@ -1295,7 +1302,7 @@ let S;
 // ---- update safety ----
 // APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
 // exactly as the previous version left it, so an update can always be undone from Settings.
-const APP_VERSION = 27, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
+const APP_VERSION = 28, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
@@ -1319,6 +1326,7 @@ function tidy(X){
   for (const f of ["knocks","shifts","signs","rentals","bought","noAreas"]) if (!Array.isArray(X[f])) X[f] = [];
   X.knocks = X.knocks.filter(k => Array.isArray(k) && Number.isFinite(k[0]) && typeof k[1] === "string");
   X.shifts = X.shifts.filter(x => x && Number.isFinite(x.start)); X.shifts.forEach(x => { if (!Array.isArray(x.breaks)) x.breaks = []; });
+  if (!X.years || typeof X.years !== "object" || Array.isArray(X.years)) X.years = {};
   X.day = X.day || null; X.goalLog = (X.goalLog && typeof X.goalLog === "object") ? X.goalLog : {};
   // GPS decides "same house" now (the "next house?" picker is gone); retired settings are dropped
   X.settings.matchFt = 40; delete X.settings.gapFt; delete X.settings.aiCustomers;
@@ -1339,12 +1347,28 @@ let saveFailed = false;
 function saveLocal(){
   const json = JSON.stringify(S);
   try { localStorage.setItem(KEY, json); setSaveWarn(false); return true; } catch(e){}
-  for (const k of SPARE_KEYS){ try { localStorage.removeItem(k); } catch(e){} try { localStorage.setItem(KEY, json); setSaveWarn(false); return true; } catch(e){} }
+  for (const k of SPARE_KEYS){ slimOrDrop(k); try { localStorage.setItem(KEY, json); setSaveWarn(false); return true; } catch(e){} }
   setSaveWarn(true); return false;
 }
+// Researched areas and the saved city keep their names and spots (tiny) and drop their neighborhood rows (big):
+// "Refresh map data" in Settings downloads the rows again.
+function slimOrDrop(k){
+  try {
+    const v = JSON.parse(localStorage.getItem(k) || "null");
+    // (only on phones where the big storage isn't available; elsewhere these live there and never fill this space)
+    const keep = k === "doorstep.extra" && v && v.rows && v.rows.length ? { year: v.year, rows: [], centers: v.centers || [] }
+      : k === "doorstep.city" && v && v.rows && v.rows.length ? Object.assign({}, v, { rows: [], slim: true }) : null;
+    if (keep){ localStorage.removeItem(k); localStorage.setItem(k, JSON.stringify(keep)); try { BIG.mem[k] = keep; } catch(e2){} return; }
+  } catch(e){}
+  try { localStorage.removeItem(k); } catch(e){}
+}
+// the full message shows for 6 seconds, then shrinks to a small tag at the top left (clear of Clock, GPS and Settings); tap it to read it again
+let warnT = 0;
+function warnOpen(){ const b = document.getElementById("saveWarn"); if (!b) return; b.classList.remove("min"); clearTimeout(warnT); warnT = setTimeout(() => b.classList.add("min"), 6000); }
+document.addEventListener("click", e => { const b = document.getElementById("saveWarn"); if (b && b.classList.contains("min") && b.contains(e.target)) warnOpen(); });
 function setSaveWarn(on){
   if (on === saveFailed) return; saveFailed = on;
-  const b = document.getElementById("saveWarn"); if (b) b.hidden = !on;
+  const b = document.getElementById("saveWarn"); if (b){ b.hidden = !on; if (on) warnOpen(); }
 }
 // everything saves on the phone right away; with Google Drive connected, the Drive save file follows a few seconds later
 let dirty = false, autoT = null;
@@ -1890,6 +1914,7 @@ document.querySelectorAll("[data-range]").forEach(b => b.onclick = () => {
 const pct = (a,b) => b ? Math.round(a/b*100)+"%" : "–";
 let shiftPage = 0;
 function renderStats(){
+  renderPastYears();
   const from = periodStart(range), ks = S.knocks.filter(k => k[0] >= from), t = tally(ks);
   // goals for the period = the daily goals you set on each day in it
   let gT = 0, gA = 0, gDays = 0;
@@ -2310,6 +2335,38 @@ let BG = null;
 const BK = 0.05, BUCKETS = new Map();
 const bkey = (la, ln) => Math.floor(la/BK) + ":" + Math.floor(ln/BK);
 const EXTRA_KEY = "doorstep.extra", SEEN = new Set();
+// ---------- the phone's big storage (IndexedDB) for neighborhood data ----------
+// Researched areas and the saved city can be megabytes. They live in the phone's large storage (usually hundreds of MB),
+// so the small 5 MB space is left for doors and stats. Copies are kept in memory so the app reads them instantly.
+// If the large storage isn't available (some private modes), they fall back to the small space like before.
+const BIG = { mem: {}, db: null, ok: false };
+function bigOpen(){ return new Promise((res, rej) => { try { const r = indexedDB.open("doorstep", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch(e){ rej(e); } }); }
+function bigTx(mode, fn){ return new Promise((res, rej) => { const t = BIG.db.transaction("kv", mode), st = t.objectStore("kv"), out = fn(st); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); }
+const bigReady = (async () => {
+  try {
+    BIG.db = await bigOpen(); BIG.ok = true;
+    for (const k of [EXTRA_KEY, "doorstep.city"]){
+      let v = await bigTx("readonly", st => st.get(k));
+      const old = localStorage.getItem(k);
+      if (old !== null){   // moving over from an earlier version: copy it in, then free the small space
+        if (v === undefined){ try { v = JSON.parse(old); await bigTx("readwrite", st => st.put(v, k)); } catch(e){ v = undefined; } }
+        if (v !== undefined) try { localStorage.removeItem(k); } catch(e){}
+      }
+      if (v !== undefined) BIG.mem[k] = v;
+    }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}   // ask the phone not to clear it when space runs low
+  } catch(e){
+    BIG.ok = false;
+    for (const k of [EXTRA_KEY, "doorstep.city"]){ try { const v = localStorage.getItem(k); if (v !== null) BIG.mem[k] = JSON.parse(v); } catch(e2){} }
+  }
+})();
+function bigGet(k){ return BIG.mem[k] === undefined ? null : BIG.mem[k]; }
+function bigSet(k, v){   // false: it couldn't be kept (works until the app closes)
+  BIG.mem[k] = v;
+  if (BIG.ok){ bigTx("readwrite", st => st.put(v, k)).catch(() => {}); return true; }
+  try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; }
+}
 function addRows(rows){
   if (!BG) BG = [];
   let added = 0;
@@ -2321,10 +2378,11 @@ function addRows(rows){
   return added;
 }
 // where you researched (so a newer Census year can redo those areas); kept even when the year changes
-function extraCenters(){ try { const x = JSON.parse(localStorage.getItem(EXTRA_KEY)); return x && Array.isArray(x.centers) ? x.centers : []; } catch(e){ return []; } }
-function extraYear(){ try { const x = JSON.parse(localStorage.getItem(EXTRA_KEY)); return x ? x.year : null; } catch(e){ return null; } }
-function readExtra(){ try { const x = JSON.parse(localStorage.getItem(EXTRA_KEY)); return x && x.year === CENSUS.year && Array.isArray(x.rows) ? x.rows : []; } catch(e){ return []; } }
+function extraCenters(){ try { const x = bigGet(EXTRA_KEY); return x && Array.isArray(x.centers) ? x.centers : []; } catch(e){ return []; } }
+function extraYear(){ try { const x = bigGet(EXTRA_KEY); return x ? x.year : null; } catch(e){ return null; } }
+function readExtra(){ try { const x = bigGet(EXTRA_KEY); return x && x.year === CENSUS.year && Array.isArray(x.rows) ? x.rows : []; } catch(e){ return []; } }
 async function loadCensus(){
+  await bigReady;
   try { const r = await fetch("census.json", { cache: "no-cache" }); CENSUS_IDX = r.ok ? await r.json() : null; } catch(e){ CENSUS_IDX = null; }
   if (!CENSUS_IDX){ try { const r = await fetch("bg/meta.json", { cache: "no-cache" }); if (r.ok) CENSUS_IDX = { default: await r.json(), available: [] }; } catch(e){} }
   const pick = censusPick();
@@ -2332,7 +2390,7 @@ async function loadCensus(){
   CENSUS = pick; BG = null; BUCKETS.clear(); SEEN.clear(); addRows(d); addRows(readExtra());
   if (extraYear() !== null && extraYear() !== CENSUS.year){   // a different Census year: redo the areas you researched outside JAX, quietly
     const cs = extraCenters();
-    try { localStorage.setItem(EXTRA_KEY, JSON.stringify({ year: CENSUS.year, rows: [], centers: cs })); } catch(e){}
+    bigSet(EXTRA_KEY, { year: CENSUS.year, rows: [], centers: cs });
     (async () => { for (const c of cs){ try { await researchArea(c[0], c[1]); } catch(e){} } if (map && mode === "homes" && onPage("p-map")) renderMap(); })();
   }
   const city = readCity();
@@ -2367,6 +2425,34 @@ function renderCensusSetting(){
   const t = $("censusState"); if (!t) return; const n = censusNewer();
   t.textContent = CENSUS.label ? `Using US Census ${CENSUS.label} (5-year survey).` : "Using US Census 5-year survey.";
   $("censusUpd").hidden = !n; if (n) $("censusUpd").textContent = `Update to ${n.label}`;
+  renderStorage();
+}
+function storageMB(){ let n = 0; try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); n += (k.length + (localStorage.getItem(k) || "").length) * 2; } } catch(e){} return n / 1048576; }
+function renderStorage(){
+  const t = $("storeState"); if (!t) return; const mb = storageMB(), c = readCity(), slim = (c && c.slim) || (extraCenters().length && !readExtra().length && extraYear() === CENSUS.year);
+  t.textContent = `Doors and stats: ${mb < 0.1 ? "under 0.1" : mb.toFixed(1)} MB of about 5 MB.` + (BIG.ok ? " Neighborhood data is kept in the phone's larger storage." : "") + (slim ? " Some researched areas were cleared to make room. Refresh map data brings them back." : "") + " Refresh map data downloads the neighborhood numbers again and checks for an app update. Your doors and stats aren't touched.";
+}
+let refreshing = false;
+async function refreshMapData(){
+  if (refreshing) return;
+  if (!navigator.onLine){ toast("Refreshing map data needs a signal."); return; }
+  refreshing = true; const b = $("mapRefresh"); b.disabled = true; b.textContent = "Refreshing…";
+  let ok = true;
+  try {
+    try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) reg.update(); } catch(e){}
+    STATE_BOXES = null;
+    await loadCensus();   // keeps what's on the phone if the download fails
+    const cs = extraCenters();
+    if (cs.length){
+      bigSet(EXTRA_KEY, { year: CENSUS.year, rows: [], centers: cs });
+      for (const c of cs){ try { await researchArea(c[0], c[1]); } catch(e){ ok = false; } }
+    }
+    const city = readCity();
+    if (city){ try { await researchCity(city.name, city.lat, city.lng); } catch(e){ ok = false; } }
+    if (map && onPage("p-map")) renderMap();
+  } catch(e){ ok = false; }
+  refreshing = false; b.disabled = false; b.textContent = "Refresh map data"; renderCensusSetting(); renderCityState();
+  toast(ok ? "Map data refreshed." : "Couldn't refresh everything. What you had is still there. Try again with a better signal.");
 }
 // Outside the JAX coverage: pull the Census rows for a 5-mile radius from that state's file and keep them on this phone.
 let STATE_BOXES = null;
@@ -2381,14 +2467,14 @@ async function researchArea(lat, lng){
   const added = addRows(found);
   if (found.length){
     const centers = extraCenters().filter(c => distM(c[0], c[1], lat, lng) > 1000).concat([[lat, lng]]).slice(-40);
-    try { localStorage.setItem(EXTRA_KEY, JSON.stringify({ year: CENSUS.year, rows: readExtra().concat(found).slice(-20000), centers })); } catch(e){}
+    bigSet(EXTRA_KEY, { year: CENSUS.year, rows: readExtra().concat(found).slice(-20000), centers });
   }
   return { found: found.length, added };
 }
 // ---------- new city research: Census neighborhoods within 75 miles of a city's center, kept on this phone ----------
 const CITY_KEY = "doorstep.city", CITY_MI = 75;
 let cityBusy = null;
-function readCity(){ try { const c = JSON.parse(localStorage.getItem(CITY_KEY)); return c && Array.isArray(c.rows) ? c : null; } catch(e){ return null; } }
+function readCity(){ try { const c = bigGet(CITY_KEY); return c && Array.isArray(c.rows) ? c : null; } catch(e){ return null; } }
 async function researchCity(name, lat, lng, onProgress){
   if (!STATE_BOXES) STATE_BOXES = await (await fetch("bg/index.json")).json();
   const pLat = CITY_MI/69 + 0.1, pLng = CITY_MI/(69*Math.cos(lat*Math.PI/180)) + 0.1, R = CITY_MI*MI, rows = [];
@@ -2399,13 +2485,13 @@ async function researchCity(name, lat, lng, onProgress){
     for (const r of all) if (distM(lat, lng, r[0], r[1]) <= R) rows.push(r);
   }
   const city = { name, lat, lng, year: CENSUS.year, at: Date.now(), rows };
-  try { localStorage.setItem(CITY_KEY, JSON.stringify(city)); } catch(e){ city.unsaved = true; }   // phone storage full: works until the app closes
+  if (!bigSet(CITY_KEY, city)) city.unsaved = true;   // nowhere to keep it: works until the app closes
   addRows(rows); renderCityState(); return city;
 }
 function renderCityState(){
   const t = $("cityState"); if (!t) return; const c = readCity(), b = $("citySaved");
   if (b){ b.hidden = !c || !!cityBusy; if (c) b.textContent = cityShort(c.name); }
-  t.textContent = cityBusy ? `Researching ${cityBusy}…` : c ? `Saved: ${c.name} · ${c.rows.length.toLocaleString()} neighborhoods within ${CITY_MI} miles (${new Date(c.at).toLocaleDateString([], { month:"short", day:"numeric" })}). A new city replaces it.` :
+  t.textContent = cityBusy ? `Researching ${cityBusy}…` : c && c.slim ? `Saved: ${c.name}. Its neighborhood numbers were cleared to make room on the phone. Tap Refresh map data (below) to download them again.` : c ? `Saved: ${c.name} · ${c.rows.length.toLocaleString()} neighborhoods within ${CITY_MI} miles (${new Date(c.at).toLocaleDateString([], { month:"short", day:"numeric" })}). A new city replaces it.` :
     `Loads every neighborhood within ${CITY_MI} miles of a city's center, so Smart Search and the maps work there.`;
 }
 function citySheet(){
@@ -3343,7 +3429,12 @@ function renderCal(){
   $("calTitle").textContent = m0.toLocaleDateString([], { month:"long", year:"numeric" });
   const mSales = salesIn(new Date(Y, M, 1).getTime(), new Date(Y, M+1, 1).getTime()), ySales = salesIn(new Date(Y, 0, 1).getTime(), new Date(Y+1, 0, 1).getTime());
   const sum = a => a.reduce((s2, x) => s2 + (+x.amt || 0), 0);
-  $("calTotals").textContent = `Month ${money0(sum(mSales))} · ${mSales.length} sale${mSales.length===1?"":"s"} · ${Y} ${money0(sum(ySales))}`;
+  const rc = S.years && S.years[Y];
+  $("calTotals").textContent = rc ? `Month ${money0(rc.months[M].money)} · ${rc.months[M].sales} sale${rc.months[M].sales===1?"":"s"} · ${Y} ${money0(rc.money)}`
+    : `Month ${money0(sum(mSales))} · ${mSales.length} sale${mSales.length===1?"":"s"} · ${Y} ${money0(sum(ySales))}`;
+  const cr = $("calRecap");
+  if (cr){ cr.hidden = !rc; cr.textContent = ""; if (rc){ const b2 = el("button","btn",`${Y} recap`); b2.onclick = () => yearSheet(Y);
+    cr.append(el("span","note",`${Y} was summarized on Jan 1, so its days are empty here. ${rc.months[M].doors} doors and ${rc.months[M].appts} appointments this month.`), b2); } }
   for (const w of ["S","M","T","W","T","F","S"]) g.append(el("div","calwd",w));
   for (let i = 0; i < first; i++) g.append(el("div","calday empty0"));
   const today = dayStart();
@@ -3621,7 +3712,7 @@ window.addEventListener("resize", layoutCheck); window.addEventListener("resize"
 try { screen.orientation && screen.orientation.addEventListener("change", () => setTimeout(layoutCheck, 60)); } catch(e){}
 layoutCheck();
 window.doorstepGo = t => (t === "p-look" || t === "p-rules") ? openSettings(t === "p-rules" ? "setBackup" : "setColors") : t === "p-insights" ? openInsights() : goPage(t);   // used by the automated checks
-window.doorstepTest = { stars: (h, rMi, mine) => starRating(h, rMi, mine), zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 3, []).map(z => [z.lat, z.lng]), inNoArea: (lat, lng) => !!noAreaAt(lat, lng),
+window.doorstepTest = { yearlyTidy: f => yearlyTidy(f), years: () => S.years, yearSheet: y => yearSheet(y), big: k => bigGet(k), bigReady: () => bigReady.then(() => BIG.ok), stars: (h, rMi, mine) => starRating(h, rMi, mine), zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 3, []).map(z => [z.lat, z.lng]), inNoArea: (lat, lng) => !!noAreaAt(lat, lng),
   centerOnHomesCircle: () => { let c = null; layer.eachLayer(l => { if (!c && l.getRadius && l.getRadius() === HOMES_R) c = l.getLatLng(); }); if (c){ map.setView(c, 14, { animate:false }); map.panBy([0, map.getSize().y*0.22], { animate:false }); } return !!c; },
   unit: () => UNITS[unitIdx].map(p => p.id), map: () => map };
 // v27 test hooks (lazy, so they work no matter where in the file each function is defined)
@@ -3761,7 +3852,7 @@ slideNav(document.querySelector(".tabs"), (x, y, go, last) => {
 // ---------- settings screen (gear, top right) ----------
 function openSettings(section){
   $("settings").hidden = false; document.documentElement.classList.add("setopen"); if (typeof renderWeekSetting === "function") renderWeekSetting();
-  renderBackupInfo(); renderSafety(); renderGpsSetting(); showSliders();
+  renderBackupInfo(); renderSafety(); renderGpsSetting(); showSliders(); renderStorage();
   const b = $("setBody"); b.scrollTop = 0;
   if (section){ const t = $(section); if (t) setTimeout(() => b.scrollTo({ top: b.scrollTop + t.getBoundingClientRect().top - b.getBoundingClientRect().top - 8, behavior: "smooth" }), 30); }   // measured inside the scrolling part, so the section lands below the header, not under ✕
 }
@@ -3784,6 +3875,7 @@ $("gpsSwitch").onclick = () => {
   renderGpsSetting();
 };
 $("gpsRecal").onclick = recalibrateGPS;
+$("mapRefresh").onclick = () => refreshMapData();
 $("censusUpd").onclick = () => { const n = censusNewer(); if (n){ S.settings.censusAsked = n.year; useCensus(n.year); } };
 
 // apply the Luxury typography style (the only style for now)
@@ -3797,6 +3889,79 @@ applyStyle();
   document.addEventListener("pointerdown", e => { lift(); const k = e.target.closest && e.target.closest(KEYS); if (k && !k.disabled){ downEl = k; k.classList.add("down"); } }, {passive:true});
   for (const t of ["pointerup","pointercancel","dragstart","blur"]) (t === "blur" ? window : document).addEventListener(t, () => setTimeout(lift, 60), {passive:true});
   document.addEventListener("scroll", lift, {passive:true, capture:true});
+}
+// ---------- yearly recap ----------
+// The first Monday on or after Jan 1 (so the Sunday report still counts the last days of December), last year's doors
+// and shifts are replaced by a short recap: totals, each month, and the best day. Appointments from the last 30 days
+// stay a little longer so a late sale can still be marked; it's added to that year's recap when they go.
+// A copy of the full details is kept in the phone's big storage and can be downloaded from the recap.
+function yearRecap(Y){
+  const tot = { doors:0, talks:0, appts:0, sales:0, money:0, hrs:0 }, months = []; let best = null;
+  for (let m = 0; m < 12; m++){
+    const row = { doors:0, talks:0, appts:0, sales:0, money:0, hrs:0 }, m1 = new Date(Y, m+1, 1).getTime();
+    for (let d = new Date(Y, m, 1).getTime(); d < m1; d = addDays(d)){
+      const f = dayFacts(d); row.doors += f.t.n; row.talks += f.t.talks; row.appts += f.t.a; row.sales += f.sales.length; row.money += f.earned; row.hrs += f.hrs;
+      if ((f.earned || f.t.a) && (!best || f.earned > best.money || (f.earned === best.money && f.t.a > best.appts))) best = { d, money: f.earned, appts: f.t.a, doors: f.t.n };
+    }
+    row.hrs = Math.round(row.hrs*10)/10; months.push(row); for (const k in tot) tot[k] += row[k];
+  }
+  tot.hrs = Math.round(tot.hrs*10)/10;
+  return Object.assign(tot, { year: Y, months, bestDay: best, at: Date.now() });
+}
+let tidying = false;
+async function yearlyTidy(force){
+  if (tidying) return; const now = Date.now(), y = new Date(now).getFullYear(), jan1 = new Date(y, 0, 1).getTime();
+  if (!force && weekStartOf(now) < jan1) return;   // the week that crosses New Year's: wait for Monday
+  const old = new Set(); for (const k of S.knocks) if (k[0] < jan1) old.add(new Date(k[0]).getFullYear()); for (const sh of S.shifts) if (sh.start < jan1 && sh.end) old.add(new Date(sh.start).getFullYear());
+  if (!old.size) return;
+  tidying = true; const made = [];
+  try {
+    for (const Y of [...old].sort()){
+      if (S.years[Y]) continue;
+      const y0 = new Date(Y, 0, 1).getTime(), y1 = new Date(Y+1, 0, 1).getTime();
+      try { await bigReady; if (BIG.ok) await bigTx("readwrite", st => st.put({ year: Y, knocks: S.knocks.filter(k => k[0] >= y0 && k[0] < y1), shifts: S.shifts.filter(sh => sh.start >= y0 && sh.start < y1), signs: S.signs, rentals: S.rentals, bought: S.bought, at: now }, "doorstep.year-" + Y)); } catch(e){}
+      S.years[Y] = yearRecap(Y); made.push(Y);
+      for (const k of S.knocks) if (k[0] >= y0 && k[0] < y1 && sold(k)) k[5].inRecap = true;
+    }
+    const keep = k => k[0] >= jan1 || (k[1] === "a" && k[0] > now - 30*86400000);
+    for (const k of S.knocks) if (!keep(k) && sold(k) && !k[5].inRecap){   // a late sale on an old appointment
+      const r = S.years[new Date(k[0]).getFullYear()]; if (r){ const m = new Date(k[0]).getMonth(), amt = +sold(k).amt || 0; r.sales++; r.money += amt; r.months[m].sales++; r.months[m].money += amt; } }
+    S.knocks = S.knocks.filter(keep); S.shifts = S.shifts.filter(sh => sh.start >= jan1 || !sh.end); lastIdx = null;
+    save(); renderAll();
+    if (made.length) toastAction(`${made.join(" and ")} ${made.length === 1 ? "is" : "are"} summarized. Last year's doors were cleared to keep the app fast.`, "See recap", () => yearSheet(made[made.length-1]));
+  } finally { tidying = false; }
+}
+function renderPastYears(){
+  const box = $("pastYears"); if (!box) return; const ys = Object.keys(S.years || {}).sort().reverse();
+  box.hidden = !ys.length; box.textContent = ""; if (!ys.length) return;
+  box.append(el("div","label","Past years"));
+  for (const Y of ys){ const b = el("button","btn",`${Y} recap`); b.onclick = () => yearSheet(+Y); box.append(b); }
+}
+function yearText(r){
+  const lines = [`Doorstep ${r.year} recap`, `Doors: ${r.doors.toLocaleString()} · Conversations: ${r.talks.toLocaleString()} · Appointments: ${r.appts.toLocaleString()}`,
+    `Sales: ${r.sales} · Commission: ${money0(r.money)} · Hours: ${r.hrs}`];
+  r.months.forEach((m, i) => { if (m.doors || m.sales) lines.push(`${new Date(r.year, i, 1).toLocaleDateString([], { month:"short" })}: ${m.doors} doors, ${m.appts} appts, ${m.sales} sales (${money0(m.money)})`); });
+  return lines.join("\n");
+}
+async function yearSheet(Y){
+  const r = S.years && S.years[Y]; if (!r) return;
+  const grid = el("div","recap r3");
+  for (const [v,l] of [[r.doors.toLocaleString(),"Doors"],[r.talks.toLocaleString(),"Conversations"],[r.appts.toLocaleString(),"Appointments"],[r.sales,"Sales"],[money0(r.money),"Commission"],[r.hrs.toFixed(1),"Hours"]]){ const d = el("div"); d.append(el("b","num",v), el("span",null,l)); grid.append(d); }
+  const nodes = [grid], act = r.months.map((m, i) => ({ m, i })).filter(x => x.m.doors || x.m.sales);
+  const bm = act.slice().sort((a, b) => b.m.money - a.m.money || b.m.appts - a.m.appts)[0];
+  if (bm && (bm.m.money || bm.m.appts)) nodes.push(el("p","facts",`Best month: ${new Date(Y, bm.i, 1).toLocaleDateString([], { month:"long" })} (${bm.m.appts} appointment${bm.m.appts === 1 ? "" : "s"}, ${money0(bm.m.money)}).`));
+  if (r.bestDay) nodes.push(el("p","facts",`Best day: ${new Date(r.bestDay.d).toLocaleDateString([], { weekday:"long", month:"long", day:"numeric" })} (${r.bestDay.appts} appointment${r.bestDay.appts === 1 ? "" : "s"}${r.bestDay.money ? ", " + money0(r.bestDay.money) : ""}).`));
+  if (r.doors) nodes.push(el("p","facts",`${Math.round(r.talks/r.doors*100)}% of doors turned into a conversation, and 1 in ${r.appts ? Math.round(r.doors/r.appts) : "–"} doors into an appointment.`));
+  for (const x of act){ const row = el("div","calrow"); row.append(el("span", null, new Date(Y, x.i, 1).toLocaleDateString([], { month:"long" })), el("span", null, `${x.m.doors} doors · ${x.m.appts} appt · ${money0(x.m.money)} · ${x.m.hrs.toFixed(1)} h`)); nodes.push(row); }
+  const btns = el("div","btnrow"), cp = el("button","btn solid","Copy recap"), done = el("button","btn","Done");
+  cp.onclick = () => copyText(yearText(r), "Recap copied."); done.onclick = closeSheet; btns.append(cp);
+  let copy = null; try { await bigReady; if (BIG.ok) copy = await bigTx("readonly", st => st.get("doorstep.year-" + Y)); } catch(e){}
+  if (copy){ const dl = el("button","btn",`Download ${Y} details`); dl.onclick = () => {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(copy)], { type: "application/json" })); a.download = `doorstep-${Y}-details.json`;
+      document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }; btns.append(dl); }
+  btns.append(done); nodes.push(btns);
+  if (copy) nodes.push(el("p","note",`The full ${Y} details are kept on this phone as a file you can download. The app doesn't use them anymore.`));
+  openSheet(`${Y} recap`, nodes);
 }
 function renderAll(){
   renderBackupInfo(); renderSafety(); renderGpsSetting();
@@ -3893,6 +4058,8 @@ function maybeWeek(){
 try { navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "showWeek") weekSheet(); }); } catch(e){}
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){ postWeek(); maybeWeek(); } });
 postWeek(); renderWeekSetting(); maybeWeek();
+yearlyTidy();   // last year → recap (first Monday on or after Jan 1)
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") yearlyTidy(); });
 })();
 </script>
 </body>

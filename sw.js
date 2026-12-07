@@ -1,4 +1,4 @@
-const C = "doorstep-v27", PAL = "doorstep-palette", DATA = "doorstep-data", NAMES = "doorstep-names";
+const C = "doorstep-v28", PAL = "doorstep-palette", DATA = "doorstep-data", NAMES = "doorstep-names";
 // C: the app itself (replaced with each version). DATA: neighborhood (Census) files, kept across updates so the
 // Smart Map works with no signal right after an update. PAL: this phone's palette color for the manifest.
 const LEAFLET = ["https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js",
