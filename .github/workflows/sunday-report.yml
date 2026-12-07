@@ -1,0 +1,33 @@
+# Sunday report: at 12 pm Eastern every Sunday, wake Clay's phone so Doorstep shows his week.
+# It sends an empty wake-up only: the numbers are filled in on the phone, and no app data is stored here.
+# Two schedules cover Eastern daylight time (UTC-4) and standard time (UTC-5); the script runs only the one that fits.
+name: Sunday report
+on:
+  schedule:
+    - cron: "40 15 * * 0"
+    - cron: "40 16 * * 0"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: write
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pywebpush==2.0.3
+      - name: Send the Sunday wake-up
+        env:
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          PUSH_SUB: ${{ secrets.PUSH_SUB }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: python tools/sunday_push.py
+      - name: Keep this weekly job switched on (GitHub pauses scheduled jobs after 60 quiet days)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/sunday-report.yml/enable" || true
