@@ -1005,6 +1005,17 @@ html.land #insKey{flex:none;white-space:nowrap!important}
 .sheet{--glass-ink:#141414;--halo:var(--bg)} html.darkbg .sheet{--glass-ink:#FFFFFF}
 .sheet :is(h2,p,.note,small,label,.label,b,li,td,th){color:var(--glass-ink);text-shadow:0 0 1px var(--halo),0 0 2px var(--halo),0 0 4px var(--halo),0 0 8px var(--halo)}
 .sheet .note{font-weight:500}
+/* v25: tapping a door key off the clock lights up Clock in for 2 seconds */
+@keyframes clocknudge{0%,100%{outline-offset:3px;filter:brightness(1)}50%{outline-offset:7px;filter:brightness(1.18)}}
+#clockBtn.nudge{outline:3px solid var(--burg);outline-offset:3px;animation:clocknudge .5s ease-in-out 4;z-index:2}
+@media (prefers-reduced-motion:reduce){ #clockBtn.nudge{animation:none} }
+/* v25: calendar day editing */
+.calcount .calstep{display:flex;align-items:center;gap:10px;flex:none}
+.calcount .calstep .btn{width:40px;height:36px;padding:0!important;font-size:18px;justify-content:center}
+.calcount .calstep .num{min-width:28px;text-align:center;font-size:17px}
+.calbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.toast.hasact{z-index:1300}
+.btn.solid.danger{background:var(--bad);color:var(--on-burg);border-color:var(--bad)}
 </style>
 </head>
 <body>
@@ -1172,6 +1183,11 @@ html.land #insKey{flex:none;white-space:nowrap!important}
       <div class="btnrow"><button class="btn" id="gpsRecal">Recalibrate GPS</button></div>
       <p class="note">Recalibrate if the location looks off: it restarts the GPS and takes a fresh fix. Stand outside for a few seconds.</p>
     </section>
+    <section class="setsec" id="setCity">
+      <div class="label">New city research</div>
+      <p class="note" id="cityState">Loads every neighborhood within 75 miles of a city's center, so Smart Search and the maps work there.</p>
+      <div class="btnrow"><button class="btn" id="cityBtn">New city research</button></div>
+    </section>
     <section class="setsec" id="setCensus">
       <div class="label">Neighborhood data</div>
       <p class="note" id="censusState">Using US Census 5-year survey.</p>
@@ -1235,7 +1251,7 @@ let S;
 // ---- update safety ----
 // APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
 // exactly as the previous version left it, so an update can always be undone from Settings.
-const APP_VERSION = 24, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
+const APP_VERSION = 25, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
@@ -1471,6 +1487,8 @@ function renderClock(){
   const s = openShift();
   $("clockBtn").textContent = s ? "Clock out" : "Clock in";
   $("clockBtn").classList.toggle("out", !!s);
+  if (s){ $("clockBtn").classList.remove("nudge"); clearTimeout(nudgeT); }
+  document.querySelectorAll(".knock, #signKey").forEach(k => k.setAttribute("aria-disabled", String(!s)));
   const br = s && onBreak(s);
   $("breakBtn").hidden = !s; $("breakBtn").textContent = br ? "End break" : "Break";
   const hmT = ms => new Date(ms).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
@@ -1486,7 +1504,13 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 // ---------- knocking ----------
 let lastIdx = null, toastTimer = null;
-document.querySelectorAll(".knock").forEach(b => b.onclick = () => logKnock(b.dataset.type));
+// The three door keys (and No soliciting) only work on the clock. Off the clock, a tap lights up Clock in for 2 seconds instead.
+document.querySelectorAll(".knock").forEach(b => b.onclick = () => { if (!openShift()){ nudgeClock(); return; } logKnock(b.dataset.type); });
+let nudgeT = 0;
+function nudgeClock(){
+  const c = $("clockBtn"); c.classList.remove("nudge"); void c.offsetWidth; c.classList.add("nudge");
+  clearTimeout(nudgeT); nudgeT = setTimeout(() => c.classList.remove("nudge"), 2000);
+}
 function logKnock(type){
   drip();
   if (!openShift()) { clockIn(); }
@@ -1587,7 +1611,7 @@ function markHouse(list, msg){
   if (navigator.vibrate) navigator.vibrate([20,40,20]);
   toast(msg);
 }
-$("signKey").onclick = () => markHouse("signs", "No-soliciting sign marked. The app will warn you here.");
+$("signKey").onclick = () => { if (!openShift()){ nudgeClock(); return; } markHouse("signs", "No-soliciting sign marked. The app will warn you here."); };
 
 // water-droplet sound for the three knock keys (made on the fly; silent when the phone is on mute)
 let AC = null;
@@ -1661,10 +1685,16 @@ function lawCheck(ts){
   place(0);
 })();
 function toast(msg, ms){
+  $("toast").querySelectorAll(".toastact").forEach(b => b.remove()); $("toast").classList.remove("hasact");
   $("toastTxt").textContent = msg; $("toast").hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms || 6000);
 }
-function hideToast(){ $("toast").hidden = true; }
+function hideToast(){ $("toast").hidden = true; $("toast").querySelectorAll(".toastact").forEach(b => b.remove()); $("toast").classList.remove("hasact"); }
+// a message with one button (e.g. Undo); stays 7 seconds
+function toastAction(msg, label, fn){
+  toast(msg, 7000); const b = el("button","gapbtn gapundo toastact", label);
+  b.onclick = () => { hideToast(); fn(); }; $("toast").append(b); $("toast").classList.add("hasact");
+}
 
 // ---------- stats ----------
 const dayStart = (d=new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -2143,8 +2173,11 @@ async function loadCensus(){
   const pick = censusPick();
   const d = await (await fetch(pick.path + "bg-jax.json")).json();
   CENSUS = pick; BG = null; BUCKETS.clear(); SEEN.clear(); addRows(d); addRows(readExtra());
+  const city = readCity();
+  if (city && city.year === CENSUS.year) addRows(city.rows);
+  else if (city && !cityBusy) researchCity(city.name, city.lat, city.lng).catch(() => {});   // newer Census numbers: redo the saved city quietly
   if (map && mode === "homes") renderMap();
-  renderCensusSetting();
+  renderCensusSetting(); renderCityState();
 }
 loadCensus().then(() => { const n = censusNewer(); if (n && S.settings.censusAsked !== n.year) setTimeout(() => askCensus(n), 2500); }).catch(() => {});
 function askCensus(n){
@@ -2181,6 +2214,77 @@ async function researchArea(lat, lng){
   }
   return { found: found.length, added };
 }
+// ---------- new city research: Census neighborhoods within 75 miles of a city's center, kept on this phone ----------
+const CITY_KEY = "doorstep.city", CITY_MI = 75;
+let cityBusy = null;
+function readCity(){ try { const c = JSON.parse(localStorage.getItem(CITY_KEY)); return c && Array.isArray(c.rows) ? c : null; } catch(e){ return null; } }
+async function researchCity(name, lat, lng, onProgress){
+  if (!STATE_BOXES) STATE_BOXES = await (await fetch("bg/index.json")).json();
+  const pLat = CITY_MI/69 + 0.1, pLng = CITY_MI/(69*Math.cos(lat*Math.PI/180)) + 0.1, R = CITY_MI*MI, rows = [];
+  const states = Object.keys(STATE_BOXES).filter(st => { const b = STATE_BOXES[st]; return lat+pLat >= b[0] && lat-pLat <= b[2] && lng+pLng >= b[1] && lng-pLng <= b[3]; });
+  for (let i = 0; i < states.length; i++){
+    if (onProgress) onProgress(i, states.length);
+    const all = await (await fetch(`${CENSUS.path}bg/${states[i]}.json`)).json();
+    for (const r of all) if (distM(lat, lng, r[0], r[1]) <= R) rows.push(r);
+  }
+  const city = { name, lat, lng, year: CENSUS.year, at: Date.now(), rows };
+  try { localStorage.setItem(CITY_KEY, JSON.stringify(city)); } catch(e){ city.unsaved = true; }   // phone storage full: works until the app closes
+  addRows(rows); renderCityState(); return city;
+}
+function renderCityState(){
+  const t = $("cityState"); if (!t) return; const c = readCity();
+  t.textContent = cityBusy ? `Researching ${cityBusy}…` : c ? `Saved: ${c.name} · ${c.rows.length.toLocaleString()} neighborhoods within ${CITY_MI} miles (${new Date(c.at).toLocaleDateString([], { month:"short", day:"numeric" })}). A new city replaces it.` :
+    `Loads every neighborhood within ${CITY_MI} miles of a city's center, so Smart Search and the maps work there.`;
+}
+function citySheet(){
+  const old = readCity(), w = el("div","search"), q = document.createElement("input"), go = el("button","btn solid","Go"), out = el("div","recs");
+  q.type = "search"; q.id = "cityQ"; q.placeholder = "City name, e.g. Orlando, FL"; q.setAttribute("aria-label","City name"); q.autocomplete = "off"; w.append(q, go);
+  const nodes = [el("p","note", `The app researches every neighborhood within ${CITY_MI} miles of the city's center (US Census ${CENSUS.label || "5-year survey"}): homeownership, home age and how packed the homes are. Takes a few seconds to a minute.` + (old ? ` It replaces ${old.name}.` : "")), w, out];
+  go.onclick = async () => {
+    const v = q.value.trim(); out.textContent = ""; if (!v){ q.focus(); return; }
+    if (cityBusy){ toast(`Still researching ${cityBusy}. You'll get a message when it's done.`); return; }
+    go.disabled = true; out.append(el("p","note","Looking up the city…"));
+    try {
+      const res = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=us&addressdetails=1&q=${encodeURIComponent(v)}`, { headers: { "Accept-Language": "en" } })).json();
+      const places = res.filter(r => r.class === "place" || r.class === "boundary").concat(res.filter(r => r.class !== "place" && r.class !== "boundary")).slice(0, 4);
+      out.textContent = "";
+      if (!places.length){ out.append(el("p","note","No US city by that name. Try adding the state, like \"Columbus, OH\".")); return; }
+      out.append(el("p","note","Which one?"));
+      for (const r of places){
+        const a = r.address || {}, label = [a.city || a.town || a.village || a.hamlet || a.county || r.display_name.split(",")[0], a.state].filter(Boolean).join(", ");
+        const b = el("button","btn placebtn", label); b.onclick = () => startCity(label, +r.lat, +r.lon); out.append(b);
+      }
+    } catch(e){ out.textContent = ""; out.append(el("p","note","Couldn't look that up. Check your connection and try again.")); }
+    finally { go.disabled = false; }
+  };
+  q.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); });
+  openSheet("New city research", nodes); setTimeout(() => q.focus(), 80);
+}
+async function startCity(name, lat, lng){
+  cityBusy = name; renderCityState();
+  const prog = el("p", null, `Researching ${name}…`);
+  openSheet("New city research", [prog, el("p","note","You can close this and keep using the app. A short message shows when it's done.")]);
+  try {
+    const c = await researchCity(name, lat, lng, (i, n) => { prog.textContent = `Researching ${name}… ` + (n > 1 ? `(part ${i+1} of ${n})` : ""); });
+    cityBusy = null; renderCityState(); if (map && mode === "homes") renderMap();
+    cityDone(c);
+  } catch(e){ cityBusy = null; renderCityState(); if (!$("sheet").hidden && $("sheetTitle").textContent === "New city research") closeSheet(); toast(`Couldn't finish researching ${name}. Check your connection and try again.`); }
+}
+// Done: the research window (if still open) turns into the results; if it was closed, a small message with a Show button. No pop-up in the way.
+function cityResults(c){
+  const row = el("div","btnrow"), best = el("button","btn solid","Best areas there"), mapB = el("button","btn","Show on map");
+  best.onclick = () => { closeSheet(); suggestZones({ lat: c.lat, lng: c.lng, gps: false, city: c.name }); };
+  mapB.onclick = () => { closeSheet(); goPage("p-map"); setTimeout(() => { if (mode !== "homes") $("mHomes").click(); if (map) map.setView([c.lat, c.lng], 10); }, 300); };
+  row.append(best, mapB);
+  openSheet("City research done", [el("p", null, c.rows.length ? `${c.name}: ${c.rows.length.toLocaleString()} neighborhoods within ${CITY_MI} miles are saved on this phone. Smart Search and every map now work there.` : `${c.name}: no Census neighborhoods found within ${CITY_MI} miles.`),
+    c.unsaved ? el("p","note","Your phone's storage is full, so this city stays only until the app closes.") : el("p","note","Tap a spot on Smart Map or search a place there to see the details."), row]);
+}
+function cityDone(c){
+  if (document.hidden) notify("City research done", `${c.name}: ${c.rows.length.toLocaleString()} neighborhoods ready.`);
+  if (!$("sheet").hidden && $("sheetTitle").textContent === "New city research") cityResults(c);
+  else toastAction(`${c.name} is ready: ${c.rows.length.toLocaleString()} neighborhoods.`, "Show", () => { if (!$("settings").hidden) closeSettings(); cityResults(c); });
+}
+$("cityBtn").onclick = () => { closeSettings(); citySheet(); };
 // true when we already have neighborhood data close to this spot
 function hasDataNear(lat, lng){ const nb = nearestBG(lat, lng); return !!(nb && nb.d <= 2500); }
 function nearestBG(lat, lng){
@@ -2572,18 +2676,19 @@ function origin(){ const f = bestFix(); return f ? { lat:f.lat, lng:f.lng, gps:t
 
 // Smart Search: a full-length map. Suggestions and searched spots are drawn on it; tap one for its details.
 function smartMsg(text){ const c = $("recOut"); c.hidden = false; c.textContent = ""; c.append(el("p","smartmsg",text)); }
-function suggestZones(){
+function suggestZones(from){
   $("placeOut").textContent = "";
   if (!onPage("p-picks")) goPage("p-picks");
   if (!BG){ smartMsg("Neighborhood data is still loading. Check your connection and tap again."); return; }
-  const o = origin(), R = S.settings.distMi*MI;
+  const o = from || origin(), R = S.settings.distMi*MI;
   const picks = rankZones(o, R, 3, []);
   if (!picks.length){ smartMsg(distM(o.lat,o.lng,JAX[0],JAX[1]) > COVER_MI*MI ? `You're outside the JAX edition's ${COVER_MI}-mile coverage. Search for an area or tap the map, and the app will research a 5-mile radius there.` : "No good areas found nearby. Search a place or tap the map instead."); return; }
   picks.forEach((z,i) => { z.name = `Area ${i+1}`; z.mark = i+1; z.origin = o; });
   smartZones = picks;
   setTimeout(() => { showZone(picks[0]); drawPlanMap(o, picks, R); showZone(picks[0]); }, 80);
   nameZones(picks);
-  if (!o.gps) toast("No GPS yet, so distances are measured from JTB & Philips Hwy.");
+  if (o.city) toast(`Best areas within ${S.settings.distMi} miles of ${o.city}'s center.`);
+  else if (!o.gps) toast("No GPS yet, so distances are measured from JTB & Philips Hwy.");
 }
 let smartZones = [], smartSel = null;
 function showZone(z){
@@ -2591,7 +2696,7 @@ function showZone(z){
   const o = z.origin || origin(), head = el("div","zhead"), n = el("span","zn", String(z.mark || "★")), h = el("h3", null, z.name);
   z.titleEl = h; head.append(n, h);
   const x = el("button","zclose"); x.setAttribute("aria-label","Close (tap an area on the map to see it again)"); x.innerHTML = "<span aria-hidden='true'>×</span>"; x.onclick = () => { c.hidden = true; }; head.append(x);
-  const dist = el("p","zdist", `${fmtDist(distM(o.lat,o.lng,z.lat,z.lng))} ${bearing(o.lat,o.lng,z.lat,z.lng)}` + (o.gps ? " of you" : " of JTB & Philips Hwy"));
+  const dist = el("p","zdist", `${fmtDist(distM(o.lat,o.lng,z.lat,z.lng))} ${bearing(o.lat,o.lng,z.lat,z.lng)}` + (o.gps ? " of you" : o.city ? ` of ${o.city.split(",")[0]}'s center` : " of JTB & Philips Hwy"));
   const why = el("p","zwhy", zoneText(z));
   const row = el("div","btnrow"), go = el("a","btn solid","Directions"); go.target = "_blank"; go.rel = "noopener";
   go.href = "https://www.google.com/maps/dir/?api=1&destination=" + z.lat.toFixed(6) + "," + z.lng.toFixed(6); row.append(go);
@@ -2716,7 +2821,10 @@ $("laterBtn").onclick = laterList;
 
 // ---------- bottom sheets ----------
 let apptReturn = false;
+let dayReturn = null;
 function openSheet(title, nodes){
+  const fromDay = !$("sheet").hidden && $("sheet").dataset.day ? +$("sheet").dataset.day : null;
+  dayReturn = fromDay || (dayReturn && !$("sheet").hidden ? dayReturn : null); delete $("sheet").dataset.day;
   const fromList = !$("sheet").hidden && $("sheetTitle").textContent === "Today's appointments";
   if (title !== "Today's appointments" && !fromList) apptReturn = false;   // only windows opened from the list go back to it
   $("sheetTitle").textContent = title; const b = $("sheetBody"); b.textContent = ""; nodes.forEach(n => b.append(n));
@@ -2724,8 +2832,10 @@ function openSheet(title, nodes){
 }
 // a window opened from Today's appointments (Mark sold, Edit) goes back to the list when it closes
 function closeSheet(){
-  const wasList = $("sheetTitle").textContent === APPTS_TITLE;
-  $("sheet").hidden = true; $("sheetBg").hidden = true;
+  const wasList = $("sheetTitle").textContent === APPTS_TITLE, wasDay = !!$("sheet").dataset.day;
+  $("sheet").hidden = true; $("sheetBg").hidden = true; delete $("sheet").dataset.day;
+  if (wasDay){ dayReturn = null; return; }
+  if (dayReturn){ const d = dayReturn; setTimeout(() => { if ($("sheet").hidden && dayReturn === d){ dayReturn = null; calDaySheet(d); } }, 0); return; }
   if (wasList){ apptReturn = false; return; }
   if (apptReturn) setTimeout(() => { if ($("sheet").hidden && apptReturn) openApptList(); }, 0);
 }
@@ -2977,7 +3087,7 @@ function saleSheet(idx){
   };
   cancel.onclick = closeSheet; row.append(ok, cancel);
   const nodes = [el("p","note", (a && a.names ? a.names + " · " : "") + "Set " + fmtWhen(k[0]) + (a && a.at ? " · appointment " + fmtWhen(a.at) : "")), amtW, row];
-  if (x){ const un = el("button","btn danger","Not sold (remove sale)"); un.onclick = () => { delete k[5].sold; save(); closeSheet(); renderSalesAll(); toast("Sale removed."); }; const r2 = el("div","btnrow"); r2.append(un); nodes.push(r2); }
+  if (x){ const un = el("button","btn danger","Not sold (remove sale)"); un.onclick = () => sure("Remove this sale?", `The ${money0(+x.amt || 0)} commission comes off your totals.`, "Remove", () => { const snap = snapshot(); delete k[5].sold; renderSalesAll(); afterEdit(startOf(k[0]), snap, "Sale removed."); }); const r2 = el("div","btnrow"); r2.append(un); nodes.push(r2); }
   openSheet(x ? "Edit sale" : "Mark as sold", nodes);
   setTimeout(() => amt.focus(), 80);
 }
@@ -3014,17 +3124,110 @@ function renderCal(){
   const cells = first + days; for (let i = cells; i < Math.ceil(cells/7)*7; i++) g.append(el("div","calday empty0"));
   g.style.setProperty("--calrows", Math.ceil(cells/7));
 }
+// ---------- calendar day: see and fix what was logged ----------
+// Every change first asks "Are you sure?" when it removes something, then offers Undo for a few seconds.
+function snapshot(){ return JSON.stringify({ knocks: S.knocks, shifts: S.shifts }); }
+function afterEdit(d0, snap, msg){
+  save(); renderToday(); renderStats(); renderSchedule(); renderUndo(); renderApptLine(); renderCal(); checkNearby(); if (map) renderMap();
+  if (d0 !== undefined && !$("sheet").hidden && $("sheet").dataset.day) calDaySheet(d0);
+  toastAction(msg, "Undo", () => { const o = JSON.parse(snap); S.knocks = o.knocks; S.shifts = o.shifts; afterEditQuiet(d0); toast("Undone."); });
+}
+function afterEditQuiet(d0){ save(); renderToday(); renderStats(); renderSchedule(); renderUndo(); renderApptLine(); renderCal(); checkNearby(); if (map) renderMap(); if (!$("sheet").hidden && $("sheet").dataset.day) calDaySheet(d0); }
+function sure(title, text, yesLabel, fn){
+  const row = el("div","btnrow"), yes = el("button","btn solid danger", yesLabel), no = el("button","btn","Cancel");
+  yes.onclick = () => { closeSheet(); fn(); }; no.onclick = closeSheet; row.append(yes, no);
+  openSheet(title, [el("p", null, text), row]);
+}
+const TYPE_NAMES = { n: ["No answer","No answers"], c: ["Conversation","Conversations"], a: ["Appointment","Appointments"] };
+// a door added by hand: no map location (like GPS off), placed at a sensible time that day, kept in time order
+function addDoor(d0, type){
+  const d1 = d0 + 86400000, inDay = S.knocks.filter(k => k[0] >= d0 && k[0] < d1);
+  const sh = S.shifts.filter(x => x.start >= d0 && x.start < d1);
+  let t = inDay.length ? inDay[inDay.length-1][0] + 1000 : sh.length ? sh[0].start + 60000 : d0 + 12*3600000;
+  if (t >= d1) t = d1 - 1000; if (t > Date.now()) t = Math.max(d0, Date.now() - 1000);
+  const k = [t, type, 0, 0, 9999]; if (type === "a") k.push({ at: null, notified: true, added: true });
+  let i = S.knocks.length; while (i > 0 && S.knocks[i-1][0] > t) i--;
+  S.knocks.splice(i, 0, k); if (lastIdx !== null && i <= lastIdx) lastIdx++;
+}
+function removeDoor(d0, type){   // the most recent door of that kind that day
+  const d1 = d0 + 86400000; for (let i = S.knocks.length-1; i >= 0; i--){ const k = S.knocks[i];
+    if (k[0] >= d0 && k[0] < d1 && k[1] === type){ S.knocks.splice(i, 1); if (lastIdx !== null){ if (i === lastIdx) lastIdx = null; else if (i < lastIdx) lastIdx--; } return k; } }
+  return null;
+}
+const fmtHM = ms => new Date(ms).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+const hhmm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
+function shiftSheet(d0, idx){   // idx = position in S.shifts, or null to add one
+  const sh = idx === null ? null : S.shifts[idx], open = sh && !sh.end;
+  const mk = (id, label, v) => { const w = el("div"), l = el("label", null, label), i = document.createElement("input"); i.type = "time"; i.id = id; i.value = v; l.htmlFor = id; w.append(l, i); return [w, i]; };
+  const [w1, i1] = mk("shStart", "Clocked in", sh ? hhmm(sh.start) : "09:00"), [w2, i2] = mk("shEnd", "Clocked out", sh && sh.end ? hhmm(sh.end) : "13:00");
+  const nodes = [el("p","note", new Date(d0).toLocaleDateString([], { weekday:"long", month:"long", day:"numeric" })), w1];
+  if (!open) nodes.push(w2); else nodes.push(el("p","note","Still on the clock. Clock out on the Knock screen to set the end."));
+  const row = el("div","btnrow"), ok = el("button","btn solid", sh ? "Save" : "Add shift"), cancel = el("button","btn","Cancel");
+  ok.onclick = () => {
+    const at = v => { const [h, m] = (v || "").split(":").map(Number); return Number.isFinite(h) && Number.isFinite(m) ? d0 + (h*60 + m)*60000 : NaN; };
+    const st = at(i1.value), en = open ? null : at(i2.value);
+    if (!Number.isFinite(st) || (!open && !(en > st))){ toast("Clock-out has to be after clock-in (same day)."); return; }
+    if (st > Date.now() || (en && en > Date.now() + 60000)){ toast("That time hasn't happened yet."); return; }
+    const clash = S.shifts.some((x, j) => j !== idx && st < (x.end || Date.now()) && (en || Date.now()) > x.start);
+    if (clash){ toast("That overlaps another shift. Change or delete that one first."); return; }
+    const snap = snapshot();
+    if (sh){ sh.start = st; if (!open) sh.end = en; sh.breaks = (sh.breaks || []).filter(b => b[0] >= st && (open || (b[1] || en) <= en)); }
+    else { S.shifts.push({ start: st, end: en, breaks: [] }); S.shifts.sort((a, b) => a.start - b.start); }
+    closeSheet(); afterEdit(d0, snap, sh ? "Shift updated." : "Shift added.");
+  };
+  cancel.onclick = closeSheet; row.append(ok, cancel); nodes.push(row);
+  openSheet(sh ? "Edit shift" : "Add a shift", nodes);
+}
 function calDaySheet(d0){
-  const f = dayFacts(d0), grid = el("div","recap r3");
+  const f = dayFacts(d0), grid = el("div","recap r3"), d1 = d0 + 86400000, future = d0 > dayStart();
   for (const [v,l] of [[money0(f.earned),"Commission"],[f.sales.length,"Sales"],[f.t.n,"Doors"],[f.t.talks,"Conversations"],[f.t.a,"Appointments set"],[f.hrs.toFixed(1),"Hours worked"]]){ const d = el("div"); d.append(el("b","num",v), el("span",null,l)); grid.append(d); }
   const nodes = [grid];
-  if (f.appts.length){
-    nodes.push(el("div","label calsub","Appointments set this day · tap Mark sold when one closes"));
-    for (const x of f.appts){ const a = x.k[5] && typeof x.k[5] === "object" ? x.k[5] : {}, row = el("div","calrow");
-      row.append(el("span", null, `${a.names || (a.erased ? "Customer (details erased)" : "Customer")}` + (a.at ? ` · appt ${fmtWhen(a.at)}` : ` · set ${fmtT(x.k[0])}`)), soldButton(x.idx)); nodes.push(row); }
+  if (future){ nodes.push(el("p","note","This day hasn't happened yet, so there's nothing to fix.")); }
+  else {
+    // door counts
+    nodes.push(el("div","label calsub","Doors · tap − or + to fix a count"));
+    const cnt = { n: f.t.n - f.t.c - f.t.a, c: f.t.c, a: f.t.a };
+    for (const type of ["n","c","a"]){
+      const row = el("div","calrow calcount"), minus = el("button","btn","−"), out = el("b","num", cnt[type]), plus = el("button","btn","+"), box = el("div","calstep");
+      minus.setAttribute("aria-label", "One less " + TYPE_NAMES[type][0]); plus.setAttribute("aria-label", "One more " + TYPE_NAMES[type][0]); minus.disabled = !cnt[type];
+      minus.onclick = () => sure(`Remove one ${TYPE_NAMES[type][0]}?`, type === "a" ? "This removes the most recent appointment set this day, with its customer details and any sale on it." : `This removes the most recent ${TYPE_NAMES[type][0].toLowerCase()} logged this day.`, "Remove", () => {
+        const snap = snapshot(); if (removeDoor(d0, type)) afterEdit(d0, snap, `Removed one ${TYPE_NAMES[type][0].toLowerCase()}.`); });
+      plus.onclick = () => { const snap = snapshot(); addDoor(d0, type); afterEdit(d0, snap, `Added one ${TYPE_NAMES[type][0].toLowerCase()} (no map location).`); };
+      box.append(minus, out, plus); row.append(el("span", null, TYPE_NAMES[type][1]), box); nodes.push(row);
+    }
+    // shifts
+    nodes.push(el("div","label calsub","Hours"));
+    S.shifts.forEach((sh, idx) => { if (sh.start < d0 || sh.start >= d1) return;
+      const row = el("div","calrow"), bs = el("div","calbtns"), ed = el("button","btn","Edit"), del = el("button","btn danger","Delete");
+      const hrs = workedMs(sh, 0)/3600000;
+      ed.onclick = () => shiftSheet(d0, idx);
+      del.onclick = () => sure("Delete this shift?", `${fmtHM(sh.start)} – ${sh.end ? fmtHM(sh.end) : "now"} comes off your hours. Doors you logged stay.` + (sh.end ? "" : " You'll be off the clock."), "Delete", () => {
+        const snap = snapshot(); S.shifts.splice(S.shifts.indexOf(sh), 1); renderClock(); afterEdit(d0, snap, "Shift deleted."); });
+      bs.append(ed, del); row.append(el("span", null, `${fmtHM(sh.start)} – ${sh.end ? fmtHM(sh.end) : "now"} · ${hrs.toFixed(1)} h`), bs); nodes.push(row); });
+    const addSh = el("button","btn","Add a shift"); addSh.onclick = () => shiftSheet(d0, null); const r0 = el("div","btnrow"); r0.append(addSh); nodes.push(r0);
   }
-  if (!f.t.n && !f.sales.length && !f.appts.length) nodes.push(el("p","note","Nothing logged this day."));
+  // appointments and sales
+  if (f.appts.length){
+    nodes.push(el("div","label calsub","Appointments set this day · Mark sold when one closes"));
+    for (const x of f.appts){ const a = x.k[5] && typeof x.k[5] === "object" ? x.k[5] : {}, row = el("div","calrow"), bs = el("div","calbtns");
+      const ed = el("button","btn", a.at || a.names ? "Edit" : "Add details"); ed.onclick = () => apptSheet(S.knocks.indexOf(x.k));
+      const del = el("button","btn danger","Delete"); del.onclick = () => sure("Delete this appointment?", `${a.names || "This appointment"} comes off this day, with its customer details` + (sold(x.k) ? " and its sale." : "."), "Delete", () => {
+        const snap = snapshot(), i = S.knocks.indexOf(x.k); if (i >= 0){ S.knocks.splice(i, 1); if (lastIdx !== null){ if (i === lastIdx) lastIdx = null; else if (i < lastIdx) lastIdx--; } } afterEdit(d0, snap, "Appointment deleted."); });
+      bs.append(soldButton(S.knocks.indexOf(x.k)), ed, del);
+      row.append(el("span", null, `${a.names || (a.erased ? "Customer (details erased)" : "Customer")}` + (a.at ? ` · appt ${fmtWhen(a.at)}` : ` · set ${fmtT(x.k[0])}`)), bs); nodes.push(row); }
+  }
+  const has = f.t.n || f.sales.length || f.appts.length || S.shifts.some(sh => sh.start >= d0 && sh.start < d1);
+  if (!has) nodes.push(el("p","note", future ? "" : "Nothing logged this day. Use + or Add a shift to fill it in."));
+  if (has && !future){
+    const wipe = el("button","btn danger","Delete everything this day"), r = el("div","btnrow");
+    wipe.onclick = () => sure("Delete everything this day?", "All doors, appointments (with customer details), sales and shifts on " + new Date(d0).toLocaleDateString([], { month:"long", day:"numeric" }) + " come off. You can undo right after.", "Delete all", () => {
+      const snap = snapshot(), open = openShift();
+      S.knocks = S.knocks.filter(k => k[0] < d0 || k[0] >= d1); S.shifts = S.shifts.filter(sh => sh.start < d0 || sh.start >= d1 || sh === open);
+      lastIdx = null; afterEdit(d0, snap, "Day cleared." + (open && open.start >= d0 && open.start < d1 ? " Your current shift stays; clock out on the Knock screen." : "")); });
+    r.append(wipe); nodes.push(r);
+  }
   openSheet(new Date(d0).toLocaleDateString([], { weekday:"long", month:"long", day:"numeric", year:"numeric" }), nodes);
+  $("sheet").dataset.day = d0;
 }
 $("calPrev").onclick = () => { const d = new Date(calMonth); calMonth = new Date(d.getFullYear(), d.getMonth()-1, 1).getTime(); renderCal(); };
 $("calNext").onclick = () => { const d = new Date(calMonth); calMonth = new Date(d.getFullYear(), d.getMonth()+1, 1).getTime(); renderCal(); };
