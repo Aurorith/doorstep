@@ -858,7 +858,7 @@ html.darkbg .glass{border-color:rgba(255,255,255,.18)}
 #recOut .btnrow{margin-top:8px} #recOut .btn{padding:8px 12px;font-size:12px}
 .smartmsg{margin:0;font-size:13.5px}
 .zmark div{width:34px;height:34px;border-radius:50%;background:var(--burg);color:var(--on-burg);font:900 15px/34px var(--font);text-align:center;border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.35)}
-html.land #p-picks{display:flex!important} html.land #p-picks .areaside{grid-column:auto;grid-row:auto} html.land .smart .areaside{right:auto;width:min(420px,60%)} html.land .smart #recOut{left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);width:fit-content;min-width:min(340px,70%);max-width:min(480px,62%);max-height:62%}
+html.land #p-picks:not([hidden]){display:flex!important} html.land #p-picks .areaside{grid-column:auto;grid-row:auto} html.land .smart .areaside{right:auto;width:min(420px,60%)} html.land .smart #recOut{left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);width:fit-content;min-width:min(340px,70%);max-width:min(480px,62%);max-height:62%}
 @media (max-height:700px){ .smart .areatools .btn{padding:8px 9px!important} .smart #recOut{padding:8px 12px 10px} .zwhy{font-size:12.5px} }
 /* ownership wash */
 .ownwash{image-rendering:auto}
@@ -973,7 +973,7 @@ html:not(.land) #p-score .kpis .v,html:not(.land) body.style-lux #p-score .kpis 
 @media (max-height:620px){ html:not(.land) #p-score .scorehead .note{display:none} html:not(.land) #p-score .kpis{gap:5px;margin-top:6px} html:not(.land) #p-score .kpis>div{min-height:34px;padding:3px 8px} html:not(.land) #p-score .kpis .v,html:not(.land) body.style-lux #p-score .kpis .v{font-size:17px} }
 @media (max-height:380px){ html.land #p-score .kpis{gap:4px;margin-top:4px} html.land #p-score .kpis>div{padding:2px 6px} html.land #p-score .kpis .v,html.land body.style-lux #p-score .kpis .v{font-size:14px} html.land #p-score .kpis .label{font-size:7.5px} html.land #p-score .scorehead{gap:2px;margin-top:3px} html.land #p-score .goaltop{font-size:11.5px} html.land #p-score .goaltop b{font-size:12px} html.land #p-score .seg button{padding:5px 2px} }
 /* v23: sideways map page = upright: full map, glass panel bottom-left, sized to content */
-html.land #p-map{display:flex!important;flex-direction:column}
+html.land #p-map:not([hidden]){display:flex!important;flex-direction:column}
 html.land #p-map .seg{margin-top:4px}
 html.land #p-map .mapside:not(.min){right:auto;width:min(460px,52%);max-height:calc(100% - 96px);left:20px;bottom:14px}
 html.land #p-map .mapside.min:has(#smSeg:not([hidden])){right:auto;width:min(420px,52%)}
@@ -1235,7 +1235,7 @@ let S;
 // ---- update safety ----
 // APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
 // exactly as the previous version left it, so an update can always be undone from Settings.
-const APP_VERSION = 23, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
+const APP_VERSION = 24, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
@@ -1301,6 +1301,11 @@ function applyColors(cs){
   for (const k in set) rs.setProperty(k, set[k]);
   document.documentElement.classList.toggle("darkbg", dark);
   document.querySelector('meta[name="theme-color"]').setAttribute("content", c1);
+  tellWorker(c1);
+}
+// The installed app's bottom bar takes its color from the manifest, which the service worker fills in with this color.
+function tellWorker(bg){
+  try { const sw = navigator.serviceWorker; if (sw) sw.ready.then(r => r.active && r.active.postMessage({ type: "palette", bg })).catch(() => {}); } catch(e){}
 }
 
 // ---------- geo helpers ----------
