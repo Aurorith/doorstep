@@ -1,4 +1,4 @@
-const C = "doorstep-v28", PAL = "doorstep-palette", DATA = "doorstep-data", NAMES = "doorstep-names";
+const C = "doorstep-v29", PAL = "doorstep-palette", DATA = "doorstep-data", NAMES = "doorstep-names";
 // C: the app itself (replaced with each version). DATA: neighborhood (Census) files, kept across updates so the
 // Smart Map works with no signal right after an update. PAL: this phone's palette color for the manifest.
 const LEAFLET = ["https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js",
@@ -79,12 +79,14 @@ self.addEventListener("push", e => { e.waitUntil((async () => {
   // only this week's numbers (Monday to now); an older summary means the app wasn't opened this week
   const d = new Date(), mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)).getTime();
   if (w && w.weekStart !== mon) w = { doors: 0, talks: 0, appts: 0, sales: 0, money: 0, hrs: 0 };
-  const body = w ? `${w.doors} door${w.doors === 1 ? "" : "s"} · ${w.talks} conversation${w.talks === 1 ? "" : "s"} · ${w.appts} appointment${w.appts === 1 ? "" : "s"} · ${w.sales} sale${w.sales === 1 ? "" : "s"} · $${Math.round(w.money).toLocaleString("en-US")} commission · ${w.hrs} h` : "Tap to see your week.";
-  await self.registration.showNotification("Your week in Doorstep", { body, icon: "icon-192.png", badge: "icon-192.png", tag: "weekly", data: { url: "./?report=week" } });
+  let body = w ? `${w.doors} door${w.doors === 1 ? "" : "s"} · ${w.talks} conversation${w.talks === 1 ? "" : "s"} · ${w.appts} appointment${w.appts === 1 ? "" : "s"} · ${w.sales} sale${w.sales === 1 ? "" : "s"} · $${Math.round(w.money).toLocaleString("en-US")} commission · ${w.hrs} h` : "Tap to see your week.";
+  body += " · Tap to back up.";
+  await self.registration.showNotification("Your week in Doorstep", { body, icon: "icon-192.png", badge: "icon-192.png", tag: "weekly", data: { url: "./?report=week" },
+    actions: [{ action: "backup", title: "Back up now" }] });
 })()); });
 self.addEventListener("notificationclick", e => { e.notification.close(); e.waitUntil((async () => {
-  const url = (e.notification.data && e.notification.data.url) || "./";
+  const backup = e.action === "backup", url = ((e.notification.data && e.notification.data.url) || "./") + (backup ? "&backup=1" : "");
   const all = await clients.matchAll({ type: "window", includeUncontrolled: true });
-  for (const c of all){ if ("focus" in c){ await c.focus(); if (e.notification.tag === "weekly") c.postMessage({ type: "showWeek" }); return; } }
+  for (const c of all){ if ("focus" in c){ await c.focus(); if (e.notification.tag === "weekly") c.postMessage({ type: "showWeek", backup }); return; } }
   await clients.openWindow(url);
 })()); });

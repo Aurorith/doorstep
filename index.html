@@ -1038,6 +1038,9 @@ html.land #insKey{flex:none;white-space:nowrap!important}
 .tabs button::after,#signKey::after,#insKey::after,#gearBtn::after,#clockBtn::after,#breakBtn::after,#sideMin::after,.presetdel::after,.uknob::after,.sheetx::after{
   content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 .smallkeys{row-gap:10px}
+.knockplus{background:none;border:0} .knockplus span{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:var(--ink,#111);color:var(--on-ink,#fff);font:600 30px/1 system-ui,sans-serif;box-shadow:0 0 0 3px #fff,0 6px 16px rgba(0,0,0,.4);cursor:pointer}
+.weekbk{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 8px} .weekbk .note{margin:0} .weekbk .btn{flex:none} .weekbk .btn[hidden]{display:none}
+.weekbk .btn.nudge{outline:3px solid var(--burg, #b3261e);outline-offset:2px}
 .pastyears:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px} .pastyears .label{width:100%;margin:0}
 .calrecap:not([hidden]){display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;font-size:13.5px} .calrecap .btn{flex:none}
 /* v27: windows are solid enough to read (no red showing through); the chosen Smart Map layer is light on dark */
@@ -1302,7 +1305,7 @@ let S;
 // ---- update safety ----
 // APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
 // exactly as the previous version left it, so an update can always be undone from Settings.
-const APP_VERSION = 28, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
+const APP_VERSION = 29, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
@@ -2612,7 +2615,7 @@ function spot(html, buttons, quiet){
   if (buttons && buttons.length){ const row = el("div","btnrow"); row.append(...buttons); $("spotBox").append(row); }
 }
 function spotReset(){
-  if (tapCircle){ tapCircle.remove(); tapCircle = null; }
+  if (tapCircle){ tapCircle.remove(); tapCircle = null; } if (tapPlus){ tapPlus.remove(); tapPlus = null; }
   spot(mode === "dots" ? "Every house you've knocked, colored by how it went. Tap one to see its history. Zoom in and press and hold a house to mark it no-soliciting." : "Tap anywhere to see this layer's number for the area around it. Pick the circle size (¼, ½, 1 or 2 mi) at the top right of the map.", null, true);
 }
 function knocksNear(lat, lng, rM){ return S.knocks.filter(k => k[2] && distM(lat, lng, k[2]/1e6, k[3]/1e6) <= rM); }
@@ -2633,7 +2636,7 @@ function longTermSummary(){
   if (L0.best) h += ` · best hour: ${L0.best}`;
   return h + `<br>Tap any spot for the ${fmtMi(deepMi())} around it.`;
 }
-let tapCircle = null, holdAt = 0, holdPin = null;
+let tapCircle = null, tapPlus = null, holdAt = 0, holdPin = null;
 const HOLD_ZOOM = 17;
 function holdMark(lat, lng){
   if (map.getZoom() < HOLD_ZOOM){ toast("Zoom in on the houses, then press and hold one to mark it."); return; }
@@ -2660,7 +2663,7 @@ let lastDeep = null;
 function smartSpot(lat, lng){
   if (mode !== "homes") return;
   const mi = deepMi(), R0 = mi*MI, label = fmtMi(mi); lastDeep = [lat, lng];
-  if (tapCircle) tapCircle.remove();
+  if (tapCircle) tapCircle.remove(); if (tapPlus){ tapPlus.remove(); tapPlus = null; }
   tapCircle = L.circle([lat, lng], { radius: R0, color: css("--ink") || "#111", weight: 2, fillColor: "#ffffff", fillOpacity: .18, dashArray: "6 5", interactive: false }).addTo(map);
   const inside = noAreaAt(lat, lng);
   let h = homesNear(lat, lng, R0), near = "";
@@ -2678,6 +2681,42 @@ function smartSpot(lat, lng){
   }
   if (inside){ spot(html + `<br><b>Inside a no-solicitation area you marked.</b>`, [removeAreaBtn(inside)]); return; }
   spot(html);
+  {   // the + in the middle of the circle: knock here (or "No homes found" when the circle has none)
+    const icon = L.divIcon({ className: "knockplus", html: "<span aria-hidden='true'>+</span>", iconSize: [46, 46], iconAnchor: [23, 23] });
+    tapPlus = L.marker([lat, lng], { icon, keyboard: true, title: "Knock here", alt: "Knock here", riseOnHover: true, bubblingMouseEvents: false }).addTo(map);
+    tapPlus.on("click", e => { if (e && e.originalEvent) L.DomEvent.stop(e.originalEvent); if (!h || near) noHomesHere(near); else knockHere(lat, lng, mi, h, near); });
+  }
+}
+// Where to drive for "Knock here": the middle of the homes in the circle (each neighborhood weighted by its homes),
+// then the neighborhood point closest to that, so Google Maps never sends you into a lake or a field.
+function homesCenter(lat, lng, rM){
+  if (!BG) return null;
+  const by = Math.floor(lat/BK), bx = Math.floor(lng/BK), span = Math.ceil(rM/4500)+1, cosL = Math.cos(lat*Math.PI/180), pts = [];
+  let w = 0, la = 0, ln = 0;
+  for (let dy=-span; dy<=span; dy++) for (let dx=-span; dx<=span; dx++){
+    const ids = BUCKETS.get((by+dy)+":"+(bx+dx)); if (!ids) continue;
+    for (const i of ids){ const r = BG[i], a = (r[0]-lat)*111320, b = (r[1]-lng)*111320*cosL; if (a*a+b*b > rM*rM) continue; pts.push(r); w += r[2]; la += r[0]*r[2]; ln += r[1]*r[2]; }
+  }
+  if (!pts.length){ const nb = nearestBG(lat, lng); return nb && nb.d <= 3000 ? { lat: BG[nb.id][0], lng: BG[nb.id][1] } : null; }
+  const c = [la/w, ln/w]; let best = pts[0], bd = Infinity;
+  for (const r of pts){ const d = distM(c[0], c[1], r[0], r[1]); if (d < bd){ bd = d; best = r; } }
+  return { lat: best[0], lng: best[1] };
+}
+function noHomesHere(near){
+  const ok = el("button","btn solid","OK"), row = el("div","btnrow"); ok.onclick = closeSheet; row.append(ok);
+  openSheet("No homes found", [el("p", null, "There are no homes inside this circle."),
+    el("p","note", near ? `The nearest homes are${near.replace(/^ \(nearest homes,|\)$/g, "")}. Tap closer to them to see that area.` : "Tap closer to houses, or zoom out to find a neighborhood."), row]);
+}
+function knockHere(lat, lng, mi, h, near){
+  const dest = homesCenter(lat, lng, Math.max(mi*MI, near ? 3000 : 0)) || { lat, lng }, o = origin();
+  const st = starRating(h, mi, () => myStatsIn(lat, lng, mi*MI, buildCells())), age = h.yr ? new Date().getFullYear() - h.yr : null;
+  const stars = el("div","zstars"); stars.innerHTML = `<span class="starline">${starsHTML(st.n)}<b>${STAR_NAMES[st.n]}</b></span>`;
+  const facts = el("p","facts", (near ? `No homes in this circle. The nearest neighborhood is${near.replace(/^ \(nearest homes,|\)$/g, "")}: ` : "") + `${h.occ.toLocaleString()} homes within ${fmtMi(mi)} · ${Math.round(h.ownPct*100)}% owners · ${age === null ? "age unknown" : `about ${age} years old`}`);
+  const dist = el("p","note", (o.gps ? `${fmtDist(distM(o.lat, o.lng, dest.lat, dest.lng))} ${bearing(o.lat, o.lng, dest.lat, dest.lng)} of you. ` : "") + "Google Maps opens with driving directions to the middle of these neighborhoods.");
+  const row = el("div","btnrow"), go = el("a","btn solid","Drive there"), no = el("button","btn","Cancel");
+  go.href = "https://www.google.com/maps/dir/?api=1&destination=" + dest.lat.toFixed(6) + "," + dest.lng.toFixed(6) + "&travelmode=driving"; go.target = "_blank"; go.rel = "noopener";
+  go.onclick = () => setTimeout(closeSheet, 300); no.onclick = closeSheet; row.append(go, no);
+  openSheet("Knock here", [stars, facts, dist, row]);
 }
 function removeAreaBtn(a){ const b = el("button","btn danger","Remove this area"); b.onclick = () => { S.noAreas = S.noAreas.filter(x => x !== a); save(); renderMap(); checkNearby(); spotReset(); toast("No-solicitation area removed."); }; return b; }
 // ---------- DataMap: one marker per house ----------
@@ -3607,13 +3646,7 @@ function recapSheet(s, goals, area){
   cp.onclick = () => copyText(summary, "Recap copied."); done.onclick = closeSheet;
   row.append(cp, done);
   const nodes = [grid, ...lines.map(x => el("p","facts",x)), row];
-  const d = daysSinceBackup();
-  {
-    const box = el("div","askbox backupnag"), r2 = el("div","btnrow"), bk = el("button","btn solid","Save");
-    box.append(el("p", null, d === null ? "You haven't saved a backup yet." : d === 0 ? "Save today's work." : `Last backup: ${d} day${d === 1 ? "" : "s"} ago.`), el("p","note", driveOn() && S.settings.driveLinked ? "Updates your save file in the DoorStep folder in Google Drive." : "Your data lives only on this phone. Tap Save and put it in Google Drive."));
-    bk.onclick = () => backupNow(() => { if (daysSinceBackup() === 0 && document.body.contains(box)) box.replaceChildren(el("p", null, "Saved. ✓")); });
-    r2.append(bk); box.append(r2); nodes.push(box);
-  }
+  nodes.splice(0, 0, backupLine("Today's backup", s.end || Date.now()).node);   // saved after clocking out = covered
   openSheet("Today's recap", nodes);
 }
 $("sheetBg").onclick = closeSheet; $("sheetX").onclick = closeSheet;
@@ -3712,7 +3745,7 @@ window.addEventListener("resize", layoutCheck); window.addEventListener("resize"
 try { screen.orientation && screen.orientation.addEventListener("change", () => setTimeout(layoutCheck, 60)); } catch(e){}
 layoutCheck();
 window.doorstepGo = t => (t === "p-look" || t === "p-rules") ? openSettings(t === "p-rules" ? "setBackup" : "setColors") : t === "p-insights" ? openInsights() : goPage(t);   // used by the automated checks
-window.doorstepTest = { yearlyTidy: f => yearlyTidy(f), years: () => S.years, yearSheet: y => yearSheet(y), big: k => bigGet(k), bigReady: () => bigReady.then(() => BIG.ok), stars: (h, rMi, mine) => starRating(h, rMi, mine), zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 3, []).map(z => [z.lat, z.lng]), inNoArea: (lat, lng) => !!noAreaAt(lat, lng),
+window.doorstepTest = { homesCenter: (a, b, r) => homesCenter(a, b, r), yearlyTidy: f => yearlyTidy(f), years: () => S.years, yearSheet: y => yearSheet(y), big: k => bigGet(k), bigReady: () => bigReady.then(() => BIG.ok), stars: (h, rMi, mine) => starRating(h, rMi, mine), zones: (lat, lng, mi) => rankZones({ lat, lng }, mi*MI, 3, []).map(z => [z.lat, z.lng]), inNoArea: (lat, lng) => !!noAreaAt(lat, lng),
   centerOnHomesCircle: () => { let c = null; layer.eachLayer(l => { if (!c && l.getRadius && l.getRadius() === HOMES_R) c = l.getLatLng(); }); if (c){ map.setView(c, 14, { animate:false }); map.panBy([0, map.getSize().y*0.22], { animate:false }); } return !!c; },
   unit: () => UNITS[unitIdx].map(p => p.id), map: () => map };
 // v27 test hooks (lazy, so they work no matter where in the file each function is defined)
@@ -4001,12 +4034,28 @@ function postWeek(){ clearTimeout(weekT); weekT = setTimeout(() => {
   try { const sw = navigator.serviceWorker; if (!sw) return; const w = weekFacts(weekStartOf());
     sw.ready.then(r => r.active && r.active.postMessage({ type: "week", week: { weekStart: w.mon, doors: w.doors, talks: w.talks, appts: w.appts, sales: w.sales, money: w.money, hrs: w.hrs } })).catch(() => {}); } catch(e){}
 }, 1500); }
-function weekSheet(mon){
+// A backup line for the end-of-day recap and the Sunday report. Google only allows Drive saves for about an hour after
+// a tap in the app: if it's still signed in, this backs up by itself; if not, it's one tap. No data goes through a server.
+// since: a backup at or after this time already covers it (no button, no new upload).
+function backupLine(label, since){
+  const bk = el("div","weekbk"), bkTxt = el("p","note"), bkBtn = el("button","btn solid","Back up now");
+  const drive = driveOn() && S.settings.driveLinked, done = () => (S.settings.lastBackup || 0) >= since;
+  const bkShow = msg => { const d = S.settings.lastBackup ? Math.floor((Date.now() - S.settings.lastBackup)/86400000) : null;
+    bkTxt.textContent = msg || (done() ? `${label}: saved. ✓` : d === null ? `${label}: not saved off this phone yet.` : d === 0 ? `${label}: last saved earlier today.` : `${label}: last saved ${d} day${d === 1 ? "" : "s"} ago.`);
+    bkBtn.hidden = done(); };
+  bkBtn.onclick = () => { bkBtn.disabled = true; bkTxt.textContent = "Backing up…"; backupNow(() => bkShow(drive ? "Backed up to Google Drive just now. ✓" : null)).finally(() => { bkBtn.disabled = false; if (bkTxt.textContent === "Backing up…") bkShow(); }); };
+  bk.append(bkTxt, bkBtn); bkShow();
+  if (!done() && drive && navigator.onLine){ bkTxt.textContent = "Backing up to Google Drive…";
+    driveBackup({ auto: true }).then(() => bkShow("Backed up to Google Drive just now. ✓")).catch(() => bkShow()); }   // works by itself if Google is still signed in
+  return { node: bk, btn: bkBtn };
+}
+function weekSheet(mon, wantBackup){
   mon = mon || weekStartOf(); const w = weekFacts(mon), prev = weekFacts(addDays(mon, -7));
   S.settings.weekShown = weekStartOf(); save();
+  const { node: bk, btn: bkBtn } = backupLine("Weekly backup", addDays(Date.now(), -1));
   const grid = el("div","recap r3");
   for (const [v,l] of [[w.doors,"Doors"],[w.talks,"Conversations"],[w.appts,"Appointments"],[w.sales,"Sales"],[money0(w.money),"Commission"],[w.hrs.toFixed(1),"Hours"]]){ const d = el("div"); d.append(el("b","num",v), el("span",null,l)); grid.append(d); }
-  const nodes = [el("p","note", `${new Date(w.mon).toLocaleDateString([], { month:"long", day:"numeric" })} – ${new Date(addDays(w.end, -1)).toLocaleDateString([], { month:"long", day:"numeric" })}`), grid];
+  const nodes = [bk, el("p","note", `${new Date(w.mon).toLocaleDateString([], { month:"long", day:"numeric" })} – ${new Date(addDays(w.end, -1)).toLocaleDateString([], { month:"long", day:"numeric" })}`), grid];
   const best = w.days.slice().sort((a, b) => b.earned - a.earned || b.t.a - a.t.a)[0];
   if (best && (best.earned || best.t.a)) nodes.push(el("p","facts", `Best day: ${new Date(best.d).toLocaleDateString([], { weekday:"long" })} (${best.t.a} appointment${best.t.a === 1 ? "" : "s"}${best.earned ? ", " + money0(best.earned) : ""}).`));
   if (prev.doors || prev.money) nodes.push(el("p","facts", w.money >= prev.money ? `Commission up ${money0(w.money - prev.money)} on last week.` : `Commission ${money0(prev.money - w.money)} below last week.`));
@@ -4015,6 +4064,7 @@ function weekSheet(mon){
   const row = el("div","btnrow"), cp = el("button","btn solid","Copy report"), done = el("button","btn","Done");
   cp.onclick = () => copyText(weekText(w), "Report copied."); done.onclick = closeSheet; row.append(cp, done); nodes.push(row);
   openSheet("Your week", nodes);
+  if (wantBackup && !bkBtn.hidden) setTimeout(() => { try { bkBtn.focus({ preventScroll: true }); bkBtn.classList.add("nudge"); setTimeout(() => bkBtn.classList.remove("nudge"), 2000); } catch(e){} }, 300);
 }
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const unb64u = s2 => Uint8Array.from(atob(s2.replace(/-/g,"+").replace(/_/g,"/") + "===".slice((s2.length + 3) % 4)), c => c.charCodeAt(0));
@@ -4052,10 +4102,10 @@ $("weekSee").onclick = () => { $("setX").click(); weekSheet(); };
 // open the report when the Sunday notification is tapped, or the first time the app opens after 12 pm Sunday
 function maybeWeek(){
   const d = new Date();
-  if (/[?&]report=week/.test(location.search)){ history.replaceState(null, "", location.pathname); setTimeout(() => weekSheet(), 600); return; }
+  if (/[?&]report=week/.test(location.search)){ const b = /[?&]backup=1/.test(location.search); history.replaceState(null, "", location.pathname); setTimeout(() => weekSheet(undefined, b), 600); return; }
   if (S.settings.weekOn && d.getDay() === 0 && d.getHours() >= 12 && S.settings.weekShown !== weekStartOf() && $("sheet").hidden) setTimeout(() => { if ($("sheet").hidden) weekSheet(); }, 1500);
 }
-try { navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "showWeek") weekSheet(); }); } catch(e){}
+try { navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "showWeek") weekSheet(undefined, !!e.data.backup); }); } catch(e){}
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){ postWeek(); maybeWeek(); } });
 postWeek(); renderWeekSetting(); maybeWeek();
 yearlyTidy();   // last year → recap (first Monday on or after Jan 1)
