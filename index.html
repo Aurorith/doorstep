@@ -1306,7 +1306,7 @@ let S;
 // ---- update safety ----
 // APP_VERSION changes with every release. The first time a new version opens, it keeps a copy of the data
 // exactly as the previous version left it, so an update can always be undone from Settings.
-const APP_VERSION = 30, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
+const APP_VERSION = 31, SAFETY_KEY = "doorstep.beforeUpdate", BROKEN_KEY = "doorstep.unreadable";
 function load(){
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
@@ -2099,7 +2099,7 @@ function syncColors(){ applyColors(S.settings.colors); ["c1","c2","c3","c4"].for
 // user's Drive. Without it, the phone's share menu (pick Google Drive) or a download is used.
 const BACKUP_NAME = "DoorStep backup.json";
 // Google client ID for this app (from Google Cloud, made under Clay's account). Empty = Drive sign-in is off.
-const GOOGLE_CLIENT_ID = window.DOORSTEP_CLIENT_ID || "";
+const GOOGLE_CLIENT_ID = window.DOORSTEP_CLIENT_ID || "413337770145-r4kjbsp10od9p8m6hj7rh7url218rrls.apps.googleusercontent.com";
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";   // only files this app creates
 let gisReady = null, driveTok = null;
 function loadGIS(){
@@ -2188,7 +2188,8 @@ function connectDrive(after, fromSave){
     return;
   }
   const go = el("button","btn solid","Connect"), no = el("button","btn", fromSave ? "Use the share menu instead" : "Not now"), row = el("div","btnrow");
-  no.onclick = fromSave ? async () => { closeSheet(); S.settings.driveTipSeen = true; await saveBackup(); if (after) after(); } : closeSheet;
+  // "share menu instead" is remembered: Save stops asking (Connect Google Drive stays in Rules & backup)
+  no.onclick = fromSave ? async () => { closeSheet(); S.settings.driveNo = true; save(); await shareBackupNow(after); } : closeSheet;
   go.onclick = async () => { closeSheet(); try { await driveBackup({ noToast: true }); renderDriveRow(); toast("Google Drive connected. Saved to your new DoorStep folder; it keeps saving as you work."); if (after) after(); }
     catch(e){ toast(e && e.denied ? "Google Drive not connected." : "Couldn't connect to Google Drive. Try again."); } };
   row.append(go, no);
@@ -2202,7 +2203,7 @@ async function backupNow(after){
     try { await driveBackup(); if (after) after(); return; }
     catch(e){ if (e && e.denied) { toast("Backup not saved."); return; } toast("Couldn't reach Google Drive. Use the share menu instead."); }
   }
-  if (driveOn() && !S.settings.driveLinked) return connectDrive(after, true);
+  if (driveOn() && !S.settings.driveLinked && !S.settings.driveNo) return connectDrive(after, true);
   return shareBackupNow(after);
 }
 // the first time, explain where to save it; after that go straight to the share menu
